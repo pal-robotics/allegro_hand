@@ -58,19 +58,23 @@ target_link_libraries(allegro_node_torque allegro_node ${catkin_LIBRARIES})
 ## Install ##
 #############
 
-install(TARGETS
-  allegro_node
-  allegro_node_grasp
-  allegro_node_pd
-  allegro_node_torque
-  allegro_node_velsat
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
-)
+# install(TARGETS
+#   allegro_node
+#   allegro_node_grasp
+#   allegro_node_pd
+#   allegro_node_torque
+#   allegro_node_velsat
+#   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+#   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+#   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+# )
 
 ## Install launch files
-install(DIRECTORY launch
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/
-  FILES_MATCHING PATTERN "*.launch"
-)
+# install(DIRECTORY launch
+#   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/
+#   FILES_MATCHING PATTERN "*.launch"
+# )
+foreach(dir src launch)
+    install(DIRECTORY ${dir}/
+        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/${dir})
+endforeach(dir)

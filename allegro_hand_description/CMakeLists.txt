@@ -15,14 +15,11 @@ catkin_package(
 ## Install ##
 #############
 
-## Install all the xacro & mesh files
-install(DIRECTORY .
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/
-  FILES_MATCHING
-  PATTERN "*.xacro"
-  PATTERN "*.world"
-  PATTERN "*.STL"
-)
+foreach(dir config launch meshes robots scripts urdf worlds)
+    install(DIRECTORY ${dir}/
+        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/${dir})
+endforeach(dir)
+
 
 catkin_install_python(PROGRAMS scripts/detect_pcan.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
