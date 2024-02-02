@@ -1,0 +1,7 @@
+<launch>
+  <!-- Robot description -->
+  <param name="robot_description"
+      command="rosrun xacro xacro --inorder
+               '$(find allegro_hand_description)/robots/palm_hand_test.xacro'" />
+
+</launch>
