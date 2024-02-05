@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="allegro_hand">
-    <xacro:include filename="$(find allegro_hand_description)/urdf/hand.xacro" />
+    <xacro:include filename="$(find allegro_hand_description)/urdf/hand.urdf.xacro" />
     <link name="hand_base_link"/>
     <!-- reflect: Set to 1 for a right hand, or to -1 for a left hand-->
     <xacro:allegro_hand parent="hand_base_link" reflect="-1">
