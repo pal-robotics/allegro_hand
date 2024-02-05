@@ -1,25 +1,24 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.8)
 project(allegro_hand_description)
 
-find_package(catkin REQUIRED)
+find_package(ament_cmake_auto REQUIRED)
+# PAL Robotics stricter build flags, other developers should not worry about this
+find_package(ament_cmake_pal QUIET)
 
-# Declare a package.
-catkin_package(
-#  INCLUDE_DIRS include
-#  LIBRARIES handover_viz
-#  CATKIN_DEPENDS other_catkin_pkg
-#  DEPENDS python-scipy python-matplotlib
-)
+ament_auto_find_build_dependencies()
+
 
 #############
-## Install ##
+## Testing ##
 #############
 
-foreach(dir config launch meshes robots scripts urdf worlds)
-    install(DIRECTORY ${dir}/
-        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/${dir})
-endforeach(dir)
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+#  find_package(rostest REQUIRED)
+#  add_rostest(test/test_gripper_test.test)
+endif()
 
 
-catkin_install_python(PROGRAMS scripts/detect_pcan.py
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+
+ament_auto_package(INSTALL_TO_SHARE config launch meshes robots scripts worlds urdf)
