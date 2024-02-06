@@ -1,13 +1,19 @@
 <?xml version="1.0"?>
-<package>
+<package format="3">
   <name>allegro_hand_gazebo</name>
-  <version>0.0.0</version>
+  <version>1.0.0</version>
   <description>The allegro_hand_gazebo package</description>
   <author email="aina.irisarri@pal-robotics.com">Aina Irisarri</author>
   <maintainer email="aina.irisarri@pal-robotics.com">Aina Irisarri</maintainer>
-  <license>TODO</license>
+  <license>Apache License 2.0</license>
 
-  <buildtool_depend>catkin</buildtool_depend>
-  <run_depend>allegro_hand_description</run_depend>
+  <buildtool_depend>ament_cmake_auto</buildtool_depend>
 
+  <exec_depend>allegro_hand_description</exec_depend>
+  <exec_depend>pal_gazebo_worlds</exec_depend>
+
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
 </package>
