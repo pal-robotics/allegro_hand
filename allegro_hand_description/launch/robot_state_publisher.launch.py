@@ -18,9 +18,9 @@ from dataclasses import dataclass
 
 from ament_index_python.packages import get_package_share_directory
 from launch_pal.arg_utils import LaunchArgumentsBase
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetLaunchConfiguration
+from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
-from launch import LaunchDescription, LaunchContext
+from launch import LaunchDescription
 
 from pathlib import Path
 from launch_param_builder import load_xacro
@@ -39,7 +39,6 @@ class LaunchArguments(LaunchArgumentsBase):
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
 
-    launch_description.add_action(OpaqueFunction(function=setup_controller_configuration))
     robot_description = {'robot_description': load_xacro(
         Path(os.path.join(
             get_package_share_directory('allegro_hand_description'), 'robots',
@@ -53,18 +52,6 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
                            robot_description])
     launch_description.add_action(rsp)
     return
-
-
-def setup_controller_configuration(context: LaunchContext):
-
-    robot_description = {'robot_description': load_xacro(
-        Path(os.path.join(
-            get_package_share_directory('allegro_hand_description'), 'robots',
-            'palm_hand_test.urdf.xacro')),
-    )}
-
-    return [SetLaunchConfiguration('robot_description', robot_description)]
-
 
 def generate_launch_description():
 
