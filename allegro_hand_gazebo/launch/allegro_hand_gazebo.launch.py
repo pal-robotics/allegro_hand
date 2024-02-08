@@ -40,8 +40,9 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='empty',
         description="Specify world name, we'll convert to full path")
 
+
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
-    model_path = get_model_paths(['allegro_hand_description'])
+    model_path = get_model_paths('allegro_hand_description')
 
     gazebo_model_path_env_var = SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH', model_path)
@@ -58,7 +59,6 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
 
     launch_description.add_action(gazebo)
 
-
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name='allegro_hand_description',
         paths=['launch', 'robot_state_publisher.launch.py'])
@@ -74,22 +74,17 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
 
     return
 
-def get_model_paths(packages_names):
-    model_paths = ''
-    for package_name in packages_names:
-        if model_paths != '':
-            model_paths += pathsep
 
-        package_path = get_package_prefix(package_name)
-        model_path = os.path.join(package_path, 'share')
-
-        model_paths += model_path
+def get_model_paths(package_name):
+    model_paths = '' + pathsep
+    package_path = get_package_prefix(package_name)
+    model_path = os.path.join(package_path, 'share')
+    model_paths += model_path
 
     if 'GAZEBO_MODEL_PATH' in environ:
         model_paths += pathsep + environ['GAZEBO_MODEL_PATH']
 
     return model_paths
-
 
 
 def generate_launch_description():

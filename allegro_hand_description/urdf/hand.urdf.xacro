@@ -73,15 +73,15 @@
                 <geometry>
                     <box size="${link0_t_x} ${link0_t_y} ${link0_t_z}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="${-0.0358/2+0.0} ${reflect * .018/2} ${.029/2}"/>
+                <origin rpy="0 0 0" xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}"/>
             </collision>
 
             <inertial>
               <mass value="0.0176" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="1.89273333333e-5" ixy="7.16716e-06" ixz="5.35568e-06"
-                       iyy="1.43008213333e-05" iyz="6.8068e-06"
-                       izz="1.89273333333e-05" />
+              <origin xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}" rpy="0 0 0"/>
+              <inertia ixx="4.73183e-6" ixy="0.0" ixz="0.0"
+                       iyy="4.91611e-6" iyz="0.0"
+                       izz="3.57521e-6" />
             </inertial>
         </link>
 
@@ -116,11 +116,11 @@
             </collision>
 
             <inertial>
-              <mass value="0.0119" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="4.24250866667e-06" ixy="1.032087e-06" ixz="1.603525e-06"
-                       iyy="4.52362633333e-06" iyz="1.44808125e-06"
-                       izz="4.24250866667e-06" />
+                <mass value="0.0119" />
+                <origin xyz="0 0 ${link1_t_z/2}" rpy="0 0 0"/>
+                <inertia ixx="1.06063e-6" ixy="0" ixz="0"
+                        iyy="6.91638e-7" iyz="0"
+                        izz="1.13091e-6" />
             </inertial>
         </link>
 
@@ -153,11 +153,13 @@
             </collision>
 
             <inertial>
-              <mass value="0.038" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="4.30439933333e-05" ixy="9.57068e-06" ixz="5.1205e-06" iyy="1.44451933333e-05"
-                       iyz="1.342825e-05" izz="4.30439933333e-05" />
+                <mass value="0.038" />
+                <origin xyz="0 0 ${link2_t_z/2}" rpy="0 0 0"/>
+                <inertia ixx="1.0761e-05" ixy="0.0" ixz="0.0" 
+                    iyy="9.58271e-06" iyz="0.0" 
+                    izz="3.6113e-06" />
             </inertial>
+
         </link>
 
         <joint name="joint_${finger_num*4+2}" type="revolute">
@@ -185,16 +187,17 @@
                 <geometry>
                     <box size="${links_x} ${links_y} ${link3_t_z-fingerTip_r}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${(link3_t_z-fingerTip_r)/2}"/>
+                <origin rpy="0 0 0" xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}"/>
             </collision>
 
             <inertial>
               <mass value="0.0388" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="3.29223173333e-05" ixy="8.042076e-06" ixz="5.2283e-06"
-                       iyy="1.47493026667e-5" iyz="1.1283525e-5"
-                       izz="3.29223173333e-05" />
+              <origin xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}" rpy="0 0 0"/>
+              <inertia ixx="8.06088e-6" ixy="0" ixz="0"
+                       iyy="6.88259e-6" iyz="0"
+                       izz="3.6113e-6" />
             </inertial>
+
         </link>
 
         <joint name="joint_${finger_num*4+3}" type="revolute">
@@ -214,14 +217,12 @@
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_15.0_tip.STL"/>
                 </geometry>
-                <material name="white">
-                    <color rgba=".9 .9 .9 1"/>
-                </material>
+                <material name="black"/>
             </visual>
 
             <collision>
                 <geometry>
-                    <sphere radius="${fingerTip_r}"/>
+                    <box size="${fingerTip_r*2} ${fingerTip_r*2} ${fingerTip_r*2}"/>
                 </geometry>
                 <origin rpy="0 0 0" xyz="0 0 0"/>
             </collision>
@@ -229,9 +230,9 @@
             <inertial>
               <mass value="0.0168" />
               <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="9.68e-07" ixy="0" ixz="0"
-                       iyy="9.68e-07" iyz="0"
-                       izz="9.68e-07" />
+              <inertia ixx="1.6128e-6" ixy="0" ixz="0"
+                       iyy="1.6128e-6" iyz="0"
+                       izz="1.6128e-6" />
             </inertial>
         </link>
 
@@ -240,6 +241,8 @@
             <child link="link_${finger_num*4+3}_tip"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_t_z-fingerTip_r}"/>
         </joint>
+
+
     </xacro:macro>
     <!-- END THUMB MACRO -->
 
@@ -265,10 +268,10 @@
 
             <inertial>
               <mass value="0.0119" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
+              <origin xyz="0 0 ${link0_z/2}" rpy="0 0 0"/>
               <inertia ixx="1.01666658333e-06" ixy="0.0" ixz="0.0"
-                       iyy="6.47677333333e-07" iyz="0.0"
-                       izz="1.01666658333e-06" />
+                        iyy="6.47677333333e-07" iyz="0.0"
+                        izz="1.13091e-6" />
             </inertial>
         </link>
 
@@ -283,7 +286,6 @@
                     xyz="${offset_origin_x} ${offset_origin_y} ${offset_origin_z}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
-
         <!-- [LINK 1, 5, 9] -->
         <link name="link_${finger_num*4+1}">
             <visual>
@@ -301,10 +303,10 @@
             </collision>
             <inertial>
               <mass value="0.065" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="7.95654166667e-05" ixy="1.7199e-05" ixz="8.75875e-06"
-                       iyy="2.47088833333e-05" iyz="2.413125e-05"
-                       izz="7.95654166667e-05" />
+              <origin xyz="0 0 ${link1_z/2}" rpy="0 0 0"/>
+              <inertia ixx="1.98914e-05" ixy="0.0" ixz="0.0"
+                        iyy="1.78759e-05" iyz="0.0"
+                        izz="6.17722e-06" />
             </inertial>
         </link>
 
@@ -318,6 +320,7 @@
             <origin xyz="0 0 ${link0_z}"/>
             <dynamics damping="3" friction="5"/>
         </joint>
+
 
         <!-- [LINK 2, 6, 10]-->
         <link name="link_${finger_num*4+2}">
@@ -337,10 +340,10 @@
 
             <inertial>
               <mass value="0.0355" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="2.63979183333e-05" ixy="6.67968e-06" ixz="4.783625e-06"
-                       iyy="1.34948516667e-05" iyz="9.372e-06"
-                       izz="2.63979183333e-05" />
+              <origin xyz="0 0 ${link2_z/2}" rpy="0 0 0"/>
+              <inertia ixx="6.59948e-6" ixy="0" ixz="0"
+                       iyy="5.49871e-6" iyz="0"
+                       izz="3.37371e-6" />
             </inertial>
         </link>
 
@@ -356,7 +359,7 @@
         </joint>
 
         <!-- [LINK 3, 7, 11] -->
-        <link name="link_${finger_num*4+3}">
+        <!-- <link name="link_${finger_num*4+3}">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_3.0.STL"/>
@@ -366,17 +369,17 @@
 
             <collision>
                 <geometry>
-                    <box size="${links_x} ${links_y} ${link3_z-fingerTip_r}"/>
+                    <box size="${links_x} ${links_y} ${link3_z-fingerTip_r*2}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${(link3_z-fingerTip_r)/2}"/>
+                <origin rpy="0 0 0" xyz="0 0 ${(link3_z-fingerTip_r*2)/2}"/>
             </collision>
 
             <inertial>
               <mass value="0.0096" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="4.701248e-06" ixy="1.255968e-06" ixz="1.2936e-06"
-                       iyy="3.649312e-06" iyz="1.7622e-06"
-                       izz="4.701248e-06" />
+              <origin xyz="0 0 ${(link3_z-fingerTip_r*2)/2}" rpy="0 0 0"/>
+              <inertia ixx="1.17531e-6" ixy="0" ixz="0"
+                       iyy="8.7764e-7" iyz="0"
+                       izz="9.12328e-7" />
             </inertial>
         </link>
 
@@ -389,10 +392,10 @@
             <child link="link_${finger_num*4+3}"/>
             <origin xyz="0 0 ${link2_z}"/>
             <dynamics damping="10" friction="12"/>
-        </joint>
+        </joint> -->
 
         <!-- [FINGER TIP] -->
-        <link name="link_${finger_num*4+3}_tip">
+        <!-- <link name="link_${finger_num*4+3}_tip">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_3.0_tip.STL"/>
@@ -421,7 +424,8 @@
             <parent link="link_${finger_num*4+3}"/>
             <child link="link_${finger_num*4+3}_tip"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_z-fingerTip_r}"/>
-        </joint>
+        </joint> -->
+    
     </xacro:macro>
     <!-- [[END]] THREE FINGER MACRO -->
 
@@ -446,12 +450,12 @@
         </collision>
 
         <inertial>
-          <origin xyz="0 0 ${palm_link_z/2}" rpy="0 0 0"/>
+          <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
           <mass value="0.4154"/>
           <inertia
-              ixx="1e-4" ixy="0.0" ixz="0.0"
-              iyy="1e-4" iyz="0.0"
-              izz="1e-4"/>
+              ixx="7.54436e-4" ixy="0.0" ixz="0.0"
+              iyy="3.7004e-4" iyz="0.0"
+              izz="4.99645e-4"/>
         </inertial>
     </link>
 
@@ -461,7 +465,7 @@
         <child link="palm_link" />
         <axis xyz="0 0 0" />
     </joint>
-
+<!-- 
    <xacro:finger
             finger_num="0"
             offset_origin_x="${offset_origin_x_const}"
@@ -482,7 +486,7 @@
             offset_origin_y="-${offset_origin_y_const}"
             offset_origin_z="${offset_origin_z_const}"
             finger_angle_r="${5.0*DEG2RAD}"
-            />
+            /> -->
     <!-- THUMB -->
     <xacro:thumb
             finger_num="3"
