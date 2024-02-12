@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="palm" params="parent reflect *origin">
+        <!-- PALM MACRO -->
+        <xacro:property name="palm_link_z" value="0.095"/>  
+        <xacro:include filename="$(find pal_urdf_utils)/urdf/deg_to_rad.urdf.xacro" />
+
+        <link name="palm_link">
+            <xacro:property name="x_coord"      value="${0 if reflect == 1 else -180}"/>
+            <visual>
+                <geometry>
+                    <mesh filename="package://allegro_hand_description/meshes/base_link.STL" scale="${reflect} 1 1" />
+                </geometry>
+                <origin rpy="${x_coord*deg_to_rad} ${x_coord*deg_to_rad} 0" xyz="0 0 0 "/>
+                <material name="black">
+                    <color rgba="0.2 0.2 0.2 1"/>
+                </material>
+            </visual>
+
+            <collision>
+                <origin rpy="0 0 0" xyz="-0.009300 0 -${palm_link_z/2}"/>
+                <geometry>
+                    <box size="0.0408 0.1130 ${palm_link_z}"/>
+                </geometry>
+            </collision>
+
+            <inertial>
+            <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
+            <mass value="0.4154"/>
+            <inertia
+                ixx="7.54436e-4" ixy="0.0" ixz="0.0"
+                iyy="3.7004e-4" iyz="0.0"
+                izz="4.99645e-4"/>
+            </inertial>
+        </link>
+
+        <joint name="palm_joint" type="fixed">
+            <xacro:insert_block name="origin"/>
+            <parent link="${parent}" />
+            <child link="palm_link" />
+            <axis xyz="0 0 0" />
+        </joint>
+    </xacro:macro>
+</robot>
