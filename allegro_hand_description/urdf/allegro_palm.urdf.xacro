@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <xacro:macro name="palm" params="parent reflect *origin">
+    <xacro:macro name="palm" params="name parent reflect *origin">
         <!-- PALM MACRO -->
         <xacro:property name="palm_link_z" value="0.095"/>  
         <xacro:include filename="$(find pal_urdf_utils)/urdf/deg_to_rad.urdf.xacro" />
 
-        <link name="palm_link">
+        <link name="${name}_palm_link">
             <xacro:property name="x_coord"      value="${0 if reflect == 1 else -180}"/>
             <visual>
                 <geometry>
@@ -34,10 +34,10 @@
             </inertial>
         </link>
 
-        <joint name="palm_joint" type="fixed">
+        <joint name="${name}_palm_joint" type="fixed">
             <xacro:insert_block name="origin"/>
             <parent link="${parent}" />
-            <child link="palm_link" />
+            <child link="${name}_palm_link" />
             <axis xyz="0 0 0" />
         </joint>
     </xacro:macro>

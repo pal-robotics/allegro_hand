@@ -8,12 +8,13 @@
     <xacro:property name="link3_z" value="0.0387"/>
     <xacro:property name="fingerTip_r" value="0.0120"/>
     <xacro:property name="joint_safety_margin" value="0.1"/>
+    <xacro:include filename="$(find pal_urdf_utils)/urdf/deg_to_rad.urdf.xacro" />
 
     <!-- THREE FINGER MACRO -->
     <xacro:macro name="finger"
-                 params="parent finger_num offset_origin_x offset_origin_y offset_origin_z finger_angle_r">
+                 params="name parent finger_num offset_origin_x offset_origin_y offset_origin_z finger_angle_r">
 
-        <link name="finger_${finger_num}_abd_link">
+        <link name="${name}_finger_${finger_num}_abd_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_0.0.STL"/>
@@ -37,19 +38,19 @@
             </inertial>
         </link>
 
-        <joint name="finger_${finger_num}_abd_joint" type="revolute">
-            <axis xyz="0 0 1"/>
+        <joint name="${name}_finger_${finger_num}_abd_joint" type="revolute">
+            <axis xyz="0 0 ${reflect}"/>
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.57}"
                    upper="${0.57-joint_safety_margin}"/>
             <parent link="${parent}"/>
-            <child link="finger_${finger_num}_abd_link"/>
+            <child link="${name}_finger_${finger_num}_abd_link"/>
             <origin rpy="${finger_angle_r} 0 0"
                     xyz="${offset_origin_x} ${offset_origin_y} ${offset_origin_z}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
 
-        <link name="finger_${finger_num}_flexor_1_link">
+        <link name="${name}_finger_${finger_num}_flexor_1_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_1.0.STL"/>
@@ -72,18 +73,18 @@
             </inertial>
         </link>
 
-        <joint name="finger_${finger_num}_flexor_1_joint" type="revolute">
+        <joint name="${name}_finger_${finger_num}_flexor_1_joint" type="revolute">
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.296}"
                    upper="${1.71-joint_safety_margin}"/>
             <axis xyz="0 1 0"/>
-            <parent link="finger_${finger_num}_abd_link"/>
-            <child link="finger_${finger_num}_flexor_1_link"/>
+            <parent link="${name}_finger_${finger_num}_abd_link"/>
+            <child link="${name}_finger_${finger_num}_flexor_1_link"/>
             <origin xyz="0 0 ${link0_z}"/>
             <dynamics damping="3" friction="5"/>
         </joint>
 
-        <link name="finger_${finger_num}_flexor_2_link">
+        <link name="${name}_finger_${finger_num}_flexor_2_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_2.0.STL"/>
@@ -107,18 +108,18 @@
             </inertial>
         </link>
 
-        <joint name="finger_${finger_num}_flexor_2_joint" type="revolute">
+        <joint name="${name}_finger_${finger_num}_flexor_2_joint" type="revolute">
             <axis xyz="0 1 0"/>
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.274}"
                    upper="${1.809-joint_safety_margin}"/>
-            <parent link="finger_${finger_num}_flexor_1_link"/>
-            <child link="finger_${finger_num}_flexor_2_link"/>
+            <parent link="${name}_finger_${finger_num}_flexor_1_link"/>
+            <child link="${name}_finger_${finger_num}_flexor_2_link"/>
             <origin xyz="0 0 ${link1_z}"/>
             <dynamics damping="8" friction="10"/>
         </joint>
 
-        <link name="finger_${finger_num}_flexor_3_link">
+        <link name="${name}_finger_${finger_num}_flexor_3_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_3.0.STL"/>
@@ -142,18 +143,18 @@
             </inertial>
         </link>
 
-        <joint name="finger_${finger_num}_flexor_3_joint" type="revolute">
+        <joint name="${name}_finger_${finger_num}_flexor_3_joint" type="revolute">
             <axis xyz="0 1 0"/>
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.327}"
                    upper="${1.718-joint_safety_margin}"/>
-            <parent link="finger_${finger_num}_flexor_2_link"/>
-            <child link="finger_${finger_num}_flexor_3_link"/>
+            <parent link="${name}_finger_${finger_num}_flexor_2_link"/>
+            <child link="${name}_finger_${finger_num}_flexor_3_link"/>
             <origin xyz="0 0 ${link2_z}"/>
             <dynamics damping="10" friction="12"/>
         </joint>
 
-        <link name="finger_${finger_num}_tip_link">
+        <link name="${name}_finger_${finger_num}_tip_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_3.0_tip.STL"/>
@@ -178,26 +179,26 @@
             </inertial>
         </link>
 
-        <joint name="finger_${finger_num}_tip_joint" type="fixed">
-            <parent link="finger_${finger_num}_flexor_3_link"/>
-            <child link="finger_${finger_num}_tip_link"/>
+        <joint name="${name}_finger_${finger_num}_tip_joint" type="fixed">
+            <parent link="${name}_finger_${finger_num}_flexor_3_link"/>
+            <child link="${name}_finger_${finger_num}_tip_link"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_z-fingerTip_r}"/>
         </joint>
     </xacro:macro>
 
     <!-- THUMB MACRO -->
     <xacro:macro name="thumb"
-        params="parent offset_origin_x offset_origin_y offset_origin_z finger_angle_r finger_angle_p finger_angle_y">
+        params="name parent offset_origin_x offset_origin_y offset_origin_z finger_angle_r finger_angle_p finger_angle_y">
         <!-- ========================= THUMB PARAMS ========================= -->
         <xacro:include filename="$(find pal_urdf_utils)/urdf/deg_to_rad.urdf.xacro" />
 
         <xacro:property name="link1_t_z" value="0.0177"/>
         <xacro:property name="link2_t_z" value="0.0514"/>
         <xacro:property name="link3_t_z" value="0.0543"/>
-
-        <link name="thumb_base_link">
         <xacro:property name="x_coord"      value="${1 if reflect == 1 else 180}"/>
         <xacro:property name="y_coord"      value="${0 if reflect == 1 else 180}"/>
+        
+        <link name="${name}_thumb_base_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_12.0.STL" scale="${reflect} 1 1"/>
@@ -224,19 +225,19 @@
             </inertial>
         </link>
 
-        <joint name="thumb_base_joint" type="revolute">
+        <joint name="${name}_thumb_base_joint" type="revolute">
             <axis xyz="${-reflect} 0 0"/>
             <limit effort="15" velocity="7"
-                   lower="${0.363-joint_safety_margin}"
+                   lower="${0.363+joint_safety_margin}"
                    upper="${1.496-joint_safety_margin}"/>
             <parent link="${parent}"/>
-            <child link="thumb_base_link"/>
+            <child link="${name}_thumb_base_link"/>
             <origin rpy="${finger_angle_r} ${finger_angle_p} ${finger_angle_y}"
                     xyz="${offset_origin_x} ${offset_origin_y} ${offset_origin_z}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
 
-        <link name="thumb_abd_link">
+        <link name="${name}_thumb_abd_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_13.0.STL"/>
@@ -262,18 +263,19 @@
             </inertial>
         </link>
 
-        <joint name="thumb_abd_joint" type="revolute">
+
+        <joint name="${name}_thumb_abd_joint" type="revolute">
             <axis xyz="0 0 ${reflect}"/>
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.205}"
                    upper="${1.263-joint_safety_margin}"/>
-            <parent link="thumb_base_link"/>
-            <child link="thumb_abd_link"/>
+            <parent link="${name}_thumb_base_link"/>
+            <child link="${name}_thumb_abd_link"/>
             <origin xyz="-0.027 ${reflect * 0.005} 0.0399"/>
             <dynamics damping="3" friction="5"/>
         </joint>
 
-        <link name="thumb_flexor_1_link">
+        <link name="${name}_thumb_flexor_1_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_14.0.STL"/>
@@ -296,21 +298,21 @@
                     iyy="9.58271e-06" iyz="0.0" 
                     izz="3.6113e-06" />
             </inertial>
-
         </link>
 
-        <joint name="thumb_flexor_1_joint" type="revolute">
+        <joint name="${name}_thumb_flexor_1_joint" type="revolute">
             <axis xyz="0 1 0"/>
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.289}"
                    upper="${1.744-joint_safety_margin}"/>
-            <parent link="thumb_abd_link"/>
-            <child link="thumb_flexor_1_link"/>
+            <parent link="${name}_thumb_abd_link"/>
+            <child link="${name}_thumb_flexor_1_link"/>
             <origin xyz="0 0 ${link1_t_z}"/>
             <dynamics damping="3" friction="10"/>
+
         </joint>
 
-        <link name="thumb_flexor_2_link">
+        <link name="${name}_thumb_flexor_2_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_15.0.STL"/>
@@ -336,18 +338,18 @@
 
         </link>
 
-        <joint name="thumb_flexor_2_joint" type="revolute">
+        <joint name="${name}_thumb_flexor_2_joint" type="revolute">
             <axis xyz="0 1 0"/>
             <limit effort="15" velocity="7"
                    lower="${joint_safety_margin-0.262}"
                    upper="${1.819-joint_safety_margin}"/>
-            <parent link="thumb_flexor_1_link"/>
-            <child link="thumb_flexor_2_link"/>
+            <parent link="${name}_thumb_flexor_1_link"/>
+            <child link="${name}_thumb_flexor_2_link"/>
             <origin xyz="0 0 ${link2_t_z}"/>
             <dynamics damping="3" friction="12"/>
         </joint>
 
-        <link name="thumb_finger_tip_link">
+        <link name="${name}_thumb_finger_tip_link">
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_15.0_tip.STL"/>
@@ -371,9 +373,9 @@
             </inertial>
         </link>
 
-        <joint name="thumb_finger_tip_joint" type="fixed">
-            <parent link="thumb_flexor_2_link"/>
-            <child link="thumb_finger_tip_link"/>
+        <joint name="${name}_thumb_finger_tip_joint" type="fixed">
+            <parent link="${name}_thumb_flexor_2_link"/>
+            <child link="${name}_thumb_finger_tip_link"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_t_z-fingerTip_r}"/>
         </joint>
     </xacro:macro>
