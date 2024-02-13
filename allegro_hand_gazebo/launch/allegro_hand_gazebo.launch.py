@@ -23,14 +23,11 @@ from launch_pal.include_utils import include_scoped_launch_py_description
 import os
 from os import environ, pathsep
 
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from ament_index_python.packages import get_package_prefix
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
-from launch.conditions import IfCondition
-from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
-
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
 
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
@@ -39,7 +36,11 @@ class LaunchArguments(LaunchArgumentsBase):
         name='world_name',
         default_value='empty',
         description="Specify world name, we'll convert to full path")
-
+    model_name: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='model_name',
+        default_value='allegro_hand',
+        description='Gazebo model name'
+    )
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths('allegro_hand_description')
@@ -67,7 +68,10 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
     spawn_model = Node(
         package='gazebo_ros', 
         executable='spawn_entity.py',
-        arguments=['-topic', 'robot_description', '-entity', 'allegro-hand'],
+        arguments=['-topic', 'robot_description', 
+                   '-entity', LaunchConfiguration('model_name'),
+                   '-x', '0.0', '-y', '0.0', '-z', '0.08',
+                   ],
         output='screen')
 
     launch_description.add_action(spawn_model)
