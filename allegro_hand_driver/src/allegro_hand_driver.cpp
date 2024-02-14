@@ -14,6 +14,10 @@
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
+#include <memory>
+
+#include "can_socket.hpp"
+
 #include "rclcpp/logger.hpp"
 #include "rclcpp/logging.hpp"
 
@@ -21,7 +25,7 @@ namespace allegro_hand_driver
 {
 
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
-: logger_(logger)
+: logger_(logger), io_(nullptr)
 {
 }
 
@@ -32,6 +36,9 @@ AllegroHandDriver::~AllegroHandDriver()
 bool AllegroHandDriver::configure()
 {
   RCLCPP_INFO(*logger_, "Configuration successful.");
+
+  io_ = std::make_unique<CanSocket>(logger_);
+
   return true;
 }
 
