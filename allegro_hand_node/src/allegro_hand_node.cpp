@@ -14,18 +14,32 @@
 
 #include "allegro_hand_node/allegro_hand_node.hpp"
 
+#include <memory>
+
+#include "allegro_hand_driver/allegro_hand_driver.hpp"
+
 #include "rclcpp_components/register_node_macro.hpp"
 
 namespace allegro_hand_node
 {
 
 AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
-: rclcpp_lifecycle::LifecycleNode("allegro_hand_node", options)
+: rclcpp_lifecycle::LifecycleNode("allegro_hand_node", options),
+  driver_(nullptr)
 {
 }
 
 AllegroHandNode::~AllegroHandNode()
 {
+}
+
+CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
+  driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+
+  /// @todo
+  return CallbackReturn::FAILURE;
 }
 
 }  // namespace allegro_hand_node

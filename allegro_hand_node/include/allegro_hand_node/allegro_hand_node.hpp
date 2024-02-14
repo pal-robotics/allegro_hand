@@ -15,16 +15,31 @@
 #ifndef ALLEGRO_HAND_NODE__ALLEGRO_HAND_NODE_HPP_
 #define ALLEGRO_HAND_NODE__ALLEGRO_HAND_NODE_HPP_
 
+#include <memory>
+
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
+
+// forward declaration
+namespace allegro_hand_driver
+{
+class AllegroHandDriver;
+}  // namespace allegro_hand_driver
 
 namespace allegro_hand_node
 {
+
+using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 class AllegroHandNode : public rclcpp_lifecycle::LifecycleNode
 {
 public:
   explicit AllegroHandNode(const rclcpp::NodeOptions & options);
   virtual ~AllegroHandNode();
+
+  CallbackReturn on_configure(const rclcpp_lifecycle::State & previous_state) override;
+
+private:
+  std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
 };
 
 }  // namespace allegro_hand_node

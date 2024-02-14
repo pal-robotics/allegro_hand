@@ -14,6 +14,10 @@
   <depend>rclcpp_components</depend>
   <depend>rclcpp_lifecycle</depend>
 
+  <build_depend>allegro_hand_driver</build_depend>
+
+  <exec_depend>allegro_hand_driver</exec_depend>
+
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
