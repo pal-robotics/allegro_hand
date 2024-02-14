@@ -1,0 +1,23 @@
+<package format="3">
+  <name>allegro_hand_node</name>
+  <version>0.0.0</version>
+  <description>ROS component for the Allegro hand</description>
+
+  <author email="jordan.palacios@pal-robotics.com">Jordan Palacios</author>
+  <maintainer email="jordan.palacios@pal-robotics.com">Jordan Palacios</maintainer>
+
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake_auto</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>rclcpp_lifecycle</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
