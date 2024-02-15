@@ -16,6 +16,7 @@
 #define ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_DRIVER_HPP_
 
 #include <memory>
+#include <string>
 
 // forward declaration
 namespace rclcpp
@@ -35,11 +36,18 @@ public:
   virtual ~AllegroHandDriver();
 
   bool configure();
+  void cleanup();
+
   void update();
+
+  std::string can_interface_name() const;
+  void set_can_interface_name(const std::string & name);
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
   std::unique_ptr<CanSocket> io_;
+
+  std::string can_interface_name_;
 };
 
 }  // namespace allegro_hand_driver

@@ -24,8 +24,10 @@
 namespace allegro_hand_driver
 {
 
+constexpr auto kCanInterfaceDefault = "can0";
+
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
-: logger_(logger), io_(nullptr)
+: logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault)
 {
 }
 
@@ -35,15 +37,40 @@ AllegroHandDriver::~AllegroHandDriver()
 
 bool AllegroHandDriver::configure()
 {
-  RCLCPP_INFO(*logger_, "Configuration successful.");
-
   io_ = std::make_unique<CanSocket>(logger_);
 
+  if (!io_->can_open(can_interface_name_)) {
+    RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s", can_interface_name_.c_str());
+    return false;
+  }
+
+  RCLCPP_INFO(*logger_, "Configuration successful.");
   return true;
+}
+
+void AllegroHandDriver::cleanup()
+{
+  io_->can_close();
+  io_.reset(nullptr);
 }
 
 void AllegroHandDriver::update()
 {
+  can_frame frame;
+  while (io_->read_frame(frame)) {
+    // process the frame
+    /// @todo implement the frame processing
+  }
+}
+
+std::string AllegroHandDriver::can_interface_name() const
+{
+  return can_interface_name_;
+}
+
+void AllegroHandDriver::set_can_interface_name(const std::string & name)
+{
+  can_interface_name_ = name;
 }
 
 }  // namespace allegro_hand_driver

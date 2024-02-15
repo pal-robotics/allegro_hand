@@ -25,7 +25,7 @@ namespace allegro_hand_node
 
 AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
 : rclcpp_lifecycle::LifecycleNode("allegro_hand_node", options),
-  driver_(nullptr)
+  driver_(nullptr), driver_timer_(nullptr)
 {
 }
 
@@ -38,8 +38,37 @@ CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*p
   auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
   driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
 
-  /// @todo
-  return CallbackReturn::FAILURE;
+  if (!driver_->configure()) {
+    return CallbackReturn::FAILURE;
+  }
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  driver_->cleanup();
+  driver_.reset(nullptr);
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  /// @todo parametrize the update rate
+  driver_timer_ = create_wall_timer(
+    std::chrono::milliseconds(10),
+    [&]() {
+      driver_->update();
+    });
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  driver_timer_.reset();
+
+  return CallbackReturn::SUCCESS;
 }
 
 }  // namespace allegro_hand_node

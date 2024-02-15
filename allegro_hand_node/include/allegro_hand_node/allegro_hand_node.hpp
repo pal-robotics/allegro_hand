@@ -17,6 +17,9 @@
 
 #include <memory>
 
+#include "rclcpp/node_options.hpp"
+#include "rclcpp/timer.hpp"
+
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 
 // forward declaration
@@ -37,9 +40,14 @@ public:
   virtual ~AllegroHandNode();
 
   CallbackReturn on_configure(const rclcpp_lifecycle::State & previous_state) override;
+  CallbackReturn on_cleanup(const rclcpp_lifecycle::State & previous_state) override;
+  CallbackReturn on_activate(const rclcpp_lifecycle::State & previous_state) override;
+  CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
 
 private:
   std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
+
+  rclcpp::TimerBase::SharedPtr driver_timer_;
 };
 
 }  // namespace allegro_hand_node
