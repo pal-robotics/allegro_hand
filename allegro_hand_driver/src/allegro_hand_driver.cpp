@@ -14,7 +14,12 @@
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
+#include <linux/can.h>
+
 #include <memory>
+#include <iostream>
+
+#include "allegro_hand_protocol.hpp"
 
 #include "can_socket.hpp"
 
@@ -27,7 +32,9 @@ namespace allegro_hand_driver
 constexpr auto kCanInterfaceDefault = "can0";
 
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
-: logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault)
+: logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault),
+  device_id_(0), hardware_version_(""), firmware_version_(""), hand_side_(""), temperature_(0),
+  serial_number_("")
 {
 }
 
@@ -40,7 +47,7 @@ bool AllegroHandDriver::configure()
   io_ = std::make_unique<CanSocket>(logger_);
 
   if (!io_->can_open(can_interface_name_)) {
-    RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s", can_interface_name_.c_str());
+    RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s.", can_interface_name_.c_str());
     return false;
   }
 
@@ -56,10 +63,10 @@ void AllegroHandDriver::cleanup()
 
 void AllegroHandDriver::update()
 {
-  can_frame frame;
-  while (io_->read_frame(frame)) {
-    // process the frame
-    /// @todo implement the frame processing
+  process_frames();
+
+  if (hardware_version_.empty()) {
+    request_information();
   }
 }
 
@@ -71,6 +78,54 @@ std::string AllegroHandDriver::can_interface_name() const
 void AllegroHandDriver::set_can_interface_name(const std::string & name)
 {
   can_interface_name_ = name;
+}
+
+void AllegroHandDriver::process_frames()
+{
+  can_frame frame;
+  while (io_->read_frame(frame)) {
+    process_frame(frame);
+  }
+}
+
+void AllegroHandDriver::process_frame(const can_frame & frame)
+{
+  auto to_version = [](uint16_t version) {
+      return std::to_string(version >> 8) + "." + std::to_string(version & 0xFF);
+    };
+
+  auto to_side = [](uint8_t side) {
+      return (side == 0) ? "right" : "left";
+    };
+
+  const auto msg_id = frame.can_id & kMessageIdMask;
+  switch (msg_id) {
+    case kInformation:
+      uint16_t hardware_version, firmware_version;
+      uint8_t hand_side;
+      parse_information(frame, hardware_version, firmware_version, hand_side, temperature_);
+
+      hardware_version_ = to_version(hardware_version);
+      firmware_version_ = to_version(firmware_version);
+      hand_side_ = to_side(hand_side);
+
+      RCLCPP_INFO_ONCE(
+        *logger_, "Device information: hardware version %s, firmware version %s, "
+        "%s hand, temperature %u ºC.", hardware_version_.c_str(),
+        firmware_version_.c_str(), hand_side_.c_str(), temperature_);
+      break;
+
+    default:
+      RCLCPP_WARN(*logger_, "Received unknown frame %s", io_->to_string(frame).c_str());
+      break;
+  }
+}
+
+void AllegroHandDriver::request_information()
+{
+  can_frame frame;
+  create_information_request(frame, device_id_);
+  io_->write_frame(frame);
 }
 
 }  // namespace allegro_hand_driver

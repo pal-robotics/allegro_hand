@@ -41,6 +41,8 @@ public:
   bool read_frame(can_frame & frame) const;
   bool write_frame(can_frame & frame);
 
+  static std::string to_string(const can_frame & frame);
+
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
 

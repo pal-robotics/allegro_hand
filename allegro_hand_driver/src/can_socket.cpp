@@ -33,19 +33,6 @@
 namespace allegro_hand_driver
 {
 
-namespace
-{
-std::string to_string(const can_frame & frame)
-{
-  std::stringstream ss;
-  ss << "0x" << std::hex << frame.can_id << " [" << static_cast<int>(frame.can_dlc) << "] ";
-  for (int i = 0; i < frame.can_dlc; ++i) {
-    ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(frame.data[i]) << " ";
-  }
-  return ss.str();
-}
-}  // namespace
-
 CanSocket::CanSocket(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger), can_socket_(0)
 {
@@ -128,6 +115,16 @@ bool CanSocket::write_frame(can_frame & frame)
   RCLCPP_DEBUG(*logger_, "Sending frame: %s", to_string(frame).c_str());
 
   return true;
+}
+
+std::string CanSocket::to_string(const can_frame & frame)
+{
+  std::stringstream ss;
+  ss << "0x" << std::hex << frame.can_id << " [" << static_cast<int>(frame.can_dlc) << "] ";
+  for (int i = 0; i < frame.can_dlc; ++i) {
+    ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(frame.data[i]) << " ";
+  }
+  return ss.str();
 }
 
 }  // namespace allegro_hand_driver

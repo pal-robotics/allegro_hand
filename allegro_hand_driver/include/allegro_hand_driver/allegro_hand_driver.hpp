@@ -15,12 +15,16 @@
 #ifndef ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_DRIVER_HPP_
 #define ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_DRIVER_HPP_
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
 // forward declaration
+class can_frame;
+
 namespace rclcpp
 {
+// forward declaration
 class Logger;
 }  // namespace rclcpp
 
@@ -44,10 +48,23 @@ public:
   void set_can_interface_name(const std::string & name);
 
 private:
+  void process_frames();
+  void process_frame(const can_frame & frame);
+
+  void request_information();
+
+private:
   std::shared_ptr<rclcpp::Logger> logger_;
   std::unique_ptr<CanSocket> io_;
 
   std::string can_interface_name_;
+  uint8_t device_id_;
+
+  // device information
+  std::string hardware_version_;
+  std::string firmware_version_;
+  std::string hand_side_;
+  uint8_t temperature_;
 };
 
 }  // namespace allegro_hand_driver
