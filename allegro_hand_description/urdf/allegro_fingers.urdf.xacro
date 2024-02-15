@@ -190,7 +190,6 @@
     <xacro:macro name="thumb"
         params="name parent offset_origin_x offset_origin_y offset_origin_z finger_angle_r finger_angle_p finger_angle_y">
         <!-- ========================= THUMB PARAMS ========================= -->
-        <xacro:include filename="$(find pal_urdf_utils)/urdf/deg_to_rad.urdf.xacro" />
 
         <xacro:property name="link1_t_z" value="0.0177"/>
         <xacro:property name="link2_t_z" value="0.0514"/>
@@ -213,7 +212,7 @@
                 <geometry>
                     <box size="0.0358 0.0340 0.0455"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}"/>
+                <origin rpy="${x_coord*deg_to_rad} ${y_coord*deg_to_rad} 0" xyz="0 0 0"/>
             </collision>
 
             <inertial>
@@ -359,7 +358,7 @@
 
             <collision>
                 <geometry>
-                    <box size="${fingerTip_r*2} ${fingerTip_r*2} ${fingerTip_r*2}"/>
+                    <sphere radius="${fingerTip_r}"/>
                 </geometry>
                 <origin rpy="0 0 0" xyz="0 0 0"/>
             </collision>
@@ -367,9 +366,9 @@
             <inertial>
               <mass value="0.0168" />
               <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="1.6128e-6" ixy="0" ixz="0"
-                       iyy="1.6128e-6" iyz="0"
-                       izz="1.6128e-6" />
+              <inertia ixx="9.68e-07" ixy="0" ixz="0"
+                       iyy="9.68e-07" iyz="0"
+                       izz="9.68e-07" />
             </inertial>
         </link>
 

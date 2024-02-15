@@ -32,8 +32,8 @@ class LaunchArguments(LaunchArgumentsBase):
 
     sim_time_arg: DeclareLaunchArgument = DeclareLaunchArgument(
         name='use_sim_time',
-        default_value='False',
-        choices=['', 'True', 'False'],
+        default_value='true',
+        choices=['', 'true', 'false'],
         description='Use simulation time')
 
 
@@ -44,6 +44,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
             get_package_share_directory('allegro_hand_description'), 'robots',
             'palm_hand_test.urdf.xacro')),
     )}
+
 
     rsp = Node(package='robot_state_publisher',
                executable='robot_state_publisher',

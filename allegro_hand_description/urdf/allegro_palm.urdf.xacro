@@ -18,19 +18,19 @@
             </visual>
 
             <collision>
-                <origin rpy="0 0 0" xyz="-0.009300 0 -${palm_link_z/2}"/>
+                <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
                 <geometry>
                     <box size="0.0408 0.1130 ${palm_link_z}"/>
                 </geometry>
             </collision>
 
             <inertial>
-            <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
-            <mass value="0.4154"/>
-            <inertia
-                ixx="7.54436e-4" ixy="0.0" ixz="0.0"
-                iyy="3.7004e-4" iyz="0.0"
-                izz="4.99645e-4"/>
+                <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
+                <mass value="0.4154"/>
+                <inertia
+                    ixx="7.54436e-4" ixy="0.0" ixz="0.0"
+                    iyy="3.7004e-4" iyz="0.0"
+                    izz="4.99645e-4"/>
             </inertial>
         </link>
 
