@@ -70,7 +70,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         executable='spawn_entity.py',
         arguments=['-topic', 'robot_description', 
                    '-entity', LaunchConfiguration('model_name'),
-                   '-x', '0.0', '-y', '0.0', '-z', '0.08',
+                   '-x', '0.0', '-y', '0.0', '-z', '1.0',
                    ],
         output='screen')
 

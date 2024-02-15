@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!-- 
+  Copyright (c) 2023 PAL Robotics S.L. All rights reserved.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+ -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro"
+       name="allegro_hand" >
+
+    <xacro:macro name="allegro_hand_ros2_control" params="use_sim:=^|false">
+
+    <xacro:include filename="$(find allegro_hand_description)/urdf/allegro_hand.ros2_control.xacro" />
+
+    <ros2_control name="ros2_control_allegro_hand_system" type="system">
+      <hardware>
+        <xacro:if value="$(arg use_sim)">
+          <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+        </xacro:if>
+        <xacro:unless value="$(arg use_sim)">
+          <plugin>robot_control/RobotControl</plugin>
+        </xacro:unless>
+      </hardware>
+
+      <!-- allegro-hand -->
+      <xacro:ros2_control_allegro_hand name="gripper_left" reduction="1.0" />
+
+    </ros2_control>
+  </xacro:macro>
+</robot>

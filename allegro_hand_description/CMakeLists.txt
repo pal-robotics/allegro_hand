@@ -21,4 +21,4 @@ endif()
 
 
 
-ament_auto_package(INSTALL_TO_SHARE config launch meshes robots scripts worlds urdf gazebo)
+ament_auto_package(INSTALL_TO_SHARE config launch meshes robots scripts worlds urdf gazebo ros2_control)
