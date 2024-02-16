@@ -18,6 +18,7 @@
 #include <linux/can.h>
 
 #include <cstdint>
+#include <string>
 
 /// @see Allegro Hand User's Manual v4.0
 
@@ -68,6 +69,13 @@ void create_information_request(can_frame & frame, uint8_t device_id)
   frame.len = 0;
 }
 
+void create_serial_number_request(can_frame & frame, uint8_t device_id)
+{
+  /// @note this is a remote frame
+  frame.can_id = CAN_RTR_FLAG | kSerial | (device_id & kDeviceIdMask);
+  frame.len = 0;
+}
+
 void parse_information(
   const can_frame & frame, uint16_t & hardware_version,
   uint16_t & firmware_version, uint8_t & hand_side, uint8_t & temperature)
@@ -78,6 +86,11 @@ void parse_information(
   temperature = frame.data[5];
 
   /// @todo add status byte parsing?
+}
+
+void parse_serial_number(const can_frame & frame, std::string & serial_number)
+{
+  serial_number = std::string(reinterpret_cast<const char *>(frame.data), frame.len);
 }
 
 }  // namespace allegro_hand_driver

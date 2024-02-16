@@ -68,6 +68,10 @@ void AllegroHandDriver::update()
   if (hardware_version_.empty()) {
     request_information();
   }
+
+  if (serial_number_.empty()) {
+    request_serial_number();
+  }
 }
 
 std::string AllegroHandDriver::can_interface_name() const
@@ -115,6 +119,12 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
         firmware_version_.c_str(), hand_side_.c_str(), temperature_);
       break;
 
+    case kSerial:
+      parse_serial_number(frame, serial_number_);
+
+      RCLCPP_INFO_ONCE(*logger_, "Serial number: %s.", serial_number_.c_str());
+      break;
+
     default:
       RCLCPP_WARN(*logger_, "Received unknown frame %s", io_->to_string(frame).c_str());
       break;
@@ -125,6 +135,13 @@ void AllegroHandDriver::request_information()
 {
   can_frame frame;
   create_information_request(frame, device_id_);
+  io_->write_frame(frame);
+}
+
+void AllegroHandDriver::request_serial_number()
+{
+  can_frame frame;
+  create_serial_number_request(frame, device_id_);
   io_->write_frame(frame);
 }
 

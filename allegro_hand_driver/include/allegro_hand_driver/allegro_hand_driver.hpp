@@ -52,6 +52,7 @@ private:
   void process_frame(const can_frame & frame);
 
   void request_information();
+  void request_serial_number();
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
@@ -65,6 +66,8 @@ private:
   std::string firmware_version_;
   std::string hand_side_;
   uint8_t temperature_;
+
+  std::string serial_number_;
 };
 
 }  // namespace allegro_hand_driver
