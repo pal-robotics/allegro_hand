@@ -33,8 +33,8 @@ constexpr auto kCanInterfaceDefault = "can0";
 
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault),
-  device_id_(0), hardware_version_(""), firmware_version_(""), hand_side_(""), temperature_(0),
-  serial_number_("")
+  device_id_(0), periodic_data_set_(false), hardware_version_(""), firmware_version_(""),
+  hand_side_(""), temperature_(0), serial_number_("")
 {
 }
 
@@ -67,10 +67,18 @@ void AllegroHandDriver::update()
 
   if (hardware_version_.empty()) {
     request_information();
+    return;
   }
 
   if (serial_number_.empty()) {
     request_serial_number();
+    return;
+  }
+
+  if (!periodic_data_set_) {
+    /// @todo set this when finger data is received
+    periodic_data_set_ = true;
+    request_periodic_read();
   }
 }
 
@@ -142,6 +150,14 @@ void AllegroHandDriver::request_serial_number()
 {
   can_frame frame;
   create_serial_number_request(frame, device_id_);
+  io_->write_frame(frame);
+}
+
+void AllegroHandDriver::request_periodic_read()
+{
+  can_frame frame;
+  /// @todo make these configurable
+  create_periodic_read_request(frame, device_id_, 10, 0, 1000, 1000);
   io_->write_frame(frame);
 }
 

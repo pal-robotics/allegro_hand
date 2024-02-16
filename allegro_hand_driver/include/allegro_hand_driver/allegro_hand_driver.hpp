@@ -53,6 +53,7 @@ private:
 
   void request_information();
   void request_serial_number();
+  void request_periodic_read();
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
@@ -60,6 +61,8 @@ private:
 
   std::string can_interface_name_;
   uint8_t device_id_;
+
+  bool periodic_data_set_;
 
   // device information
   std::string hardware_version_;

@@ -62,36 +62,19 @@ enum MessageId : uint16_t
   kStatus = 0x10 << kMessageIdShift
 };
 
-void create_information_request(can_frame & frame, uint8_t device_id)
-{
-  /// @note this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kInformation | (device_id & kDeviceIdMask);
-  frame.len = 0;
-}
+void create_information_request(can_frame & frame, uint8_t device_id);
 
-void create_serial_number_request(can_frame & frame, uint8_t device_id)
-{
-  /// @note this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kSerial | (device_id & kDeviceIdMask);
-  frame.len = 0;
-}
+void create_serial_number_request(can_frame & frame, uint8_t device_id);
+
+void create_periodic_read_request(
+  can_frame & frame, uint8_t device_id, uint16_t position_period,
+  uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
 
 void parse_information(
   const can_frame & frame, uint16_t & hardware_version,
-  uint16_t & firmware_version, uint8_t & hand_side, uint8_t & temperature)
-{
-  hardware_version = *reinterpret_cast<const uint16_t *>(&frame.data[0]);
-  firmware_version = *reinterpret_cast<const uint16_t *>(&frame.data[2]);
-  hand_side = frame.data[4];
-  temperature = frame.data[5];
+  uint16_t & firmware_version, uint8_t & hand_side, uint8_t & temperature);
 
-  /// @todo add status byte parsing?
-}
-
-void parse_serial_number(const can_frame & frame, std::string & serial_number)
-{
-  serial_number = std::string(reinterpret_cast<const char *>(frame.data), frame.len);
-}
+void parse_serial_number(const can_frame & frame, std::string & serial_number);
 
 }  // namespace allegro_hand_driver
 

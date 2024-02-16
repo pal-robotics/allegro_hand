@@ -7,6 +7,7 @@ ament_auto_find_build_dependencies()
 
 ament_auto_add_library(${PROJECT_NAME} SHARED
   src/allegro_hand_driver.cpp
+  src/allegro_hand_protocol.cpp
   src/can_socket.cpp
 )
 
