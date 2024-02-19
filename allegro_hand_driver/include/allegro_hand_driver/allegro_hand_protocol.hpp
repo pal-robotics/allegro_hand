@@ -90,13 +90,16 @@ void create_servo_on_request(can_frame & frame, uint8_t device_id);
 
 void create_servo_off_request(can_frame & frame, uint8_t device_id);
 
+void create_periodic_read_request(
+  can_frame & frame, uint8_t device_id, uint16_t position_period,
+  uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
+
 void create_information_request(can_frame & frame, uint8_t device_id);
 
 void create_serial_number_request(can_frame & frame, uint8_t device_id);
 
-void create_periodic_read_request(
-  can_frame & frame, uint8_t device_id, uint16_t position_period,
-  uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
+/// @bug hand does not seem to respond to this request
+void create_status_request(can_frame & frame, uint8_t device_id);
 
 void parse_information(
   const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
@@ -106,8 +109,10 @@ bool get_servo_status(uint8_t status);
 
 void parse_serial_number(const can_frame & frame, std::string & serial_number);
 
-void parser_finger_position(
+void parse_finger_position(
   const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4);
+
+void parse_status(const can_frame & frame, uint8_t & status);
 
 }  // namespace allegro_hand_driver
 

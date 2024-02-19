@@ -34,6 +34,9 @@ constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
 constexpr auto kCanInterfaceDefault = "can0";
 
+// at 100hz, this is 1 request per second
+constexpr auto kInformationCounter = 100u;
+
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger),
   io_(nullptr),
@@ -48,7 +51,9 @@ AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
   is_fault_(false),
   serial_number_(""),
   fingers_data_(),
-  servo_command_(std::nullopt)
+  servo_command_(std::nullopt),
+  is_ready_(false),
+  information_counter_(0)
 {
 }
 
@@ -88,10 +93,9 @@ void AllegroHandDriver::update()
 {
   process_frames();
 
-  if (hardware_version_.empty()) {
-    request_information();
-    return;
-  }
+  update_ready_status();
+
+  update_information();
 
   if (serial_number_.empty()) {
     request_serial_number();
@@ -103,8 +107,6 @@ void AllegroHandDriver::update()
     periodic_data_set_ = true;
     request_periodic_read();
   }
-
-  update_ready_status();
 
   process_commands();
 }
@@ -158,21 +160,27 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
   const auto msg_id = frame.can_id & kMessageIdMask;
   switch (msg_id) {
     case kInformation:
-      uint16_t hardware_version, firmware_version;
-      uint8_t hand_side, status;
-      parse_information(frame, hardware_version, firmware_version, hand_side, temperature_, status);
+      {
+        uint16_t hardware_version, firmware_version;
+        uint8_t hand_side, status;
+        parse_information(
+          frame, hardware_version, firmware_version, hand_side, temperature_,
+          status);
 
-      hardware_version_ = to_version(hardware_version);
-      firmware_version_ = to_version(firmware_version);
-      hand_side_ = to_side(hand_side);
-      servo_status_ = get_servo_status(status);
-      is_fault_ = status & kFaultMask;
+        hardware_version_ = to_version(hardware_version);
+        firmware_version_ = to_version(firmware_version);
+        hand_side_ = to_side(hand_side);
 
-      RCLCPP_INFO_ONCE(
-        *logger_, "Device information: hardware version %s, firmware version %s, "
-        "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
-        firmware_version_.c_str(), hand_side_.c_str(), temperature_, servo_status_ ? "ON" : "OFF");
-      break;
+	/// @bug servo status does not change, not even after a servo ON
+        servo_status_ = get_servo_status(status);
+        is_fault_ = status & kFaultMask;
+
+        RCLCPP_INFO_ONCE(
+          *logger_, "Device information: hardware version %s, firmware version %s, "
+          "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
+          firmware_version_.c_str(), hand_side_.c_str(), temperature_,
+          servo_status_ ? "ON" : "OFF");
+      }  break;
 
     case kSerial:
       parse_serial_number(frame, serial_number_);
@@ -181,37 +189,73 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
       break;
 
     case kPositionFinger1:
-      parser_finger_position(
+      parse_finger_position(
         frame,
         fingers_data_[kFinger1][kJoint1], fingers_data_[kFinger1][kJoint2],
         fingers_data_[kFinger1][kJoint3], fingers_data_[kFinger1][kJoint4]);
       break;
 
     case kPositionFinger2:
-      parser_finger_position(
+      parse_finger_position(
         frame,
         fingers_data_[kFinger2][kJoint1], fingers_data_[kFinger2][kJoint2],
         fingers_data_[kFinger2][kJoint3], fingers_data_[kFinger2][kJoint4]);
       break;
 
     case kPositionFinger3:
-      parser_finger_position(
+      parse_finger_position(
         frame,
         fingers_data_[kFinger3][kJoint1], fingers_data_[kFinger3][kJoint2],
         fingers_data_[kFinger3][kJoint3], fingers_data_[kFinger3][kJoint4]);
       break;
 
     case kPositionFinger4:
-      parser_finger_position(
+      parse_finger_position(
         frame,
         fingers_data_[kFinger4][kJoint1], fingers_data_[kFinger4][kJoint2],
         fingers_data_[kFinger4][kJoint3], fingers_data_[kFinger4][kJoint4]);
+      break;
+
+    case kStatus:
+      {
+        uint8_t status;
+        parse_status(frame, status);
+        servo_status_ = get_servo_status(status);
+        is_fault_ = status & kFaultMask;
+      }
       break;
 
     default:
       RCLCPP_WARN(*logger_, "Received unknown frame %s", io_->to_string(frame).c_str());
       break;
   }
+}
+
+void AllegroHandDriver::update_information()
+{
+  if (information_counter_ == 0u) {
+    request_information();
+    information_counter_ = kInformationCounter;
+  } else {
+    --information_counter_;
+  }
+}
+
+void AllegroHandDriver::update_ready_status()
+{
+  /// @note in order to be ready, the hand must meet the following conditions:
+  /// - support for hardware version 4.0 and above
+  /// - no faults reported
+  /// - all joints must have a valid value
+
+  // no need to check all finger joints, one joint per finger is enough
+  is_ready_ =
+    hardware_version_ >= "4.0" &&
+    !is_fault_ &&
+    !std::isnan(fingers_data_[kFinger1][kJoint1]) &&
+    !std::isnan(fingers_data_[kFinger2][kJoint1]) &&
+    !std::isnan(fingers_data_[kFinger3][kJoint1]) &&
+    !std::isnan(fingers_data_[kFinger4][kJoint1]);
 }
 
 void AllegroHandDriver::request_servo_on()
@@ -250,21 +294,11 @@ void AllegroHandDriver::request_periodic_read()
   io_->write_frame(frame);
 }
 
-void AllegroHandDriver::update_ready_status()
+void AllegroHandDriver::request_status()
 {
-  /// @note in order to be ready, the hand must meet the following conditions:
-  /// - support for hardware version 4.0 and above
-  /// - no faults reported
-  /// - all joints must have a valid value
-
-  // no need to check all finger joints, one joint per finger is enough
-  is_ready_ =
-    hardware_version_ >= "4.0" &&
-    !is_fault_ &&
-    !std::isnan(fingers_data_[kFinger1][kJoint1]) &&
-    !std::isnan(fingers_data_[kFinger2][kJoint1]) &&
-    !std::isnan(fingers_data_[kFinger3][kJoint1]) &&
-    !std::isnan(fingers_data_[kFinger4][kJoint1]);
+  can_frame frame;
+  create_status_request(frame, device_id_);
+  io_->write_frame(frame);
 }
 
 void AllegroHandDriver::process_commands()
@@ -281,6 +315,9 @@ void AllegroHandDriver::process_servo_command()
       request_servo_off();
     }
     servo_command_.reset();
+
+    // reset the counter so we request servo status right away
+    information_counter_ = 0u;
   }
 }
 

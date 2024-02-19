@@ -37,20 +37,6 @@ void create_servo_off_request(can_frame & frame, uint8_t device_id)
   frame.len = 0;
 }
 
-void create_information_request(can_frame & frame, uint8_t device_id)
-{
-  /// @note per documentation, this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kInformation | (device_id & kDeviceIdMask);
-  frame.len = 0;
-}
-
-void create_serial_number_request(can_frame & frame, uint8_t device_id)
-{
-  /// @note per documentation, this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kSerial | (device_id & kDeviceIdMask);
-  frame.len = 0;
-}
-
 void create_periodic_read_request(
   can_frame & frame, uint8_t device_id, uint16_t position_period,
   uint16_t imu_period, uint16_t temperature_period, uint16_t status_period)
@@ -66,6 +52,20 @@ void create_periodic_read_request(
   *reinterpret_cast<uint16_t *>(&frame.data[6]) = status_period;
 }
 
+void create_information_request(can_frame & frame, uint8_t device_id)
+{
+  /// @note per documentation, this is a remote frame
+  frame.can_id = CAN_RTR_FLAG | kInformation | (device_id & kDeviceIdMask);
+  frame.len = 0;
+}
+
+void create_serial_number_request(can_frame & frame, uint8_t device_id)
+{
+  /// @note per documentation, this is a remote frame
+  frame.can_id = CAN_RTR_FLAG | kSerial | (device_id & kDeviceIdMask);
+  frame.len = 0;
+}
+
 void parse_information(
   const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
   uint8_t & hand_side, uint8_t & temperature, uint8_t & status)
@@ -75,8 +75,6 @@ void parse_information(
   hand_side = frame.data[4];
   temperature = frame.data[5];
   status = frame.data[6];
-
-  /// @todo add status byte parsing?
 }
 
 bool get_servo_status(uint8_t status)
@@ -89,22 +87,36 @@ void parse_serial_number(const can_frame & frame, std::string & serial_number)
   serial_number = std::string(reinterpret_cast<const char *>(frame.data), frame.len);
 }
 
-void parser_finger_position(
+void parse_finger_position(
   const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4)
 {
-  /// @note this is the original formula extracted from the documentation, however
+  /// @note this is the formula obtained from the documentation, however
   /// it does not convert the data to radians properly
   // constexpr auto to_angle_rad = (2.0 * M_PI) / (32767.0 * 330.0);
 
-  /// @note obtained from the original Allegro Hand ROS v4 github repository
+  /// @note this is the formula obtained from the original Allegro Hand ROS v4 github repository
   /// @see https://github.com/simlabrobotics/allegro_hand_ros_v4/blob/
   /// b19b18ea130c4fbe343f2c178eec6cb55186a4ac/src/allegro_hand_driver/src/AllegroHandDrv.cpp#L336
   constexpr auto to_angle_rad = (M_PI * 333.3) / (65536.0 * 180.0);
+
+  /// @todo add a check for the frame length
 
   joint1 = *reinterpret_cast<const int16_t *>(&frame.data[0]) * to_angle_rad;
   joint2 = *reinterpret_cast<const int16_t *>(&frame.data[2]) * to_angle_rad;
   joint3 = *reinterpret_cast<const int16_t *>(&frame.data[4]) * to_angle_rad;
   joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * to_angle_rad;
+}
+
+void create_status_request(can_frame & frame, uint8_t device_id)
+{
+  /// @note per documentation, this is a remote frame
+  frame.can_id = CAN_RTR_FLAG | kStatus | (device_id & kDeviceIdMask);
+  frame.len = 0;
+}
+
+void parse_status(const can_frame & frame, uint8_t & status)
+{
+  status = frame.data[0];
 }
 
 }  // namespace allegro_hand_driver

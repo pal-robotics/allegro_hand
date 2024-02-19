@@ -67,13 +67,15 @@ private:
   void process_frames();
   void process_frame(const can_frame & frame);
 
+  void update_information();
+  void update_ready_status();
+
   void request_servo_on();
   void request_servo_off();
   void request_information();
   void request_serial_number();
   void request_periodic_read();
-
-  void update_ready_status();
+  void request_status();
 
   void process_commands();
   void process_servo_command();
@@ -100,9 +102,10 @@ private:
 
   FingersData fingers_data_;
 
-  bool is_ready_;
-
   std::optional<bool> servo_command_;
+
+  bool is_ready_;
+  unsigned int information_counter_;
 };
 
 }  // namespace allegro_hand_driver
