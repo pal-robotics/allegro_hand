@@ -221,6 +221,11 @@ void AllegroHandDriver::update_ready_status()
     !std::isnan(fingers_data_[kFinger4][kJoint1]);
 }
 
+const AllegroHandDriver::FingersData & AllegroHandDriver::fingers_data() const
+{
+  return fingers_data_;
+}
+
 bool AllegroHandDriver::servo_status() const
 {
   return servo_status_;

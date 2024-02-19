@@ -58,6 +58,8 @@ public:
 
   bool is_ready() const;
 
+  const FingersData & fingers_data() const;
+
 private:
   void process_frames();
   void process_frame(const can_frame & frame);

@@ -22,6 +22,10 @@
 
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 
+#include "realtime_tools/realtime_publisher.h"
+
+#include "sensor_msgs/msg/joint_state.hpp"
+
 // forward declaration
 namespace allegro_hand_driver
 {
@@ -30,8 +34,8 @@ class AllegroHandDriver;
 
 namespace allegro_hand_node
 {
-
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+using StatesMsg = sensor_msgs::msg::JointState;
 
 class AllegroHandNode : public rclcpp_lifecycle::LifecycleNode
 {
@@ -45,9 +49,14 @@ public:
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
 
 private:
+  void update_states() noexcept;
+
+private:
   std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
 
   rclcpp::TimerBase::SharedPtr driver_timer_;
+
+  std::shared_ptr<realtime_tools::RealtimePublisher<StatesMsg>> states_publisher_;
 };
 
 }  // namespace allegro_hand_node

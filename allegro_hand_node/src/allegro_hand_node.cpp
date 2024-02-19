@@ -14,6 +14,7 @@
 
 #include "allegro_hand_node/allegro_hand_node.hpp"
 
+#include <limits>
 #include <memory>
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
@@ -23,9 +24,11 @@
 namespace allegro_hand_node
 {
 
+constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
+
 AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
 : rclcpp_lifecycle::LifecycleNode("allegro_hand_node", options),
-  driver_(nullptr), driver_timer_(nullptr)
+  driver_(nullptr), driver_timer_(nullptr), states_publisher_(nullptr)
 {
 }
 
@@ -54,11 +57,28 @@ CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*pre
 
 CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
+  auto publisher = create_publisher<StatesMsg>("~/joint_states", 1);
+  states_publisher_ = std::make_shared<realtime_tools::RealtimePublisher<StatesMsg>>(publisher);
+
+  // set the joint names
+  states_publisher_->msg_.name = {
+    "index_joint_1", "index_joint_2", "index_joint_3", "index_joint_4",
+    "middle_joint_1", "middle_joint_2", "middle_joint_3", "middle_joint_4",
+    "pinky_joint_1", "pinky_joint_2", "pinky_joint_3", "pinky_joint_4",
+    "thumb_joint_1", "thumb_joint_2", "thumb_joint_3", "thumb_joint_4"};
+
+  // preallocate the message arrays
+  auto total_size = allegro_hand_driver::kNumJoints * allegro_hand_driver::kNumFingers;
+  states_publisher_->msg_.position.resize(total_size, kNaN);
+  states_publisher_->msg_.velocity.resize(total_size, kNaN);
+  states_publisher_->msg_.effort.resize(total_size, kNaN);
+
   /// @todo parametrize the update rate
   driver_timer_ = create_wall_timer(
     std::chrono::milliseconds(10),
     [&]() {
       driver_->update();
+      update_states();
     });
 
   return CallbackReturn::SUCCESS;
@@ -67,8 +87,29 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
 CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
   driver_timer_.reset();
+  states_publisher_.reset();
 
   return CallbackReturn::SUCCESS;
+}
+
+void AllegroHandNode::update_states() noexcept
+{
+  if (states_publisher_->trylock()) {
+    states_publisher_->msg_.header.stamp = get_clock()->now();
+
+    // update the joint states message with the position of the fingers
+    auto k = 0u;
+    const auto & fingers_data = driver_->fingers_data();
+    for (auto i = 0u; i < fingers_data.size(); ++i) {
+      const auto & finger_data = fingers_data[i];
+      for (auto j = 0u; j < finger_data.size(); ++j) {
+        states_publisher_->msg_.position[k] = finger_data[j];
+        ++k;
+      }
+    }
+
+    states_publisher_->unlockAndPublish();
+  }
 }
 
 }  // namespace allegro_hand_node
