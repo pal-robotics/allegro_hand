@@ -19,7 +19,7 @@
 #include <memory>
 #include <iostream>
 
-#include "allegro_hand_protocol.hpp"
+#include "allegro_hand_driver/allegro_hand_protocol.hpp"
 
 #include "can_socket.hpp"
 
@@ -29,12 +29,14 @@
 namespace allegro_hand_driver
 {
 
+constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
+
 constexpr auto kCanInterfaceDefault = "can0";
 
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault),
   device_id_(0), periodic_data_set_(false), hardware_version_(""), firmware_version_(""),
-  hand_side_(""), temperature_(0), serial_number_("")
+  hand_side_(""), temperature_(0), serial_number_(""), fingers_data_()
 {
 }
 
@@ -50,6 +52,15 @@ bool AllegroHandDriver::configure()
     RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s.", can_interface_name_.c_str());
     return false;
   }
+
+  // invalidate all joints positions
+  std::for_each(
+    fingers_data_.begin(), fingers_data_.end(), [](auto & finger) {
+      std::for_each(
+        finger.begin(), finger.end(), [](auto & joint) {
+          joint = kNaN;
+        });
+    });
 
   RCLCPP_INFO(*logger_, "Configuration successful.");
   return true;
@@ -76,7 +87,7 @@ void AllegroHandDriver::update()
   }
 
   if (!periodic_data_set_) {
-    /// @todo set this when finger data is received
+    /// @todo set this when data is received instead
     periodic_data_set_ = true;
     request_periodic_read();
   }
@@ -131,6 +142,34 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
       parse_serial_number(frame, serial_number_);
 
       RCLCPP_INFO_ONCE(*logger_, "Serial number: %s.", serial_number_.c_str());
+      break;
+
+    case kPositionFinger1:
+      parser_finger_position(
+        frame,
+        fingers_data_[kFinger1][kJoint1], fingers_data_[kFinger1][kJoint2],
+        fingers_data_[kFinger1][kJoint3], fingers_data_[kFinger1][kJoint4]);
+      break;
+
+    case kPositionFinger2:
+      parser_finger_position(
+        frame,
+        fingers_data_[kFinger2][kJoint1], fingers_data_[kFinger2][kJoint2],
+        fingers_data_[kFinger2][kJoint3], fingers_data_[kFinger2][kJoint4]);
+      break;
+
+    case kPositionFinger3:
+      parser_finger_position(
+        frame,
+        fingers_data_[kFinger3][kJoint1], fingers_data_[kFinger3][kJoint2],
+        fingers_data_[kFinger3][kJoint3], fingers_data_[kFinger3][kJoint4]);
+      break;
+
+    case kPositionFinger4:
+      parser_finger_position(
+        frame,
+        fingers_data_[kFinger4][kJoint1], fingers_data_[kFinger4][kJoint2],
+        fingers_data_[kFinger4][kJoint3], fingers_data_[kFinger4][kJoint4]);
       break;
 
     default:

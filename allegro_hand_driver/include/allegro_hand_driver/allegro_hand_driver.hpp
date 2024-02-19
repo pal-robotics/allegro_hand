@@ -15,9 +15,12 @@
 #ifndef ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_DRIVER_HPP_
 #define ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_DRIVER_HPP_
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
+
+#include "allegro_hand_driver/allegro_hand_protocol.hpp"
 
 // forward declaration
 class can_frame;
@@ -35,6 +38,10 @@ class CanSocket;
 
 class AllegroHandDriver
 {
+public:
+  using FingerData = std::array<double, kNumJoints>;
+  using FingersData = std::array<FingerData, kNumFingers>;
+
 public:
   explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);
   virtual ~AllegroHandDriver();
@@ -71,6 +78,8 @@ private:
   uint8_t temperature_;
 
   std::string serial_number_;
+
+  FingersData fingers_data_;
 };
 
 }  // namespace allegro_hand_driver

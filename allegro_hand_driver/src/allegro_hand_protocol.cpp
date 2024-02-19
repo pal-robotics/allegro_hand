@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "allegro_hand_protocol.hpp"
+#include "allegro_hand_driver/allegro_hand_protocol.hpp"
 
 #include <linux/can.h>
 
+#include <cmath>
 #include <cstdint>
 #include <string>
 
@@ -65,6 +66,24 @@ void parse_information(
 void parse_serial_number(const can_frame & frame, std::string & serial_number)
 {
   serial_number = std::string(reinterpret_cast<const char *>(frame.data), frame.len);
+}
+
+void parser_finger_position(
+  const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4)
+{
+  /// @note this is the original formula extracted from the documentation, however
+  /// it does not convert the data to radians properly
+  // constexpr auto to_angle_rad = (2.0 * M_PI) / (32767.0 * 330.0);
+
+  /// @note obtained from the original Allegro Hand ROS v4 github repository
+  /// @see https://github.com/simlabrobotics/allegro_hand_ros_v4/blob/
+  /// b19b18ea130c4fbe343f2c178eec6cb55186a4ac/src/allegro_hand_driver/src/AllegroHandDrv.cpp#L336
+  constexpr auto to_angle_rad = (M_PI * 333.3) / (65536.0 * 180.0);
+
+  joint1 = *reinterpret_cast<const int16_t *>(&frame.data[0]) * to_angle_rad;
+  joint2 = *reinterpret_cast<const int16_t *>(&frame.data[2]) * to_angle_rad;
+  joint3 = *reinterpret_cast<const int16_t *>(&frame.data[4]) * to_angle_rad;
+  joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * to_angle_rad;
 }
 
 

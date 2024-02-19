@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef ALLEGRO_HAND_PROTOCOL_HPP_
-#define ALLEGRO_HAND_PROTOCOL_HPP_
+#ifndef ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_PROTOCOL_HPP_
+#define ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_PROTOCOL_HPP_
 
 #include <linux/can.h>
 
@@ -25,12 +25,28 @@
 namespace allegro_hand_driver
 {
 
+enum HandParameters : uint8_t
+{
+  kNumJoints = 4u,
+  kNumFingers = 4u,
+
+  kJoint1 = 0u,
+  kJoint2 = 1u,
+  kJoint3 = 2u,
+  kJoint4 = 3u,
+
+  kFinger1 = 0u,
+  kFinger2 = 1u,
+  kFinger3 = 2u,
+  kFinger4 = 3u
+};
+
 enum ArbitrationIdentifier : uint16_t
 {
   kMessageIdMask = 0xFFFC,
   kDeviceIdMask = 0x0003,
 
-  kMessageIdShift = 2
+  kMessageIdShift = 2u
 };
 
 // applying shift to the message id so we don't have to when working with frames
@@ -76,6 +92,9 @@ void parse_information(
 
 void parse_serial_number(const can_frame & frame, std::string & serial_number);
 
+void parser_finger_position(
+  const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4);
+
 }  // namespace allegro_hand_driver
 
-#endif  // ALLEGRO_HAND_PROTOCOL_HPP_
+#endif  // ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_PROTOCOL_HPP_
