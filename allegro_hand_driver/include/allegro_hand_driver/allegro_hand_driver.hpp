@@ -56,6 +56,8 @@ public:
 
   bool servo_status() const;
 
+  bool is_ready() const;
+
 private:
   void process_frames();
   void process_frame(const can_frame & frame);
@@ -63,6 +65,8 @@ private:
   void request_information();
   void request_serial_number();
   void request_periodic_read();
+
+  void update_ready_status();
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
@@ -80,10 +84,13 @@ private:
   uint8_t temperature_;
 
   bool servo_status_;
+  bool is_fault_;
 
   std::string serial_number_;
 
   FingersData fingers_data_;
+
+  bool is_ready_;
 };
 
 }  // namespace allegro_hand_driver

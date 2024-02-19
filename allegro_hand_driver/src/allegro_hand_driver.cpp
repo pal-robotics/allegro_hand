@@ -16,6 +16,7 @@
 
 #include <linux/can.h>
 
+#include <cmath>
 #include <memory>
 #include <iostream>
 
@@ -36,7 +37,8 @@ constexpr auto kCanInterfaceDefault = "can0";
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault),
   device_id_(0), periodic_data_set_(false), hardware_version_(""), firmware_version_(""),
-  hand_side_(""), temperature_(0), servo_status_(false), serial_number_(""), fingers_data_()
+  hand_side_(""), temperature_(0), servo_status_(false), is_fault_(false), serial_number_(""),
+  fingers_data_()
 {
 }
 
@@ -91,6 +93,8 @@ void AllegroHandDriver::update()
     periodic_data_set_ = true;
     request_periodic_read();
   }
+
+  update_ready_status();
 }
 
 std::string AllegroHandDriver::can_interface_name() const
@@ -132,6 +136,7 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
       firmware_version_ = to_version(firmware_version);
       hand_side_ = to_side(hand_side);
       servo_status_ = get_servo_status(status);
+      is_fault_ = status & kFaultMask;
 
       RCLCPP_INFO_ONCE(
         *logger_, "Device information: hardware version %s, firmware version %s, "
@@ -201,9 +206,29 @@ void AllegroHandDriver::request_periodic_read()
   io_->write_frame(frame);
 }
 
+void AllegroHandDriver::update_ready_status()
+{
+  /// @note in order to be ready, the hand must meet the following conditions:
+  /// - support for hardware version 4.0 and above
+  /// - no faults reported
+  /// - all joints must have a valid value
+  is_ready_ =
+    hardware_version_ >= "4.0" &&
+    !is_fault_ &&
+    !std::isnan(fingers_data_[kFinger1][kJoint1]) &&
+    !std::isnan(fingers_data_[kFinger2][kJoint1]) &&
+    !std::isnan(fingers_data_[kFinger3][kJoint1]) &&
+    !std::isnan(fingers_data_[kFinger4][kJoint1]);
+}
+
 bool AllegroHandDriver::servo_status() const
 {
   return servo_status_;
+}
+
+bool AllegroHandDriver::is_ready() const
+{
+  return is_ready_;
 }
 
 }  // namespace allegro_hand_driver

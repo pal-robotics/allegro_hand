@@ -82,6 +82,8 @@ enum MessageId : uint16_t
 enum StatusBits : uint8_t
 {
   kStatusServo = 0x01,
+
+  kFaultMask = 0x1E
 };
 
 void create_information_request(can_frame & frame, uint8_t device_id);
