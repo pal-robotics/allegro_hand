@@ -25,15 +25,24 @@
 namespace allegro_hand_driver
 {
 
+namespace
+{
+uint32_t create_can_id(uint16_t message_id, uint8_t device_id, bool is_remote = false)
+{
+  return (message_id | (device_id & kDeviceIdMask)) | (is_remote ? CAN_RTR_FLAG : 0);
+}
+
+}  // namespace
+
 void create_servo_on_request(can_frame & frame, uint8_t device_id)
 {
-  frame.can_id = kServoOn | (device_id & kDeviceIdMask);
+  frame.can_id = create_can_id(kServoOn, device_id);
   frame.len = 0;
 }
 
 void create_servo_off_request(can_frame & frame, uint8_t device_id)
 {
-  frame.can_id = kServoOff | (device_id & kDeviceIdMask);
+  frame.can_id = create_can_id(kServoOff, device_id);
   frame.len = 0;
 }
 
@@ -41,7 +50,7 @@ void create_periodic_read_request(
   can_frame & frame, uint8_t device_id, uint16_t position_period,
   uint16_t imu_period, uint16_t temperature_period, uint16_t status_period)
 {
-  frame.can_id = kSetPeriodicRead | (device_id & kDeviceIdMask);
+  frame.can_id = create_can_id(kSetPeriodicRead, device_id);
   frame.len = 8;
   *reinterpret_cast<uint16_t *>(&frame.data[0]) = position_period;
   *reinterpret_cast<uint16_t *>(&frame.data[2]) = imu_period;
@@ -55,14 +64,14 @@ void create_periodic_read_request(
 void create_information_request(can_frame & frame, uint8_t device_id)
 {
   /// @note per documentation, this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kInformation | (device_id & kDeviceIdMask);
+  frame.can_id = create_can_id(kInformation, device_id, true);
   frame.len = 0;
 }
 
 void create_serial_number_request(can_frame & frame, uint8_t device_id)
 {
   /// @note per documentation, this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kSerial | (device_id & kDeviceIdMask);
+  frame.can_id = create_can_id(kSerial, device_id, true);
   frame.len = 0;
 }
 

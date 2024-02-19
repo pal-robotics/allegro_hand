@@ -67,7 +67,13 @@ private:
   void process_frames();
   void process_frame(const can_frame & frame);
 
+  void process_information(const can_frame & frame);
+  void process_serial_number(const can_frame & frame);
+  void process_finger_position(const can_frame & frame, unsigned int finger_index);
+  void process_status(const can_frame & frame);
+
   void update_information();
+  void update_serial_number();
   void update_ready_status();
 
   void request_servo_on();

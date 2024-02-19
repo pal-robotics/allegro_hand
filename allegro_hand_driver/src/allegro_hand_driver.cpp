@@ -96,11 +96,7 @@ void AllegroHandDriver::update()
   update_ready_status();
 
   update_information();
-
-  if (serial_number_.empty()) {
-    request_serial_number();
-    return;
-  }
+  update_serial_number();
 
   if (!periodic_data_set_) {
     /// @todo set this when data is received instead
@@ -149,6 +145,44 @@ void AllegroHandDriver::process_frames()
 
 void AllegroHandDriver::process_frame(const can_frame & frame)
 {
+  const auto msg_id = frame.can_id & kMessageIdMask;
+  switch (msg_id) {
+    case kInformation:
+      process_information(frame);
+      break;
+
+    case kSerial:
+      process_serial_number(frame);
+      break;
+
+    case kPositionFinger1:
+      process_finger_position(frame, kFinger1);
+      break;
+
+    case kPositionFinger2:
+      process_finger_position(frame, kFinger2);
+      break;
+
+    case kPositionFinger3:
+      process_finger_position(frame, kFinger3);
+      break;
+
+    case kPositionFinger4:
+      process_finger_position(frame, kFinger4);
+      break;
+
+    case kStatus:
+      process_status(frame);
+      break;
+
+    default:
+      RCLCPP_WARN(*logger_, "Received unknown frame %s", io_->to_string(frame).c_str());
+      break;
+  }
+}
+
+void AllegroHandDriver::process_information(const can_frame & frame)
+{
   auto to_version = [](uint16_t version) {
       return std::to_string(version >> 8) + "." + std::to_string(version & 0xFF);
     };
@@ -157,78 +191,45 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
       return (side == 0) ? "right" : "left";
     };
 
-  const auto msg_id = frame.can_id & kMessageIdMask;
-  switch (msg_id) {
-    case kInformation:
-      {
-        uint16_t hardware_version, firmware_version;
-        uint8_t hand_side, status;
-        parse_information(
-          frame, hardware_version, firmware_version, hand_side, temperature_,
-          status);
+  uint16_t hardware_version, firmware_version;
+  uint8_t hand_side, status;
+  parse_information(frame, hardware_version, firmware_version, hand_side, temperature_, status);
 
-        hardware_version_ = to_version(hardware_version);
-        firmware_version_ = to_version(firmware_version);
-        hand_side_ = to_side(hand_side);
+  hardware_version_ = to_version(hardware_version);
+  firmware_version_ = to_version(firmware_version);
+  hand_side_ = to_side(hand_side);
 
-	/// @bug servo status does not change, not even after a servo ON
-        servo_status_ = get_servo_status(status);
-        is_fault_ = status & kFaultMask;
+  /// @bug servo status does not change, not even after a servo ON
+  servo_status_ = get_servo_status(status);
+  is_fault_ = status & kFaultMask;
 
-        RCLCPP_INFO_ONCE(
-          *logger_, "Device information: hardware version %s, firmware version %s, "
-          "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
-          firmware_version_.c_str(), hand_side_.c_str(), temperature_,
-          servo_status_ ? "ON" : "OFF");
-      }  break;
+  RCLCPP_INFO_ONCE(
+    *logger_, "Device information: hardware version %s, firmware version %s, "
+    "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
+    firmware_version_.c_str(), hand_side_.c_str(), temperature_,
+    servo_status_ ? "ON" : "OFF");
+}
 
-    case kSerial:
-      parse_serial_number(frame, serial_number_);
+void AllegroHandDriver::process_serial_number(const can_frame & frame)
+{
+  parse_serial_number(frame, serial_number_);
+  RCLCPP_INFO_ONCE(*logger_, "Serial number: %s.", serial_number_.c_str());
+}
 
-      RCLCPP_INFO_ONCE(*logger_, "Serial number: %s.", serial_number_.c_str());
-      break;
+void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigned int finger_index)
+{
+  parse_finger_position(
+    frame,
+    fingers_data_[finger_index][kJoint1], fingers_data_[finger_index][kJoint2],
+    fingers_data_[finger_index][kJoint3], fingers_data_[finger_index][kJoint4]);
+}
 
-    case kPositionFinger1:
-      parse_finger_position(
-        frame,
-        fingers_data_[kFinger1][kJoint1], fingers_data_[kFinger1][kJoint2],
-        fingers_data_[kFinger1][kJoint3], fingers_data_[kFinger1][kJoint4]);
-      break;
-
-    case kPositionFinger2:
-      parse_finger_position(
-        frame,
-        fingers_data_[kFinger2][kJoint1], fingers_data_[kFinger2][kJoint2],
-        fingers_data_[kFinger2][kJoint3], fingers_data_[kFinger2][kJoint4]);
-      break;
-
-    case kPositionFinger3:
-      parse_finger_position(
-        frame,
-        fingers_data_[kFinger3][kJoint1], fingers_data_[kFinger3][kJoint2],
-        fingers_data_[kFinger3][kJoint3], fingers_data_[kFinger3][kJoint4]);
-      break;
-
-    case kPositionFinger4:
-      parse_finger_position(
-        frame,
-        fingers_data_[kFinger4][kJoint1], fingers_data_[kFinger4][kJoint2],
-        fingers_data_[kFinger4][kJoint3], fingers_data_[kFinger4][kJoint4]);
-      break;
-
-    case kStatus:
-      {
-        uint8_t status;
-        parse_status(frame, status);
-        servo_status_ = get_servo_status(status);
-        is_fault_ = status & kFaultMask;
-      }
-      break;
-
-    default:
-      RCLCPP_WARN(*logger_, "Received unknown frame %s", io_->to_string(frame).c_str());
-      break;
-  }
+void AllegroHandDriver::process_status(const can_frame & frame)
+{
+  uint8_t status;
+  parse_status(frame, status);
+  servo_status_ = get_servo_status(status);
+  is_fault_ = status & kFaultMask;
 }
 
 void AllegroHandDriver::update_information()
@@ -238,6 +239,13 @@ void AllegroHandDriver::update_information()
     information_counter_ = kInformationCounter;
   } else {
     --information_counter_;
+  }
+}
+
+void AllegroHandDriver::update_serial_number()
+{
+  if (serial_number_.empty()) {
+    request_serial_number();
   }
 }
 
