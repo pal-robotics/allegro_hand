@@ -36,6 +36,7 @@ namespace allegro_hand_node
 {
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 using StatesMsg = sensor_msgs::msg::JointState;
+using CommandsMsg = sensor_msgs::msg::JointState;
 
 class AllegroHandNode : public rclcpp_lifecycle::LifecycleNode
 {
@@ -49,6 +50,7 @@ public:
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
 
 private:
+  void update_commands() noexcept;
   void update_states() noexcept;
 
 private:
@@ -57,6 +59,10 @@ private:
   rclcpp::TimerBase::SharedPtr driver_timer_;
 
   std::shared_ptr<realtime_tools::RealtimePublisher<StatesMsg>> states_publisher_;
+  rclcpp::Subscription<CommandsMsg>::SharedPtr commands_subscription_;
+
+  CommandsMsg::SharedPtr commands_msg_;
+  std::mutex commands_msg_mutex_;
 };
 
 }  // namespace allegro_hand_node

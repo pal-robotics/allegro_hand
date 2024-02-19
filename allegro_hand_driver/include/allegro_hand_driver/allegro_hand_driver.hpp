@@ -40,8 +40,11 @@ class CanSocket;
 class AllegroHandDriver
 {
 public:
-  using FingerData = std::array<double, kNumJoints>;
-  using FingersData = std::array<FingerData, kNumFingers>;
+  using FingerStatus = std::array<double, kNumJoints>;
+  using FingersStatus = std::array<FingerStatus, kNumFingers>;
+
+  using FingerCommands = std::array<std::optional<double>, kNumJoints>;
+  using FingersCommands = std::array<FingerCommands, kNumFingers>;
 
 public:
   explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);
@@ -57,11 +60,14 @@ public:
 
   bool set_servo_on();
   bool set_servo_off();
+
+  /// @bug The hand does not properly report servo status, so this function always returns false
   bool servo_status() const;
 
   bool is_ready() const;
 
-  const FingersData & fingers_data() const;
+  const FingersStatus & fingers_status() const;
+  FingersCommands & fingers_commands();
 
 private:
   void process_frames();
@@ -85,6 +91,7 @@ private:
 
   void process_commands();
   void process_servo_command();
+  void process_position_commands();
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
@@ -106,7 +113,8 @@ private:
 
   std::string serial_number_;
 
-  FingersData fingers_data_;
+  FingersStatus fingers_status_;
+  FingersCommands fingers_commands_;
 
   std::optional<bool> servo_command_;
 

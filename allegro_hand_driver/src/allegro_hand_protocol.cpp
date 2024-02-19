@@ -25,6 +25,15 @@
 namespace allegro_hand_driver
 {
 
+/// @note this is the formula obtained from the documentation, however
+/// it does not convert the data to radians properly
+// constexpr auto to_angle_rad = (2.0 * M_PI) / (32767.0 * 330.0);
+
+/// @note this is the formula obtained from the original Allegro Hand ROS v4 github repository
+/// @see https://github.com/simlabrobotics/allegro_hand_ros_v4/blob/
+/// b19b18ea130c4fbe343f2c178eec6cb55186a4ac/src/allegro_hand_driver/src/AllegroHandDrv.cpp#L336
+constexpr auto to_angle_rad = (M_PI * 333.3) / (65536.0 * 180.0);
+
 namespace
 {
 uint32_t create_can_id(uint16_t message_id, uint8_t device_id, bool is_remote = false)
@@ -99,15 +108,6 @@ void parse_serial_number(const can_frame & frame, std::string & serial_number)
 void parse_finger_position(
   const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4)
 {
-  /// @note this is the formula obtained from the documentation, however
-  /// it does not convert the data to radians properly
-  // constexpr auto to_angle_rad = (2.0 * M_PI) / (32767.0 * 330.0);
-
-  /// @note this is the formula obtained from the original Allegro Hand ROS v4 github repository
-  /// @see https://github.com/simlabrobotics/allegro_hand_ros_v4/blob/
-  /// b19b18ea130c4fbe343f2c178eec6cb55186a4ac/src/allegro_hand_driver/src/AllegroHandDrv.cpp#L336
-  constexpr auto to_angle_rad = (M_PI * 333.3) / (65536.0 * 180.0);
-
   /// @todo add a check for the frame length
 
   joint1 = *reinterpret_cast<const int16_t *>(&frame.data[0]) * to_angle_rad;
@@ -126,6 +126,19 @@ void create_status_request(can_frame & frame, uint8_t device_id)
 void parse_status(const can_frame & frame, uint8_t & status)
 {
   status = frame.data[0];
+}
+
+void create_set_position_finger_request(
+  can_frame & frame, uint8_t device_id, uint8_t finger_index,
+  double joint1, double joint2, double joint3, double joint4)
+{
+  frame.can_id = create_can_id(kSetPositionFinger1 + finger_index, device_id);
+  frame.len = 8;
+
+  *reinterpret_cast<int16_t *>(&frame.data[0]) = joint1 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[2]) = joint2 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[4]) = joint3 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[6]) = joint4 / to_angle_rad;
 }
 
 }  // namespace allegro_hand_driver

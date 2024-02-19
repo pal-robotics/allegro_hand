@@ -39,7 +39,17 @@ enum HandParameters : uint8_t
   kFinger1 = 0u,
   kFinger2 = 1u,
   kFinger3 = 2u,
-  kFinger4 = 3u
+  kFinger4 = 3u,
+
+  kJointRoll = kJoint1,
+  kJointNear = kJoint2,
+  kJointMiddle = kJoint3,
+  kJointFar = kJoint4,
+
+  kFingerIndex = kFinger1,
+  kFingerMiddle = kFinger2,
+  kFingerRing = kFinger3,
+  kFingerThumb = kFinger4
 };
 
 enum ArbitrationIdentifier : uint16_t
@@ -89,6 +99,10 @@ enum StatusBits : uint8_t
 void create_servo_on_request(can_frame & frame, uint8_t device_id);
 
 void create_servo_off_request(can_frame & frame, uint8_t device_id);
+
+void create_set_position_finger_request(
+  can_frame & frame, uint8_t device_id, uint8_t finger_index,
+  double joint1, double joint2, double joint3, double joint4);
 
 void create_periodic_read_request(
   can_frame & frame, uint8_t device_id, uint16_t position_period,

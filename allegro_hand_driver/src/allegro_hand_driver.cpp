@@ -50,7 +50,7 @@ AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
   servo_status_(false),
   is_fault_(false),
   serial_number_(""),
-  fingers_data_(),
+  fingers_status_(),
   servo_command_(std::nullopt),
   is_ready_(false),
   information_counter_(0)
@@ -70,12 +70,21 @@ bool AllegroHandDriver::configure()
     return false;
   }
 
-  // invalidate all joints positions
+  // invalidate all finger joints status
   std::for_each(
-    fingers_data_.begin(), fingers_data_.end(), [](auto & finger) {
+    fingers_status_.begin(), fingers_status_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
           joint = kNaN;
+        });
+    });
+
+  // invalidate all finger joints commands
+  std::for_each(
+    fingers_commands_.begin(), fingers_commands_.end(), [](auto & finger) {
+      std::for_each(
+        finger.begin(), finger.end(), [](auto & joint) {
+          joint.reset();
         });
     });
 
@@ -220,8 +229,8 @@ void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigne
 {
   parse_finger_position(
     frame,
-    fingers_data_[finger_index][kJoint1], fingers_data_[finger_index][kJoint2],
-    fingers_data_[finger_index][kJoint3], fingers_data_[finger_index][kJoint4]);
+    fingers_status_[finger_index][kJoint1], fingers_status_[finger_index][kJoint2],
+    fingers_status_[finger_index][kJoint3], fingers_status_[finger_index][kJoint4]);
 }
 
 void AllegroHandDriver::process_status(const can_frame & frame)
@@ -260,10 +269,10 @@ void AllegroHandDriver::update_ready_status()
   is_ready_ =
     hardware_version_ >= "4.0" &&
     !is_fault_ &&
-    !std::isnan(fingers_data_[kFinger1][kJoint1]) &&
-    !std::isnan(fingers_data_[kFinger2][kJoint1]) &&
-    !std::isnan(fingers_data_[kFinger3][kJoint1]) &&
-    !std::isnan(fingers_data_[kFinger4][kJoint1]);
+    !std::isnan(fingers_status_[kFinger1][kJoint1]) &&
+    !std::isnan(fingers_status_[kFinger2][kJoint1]) &&
+    !std::isnan(fingers_status_[kFinger3][kJoint1]) &&
+    !std::isnan(fingers_status_[kFinger4][kJoint1]);
 }
 
 void AllegroHandDriver::request_servo_on()
@@ -312,6 +321,7 @@ void AllegroHandDriver::request_status()
 void AllegroHandDriver::process_commands()
 {
   process_servo_command();
+  process_position_commands();
 }
 
 void AllegroHandDriver::process_servo_command()
@@ -329,9 +339,35 @@ void AllegroHandDriver::process_servo_command()
   }
 }
 
-const AllegroHandDriver::FingersData & AllegroHandDriver::fingers_data() const
+void AllegroHandDriver::process_position_commands()
 {
-  return fingers_data_;
+  can_frame frame;
+  for (auto finger_index = 0u; finger_index < kNumFingers; ++finger_index) {
+    const auto & finger = fingers_commands_[finger_index];
+
+    // check all joint commands values are valid
+    if (std::all_of(
+        finger.begin(), finger.end(), [](const auto & joint) {
+          return joint.has_value();
+        }))
+    {
+      create_set_position_finger_request(
+        frame, device_id_, finger_index,
+        finger[kJoint1].value(), finger[kJoint2].value(),
+        finger[kJoint3].value(), finger[kJoint4].value());
+      io_->write_frame(frame);
+    }
+  }
+}
+
+const AllegroHandDriver::FingersStatus & AllegroHandDriver::fingers_status() const
+{
+  return fingers_status_;
+}
+
+AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_commands()
+{
+  return fingers_commands_;
 }
 
 bool AllegroHandDriver::servo_status() const
