@@ -48,19 +48,28 @@ void create_periodic_read_request(
   *reinterpret_cast<uint16_t *>(&frame.data[0]) = position_period;
   *reinterpret_cast<uint16_t *>(&frame.data[2]) = imu_period;
   *reinterpret_cast<uint16_t *>(&frame.data[4]) = temperature_period;
+
+  /// @bug status is not being reported, was also not included in the original
+  /// implementation even though is present in the documentation
   *reinterpret_cast<uint16_t *>(&frame.data[6]) = status_period;
 }
 
 void parse_information(
-  const can_frame & frame, uint16_t & hardware_version,
-  uint16_t & firmware_version, uint8_t & hand_side, uint8_t & temperature)
+  const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
+  uint8_t & hand_side, uint8_t & temperature, uint8_t & status)
 {
   hardware_version = *reinterpret_cast<const uint16_t *>(&frame.data[0]);
   firmware_version = *reinterpret_cast<const uint16_t *>(&frame.data[2]);
   hand_side = frame.data[4];
   temperature = frame.data[5];
+  status = frame.data[6];
 
   /// @todo add status byte parsing?
+}
+
+bool get_servo_status(uint8_t status)
+{
+  return status & kStatusServo;
 }
 
 void parse_serial_number(const can_frame & frame, std::string & serial_number)
@@ -85,6 +94,5 @@ void parser_finger_position(
   joint3 = *reinterpret_cast<const int16_t *>(&frame.data[4]) * to_angle_rad;
   joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * to_angle_rad;
 }
-
 
 }  // namespace allegro_hand_driver

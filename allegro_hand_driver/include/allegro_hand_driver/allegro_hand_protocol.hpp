@@ -21,6 +21,7 @@
 #include <string>
 
 /// @see Allegro Hand User's Manual v4.0
+/// @see https://github.com/simlabrobotics/allegro_hand_ros_v4
 
 namespace allegro_hand_driver
 {
@@ -78,6 +79,11 @@ enum MessageId : uint16_t
   kStatus = 0x10 << kMessageIdShift
 };
 
+enum StatusBits : uint8_t
+{
+  kStatusServo = 0x01,
+};
+
 void create_information_request(can_frame & frame, uint8_t device_id);
 
 void create_serial_number_request(can_frame & frame, uint8_t device_id);
@@ -87,8 +93,10 @@ void create_periodic_read_request(
   uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
 
 void parse_information(
-  const can_frame & frame, uint16_t & hardware_version,
-  uint16_t & firmware_version, uint8_t & hand_side, uint8_t & temperature);
+  const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
+  uint8_t & hand_side, uint8_t & temperature, uint8_t & status);
+
+bool get_servo_status(uint8_t status);
 
 void parse_serial_number(const can_frame & frame, std::string & serial_number);
 

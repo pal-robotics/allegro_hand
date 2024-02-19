@@ -36,7 +36,7 @@ constexpr auto kCanInterfaceDefault = "can0";
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault),
   device_id_(0), periodic_data_set_(false), hardware_version_(""), firmware_version_(""),
-  hand_side_(""), temperature_(0), serial_number_(""), fingers_data_()
+  hand_side_(""), temperature_(0), servo_status_(false), serial_number_(""), fingers_data_()
 {
 }
 
@@ -125,17 +125,18 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
   switch (msg_id) {
     case kInformation:
       uint16_t hardware_version, firmware_version;
-      uint8_t hand_side;
-      parse_information(frame, hardware_version, firmware_version, hand_side, temperature_);
+      uint8_t hand_side, status;
+      parse_information(frame, hardware_version, firmware_version, hand_side, temperature_, status);
 
       hardware_version_ = to_version(hardware_version);
       firmware_version_ = to_version(firmware_version);
       hand_side_ = to_side(hand_side);
+      servo_status_ = get_servo_status(status);
 
       RCLCPP_INFO_ONCE(
         *logger_, "Device information: hardware version %s, firmware version %s, "
-        "%s hand, temperature %u ºC.", hardware_version_.c_str(),
-        firmware_version_.c_str(), hand_side_.c_str(), temperature_);
+        "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
+        firmware_version_.c_str(), hand_side_.c_str(), temperature_, servo_status_ ? "ON" : "OFF");
       break;
 
     case kSerial:
@@ -196,8 +197,13 @@ void AllegroHandDriver::request_periodic_read()
 {
   can_frame frame;
   /// @todo make these configurable
-  create_periodic_read_request(frame, device_id_, 10, 0, 1000, 1000);
+  create_periodic_read_request(frame, device_id_, 10, 0, 0, 1000);
   io_->write_frame(frame);
+}
+
+bool AllegroHandDriver::servo_status() const
+{
+  return servo_status_;
 }
 
 }  // namespace allegro_hand_driver

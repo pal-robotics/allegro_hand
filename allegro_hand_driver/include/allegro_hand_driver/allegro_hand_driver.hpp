@@ -54,6 +54,8 @@ public:
   std::string can_interface_name() const;
   void set_can_interface_name(const std::string & name);
 
+  bool servo_status() const;
+
 private:
   void process_frames();
   void process_frame(const can_frame & frame);
@@ -76,6 +78,8 @@ private:
   std::string firmware_version_;
   std::string hand_side_;
   uint8_t temperature_;
+
+  bool servo_status_;
 
   std::string serial_number_;
 
