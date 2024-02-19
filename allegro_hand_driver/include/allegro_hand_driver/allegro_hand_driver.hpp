@@ -18,6 +18,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "allegro_hand_driver/allegro_hand_protocol.hpp"
@@ -54,6 +55,8 @@ public:
   std::string can_interface_name() const;
   void set_can_interface_name(const std::string & name);
 
+  bool set_servo_on();
+  bool set_servo_off();
   bool servo_status() const;
 
   bool is_ready() const;
@@ -64,11 +67,16 @@ private:
   void process_frames();
   void process_frame(const can_frame & frame);
 
+  void request_servo_on();
+  void request_servo_off();
   void request_information();
   void request_serial_number();
   void request_periodic_read();
 
   void update_ready_status();
+
+  void process_commands();
+  void process_servo_command();
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
@@ -93,6 +101,8 @@ private:
   FingersData fingers_data_;
 
   bool is_ready_;
+
+  std::optional<bool> servo_command_;
 };
 
 }  // namespace allegro_hand_driver

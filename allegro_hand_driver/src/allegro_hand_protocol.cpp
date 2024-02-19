@@ -25,16 +25,28 @@
 namespace allegro_hand_driver
 {
 
+void create_servo_on_request(can_frame & frame, uint8_t device_id)
+{
+  frame.can_id = kServoOn | (device_id & kDeviceIdMask);
+  frame.len = 0;
+}
+
+void create_servo_off_request(can_frame & frame, uint8_t device_id)
+{
+  frame.can_id = kServoOff | (device_id & kDeviceIdMask);
+  frame.len = 0;
+}
+
 void create_information_request(can_frame & frame, uint8_t device_id)
 {
-  /// @note this is a remote frame
+  /// @note per documentation, this is a remote frame
   frame.can_id = CAN_RTR_FLAG | kInformation | (device_id & kDeviceIdMask);
   frame.len = 0;
 }
 
 void create_serial_number_request(can_frame & frame, uint8_t device_id)
 {
-  /// @note this is a remote frame
+  /// @note per documentation, this is a remote frame
   frame.can_id = CAN_RTR_FLAG | kSerial | (device_id & kDeviceIdMask);
   frame.len = 0;
 }

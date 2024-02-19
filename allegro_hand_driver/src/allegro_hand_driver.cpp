@@ -35,10 +35,20 @@ constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 constexpr auto kCanInterfaceDefault = "can0";
 
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
-: logger_(logger), io_(nullptr), can_interface_name_(kCanInterfaceDefault),
-  device_id_(0), periodic_data_set_(false), hardware_version_(""), firmware_version_(""),
-  hand_side_(""), temperature_(0), servo_status_(false), is_fault_(false), serial_number_(""),
-  fingers_data_()
+: logger_(logger),
+  io_(nullptr),
+  can_interface_name_(kCanInterfaceDefault),
+  device_id_(0),
+  periodic_data_set_(false),
+  hardware_version_(""),
+  firmware_version_(""),
+  hand_side_(""),
+  temperature_(0),
+  servo_status_(false),
+  is_fault_(false),
+  serial_number_(""),
+  fingers_data_(),
+  servo_command_(std::nullopt)
 {
 }
 
@@ -95,6 +105,8 @@ void AllegroHandDriver::update()
   }
 
   update_ready_status();
+
+  process_commands();
 }
 
 std::string AllegroHandDriver::can_interface_name() const
@@ -105,6 +117,24 @@ std::string AllegroHandDriver::can_interface_name() const
 void AllegroHandDriver::set_can_interface_name(const std::string & name)
 {
   can_interface_name_ = name;
+}
+
+bool AllegroHandDriver::set_servo_on()
+{
+  if (is_ready_ && !servo_status_) {
+    servo_command_ = true;
+    return true;
+  }
+  return false;
+}
+
+bool AllegroHandDriver::set_servo_off()
+{
+  if (servo_status_) {
+    servo_command_ = false;
+    return true;
+  }
+  return false;
 }
 
 void AllegroHandDriver::process_frames()
@@ -184,6 +214,20 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
   }
 }
 
+void AllegroHandDriver::request_servo_on()
+{
+  can_frame frame;
+  create_servo_on_request(frame, device_id_);
+  io_->write_frame(frame);
+}
+
+void AllegroHandDriver::request_servo_off()
+{
+  can_frame frame;
+  create_servo_off_request(frame, device_id_);
+  io_->write_frame(frame);
+}
+
 void AllegroHandDriver::request_information()
 {
   can_frame frame;
@@ -202,7 +246,7 @@ void AllegroHandDriver::request_periodic_read()
 {
   can_frame frame;
   /// @todo make these configurable
-  create_periodic_read_request(frame, device_id_, 10, 0, 0, 1000);
+  create_periodic_read_request(frame, device_id_, 10, 0, 0, 0);
   io_->write_frame(frame);
 }
 
@@ -212,6 +256,8 @@ void AllegroHandDriver::update_ready_status()
   /// - support for hardware version 4.0 and above
   /// - no faults reported
   /// - all joints must have a valid value
+
+  // no need to check all finger joints, one joint per finger is enough
   is_ready_ =
     hardware_version_ >= "4.0" &&
     !is_fault_ &&
@@ -219,6 +265,23 @@ void AllegroHandDriver::update_ready_status()
     !std::isnan(fingers_data_[kFinger2][kJoint1]) &&
     !std::isnan(fingers_data_[kFinger3][kJoint1]) &&
     !std::isnan(fingers_data_[kFinger4][kJoint1]);
+}
+
+void AllegroHandDriver::process_commands()
+{
+  process_servo_command();
+}
+
+void AllegroHandDriver::process_servo_command()
+{
+  if (servo_command_.has_value()) {
+    if (servo_command_.value()) {
+      request_servo_on();
+    } else {
+      request_servo_off();
+    }
+    servo_command_.reset();
+  }
 }
 
 const AllegroHandDriver::FingersData & AllegroHandDriver::fingers_data() const

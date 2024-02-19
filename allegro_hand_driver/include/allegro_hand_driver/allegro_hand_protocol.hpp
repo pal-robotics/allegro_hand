@@ -86,6 +86,10 @@ enum StatusBits : uint8_t
   kFaultMask = 0x1E
 };
 
+void create_servo_on_request(can_frame & frame, uint8_t device_id);
+
+void create_servo_off_request(can_frame & frame, uint8_t device_id);
+
 void create_information_request(can_frame & frame, uint8_t device_id);
 
 void create_serial_number_request(can_frame & frame, uint8_t device_id);
