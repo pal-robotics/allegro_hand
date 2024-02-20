@@ -14,6 +14,10 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
   ament_lint_auto_find_test_dependencies()
+
+  ament_auto_add_gmock(test_allegro_hand_protocol
+    test/test_allegro_hand_protocol.cpp
+  )
 endif()
 
 ament_auto_package()

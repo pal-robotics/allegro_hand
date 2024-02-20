@@ -55,6 +55,19 @@ void create_servo_off_request(can_frame & frame, uint8_t device_id)
   frame.len = 0;
 }
 
+void create_set_position_finger_request(
+  can_frame & frame, uint8_t device_id, uint8_t finger_index,
+  double joint1, double joint2, double joint3, double joint4)
+{
+  frame.can_id = create_can_id(kSetPositionFinger1 + (finger_index << kMessageIdShift), device_id);
+  frame.len = 8;
+
+  *reinterpret_cast<int16_t *>(&frame.data[0]) = joint1 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[2]) = joint2 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[4]) = joint3 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[6]) = joint4 / to_angle_rad;
+}
+
 void create_periodic_read_request(
   can_frame & frame, uint8_t device_id, uint16_t position_period,
   uint16_t imu_period, uint16_t temperature_period, uint16_t status_period)
@@ -81,6 +94,13 @@ void create_serial_number_request(can_frame & frame, uint8_t device_id)
 {
   /// @note per documentation, this is a remote frame
   frame.can_id = create_can_id(kSerial, device_id, true);
+  frame.len = 0;
+}
+
+void create_status_request(can_frame & frame, uint8_t device_id)
+{
+  /// @note per documentation, this is a remote frame
+  frame.can_id = create_can_id(kStatus, device_id, true);
   frame.len = 0;
 }
 
@@ -116,29 +136,9 @@ void parse_finger_position(
   joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * to_angle_rad;
 }
 
-void create_status_request(can_frame & frame, uint8_t device_id)
-{
-  /// @note per documentation, this is a remote frame
-  frame.can_id = CAN_RTR_FLAG | kStatus | (device_id & kDeviceIdMask);
-  frame.len = 0;
-}
-
 void parse_status(const can_frame & frame, uint8_t & status)
 {
   status = frame.data[0];
-}
-
-void create_set_position_finger_request(
-  can_frame & frame, uint8_t device_id, uint8_t finger_index,
-  double joint1, double joint2, double joint3, double joint4)
-{
-  frame.can_id = create_can_id(kSetPositionFinger1 + finger_index, device_id);
-  frame.len = 8;
-
-  *reinterpret_cast<int16_t *>(&frame.data[0]) = joint1 / to_angle_rad;
-  *reinterpret_cast<int16_t *>(&frame.data[2]) = joint2 / to_angle_rad;
-  *reinterpret_cast<int16_t *>(&frame.data[4]) = joint3 / to_angle_rad;
-  *reinterpret_cast<int16_t *>(&frame.data[6]) = joint4 / to_angle_rad;
 }
 
 }  // namespace allegro_hand_driver
