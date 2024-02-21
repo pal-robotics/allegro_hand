@@ -52,16 +52,66 @@ TEST(TestAllegroHandProtocol, test_create_servo_off_request)
   ASSERT_EQ(frame.len, 0u);
 }
 
+TEST(TestAllegroHandProtocol, test_create_set_torque_finger_request)
+{
+  can_frame frame;
+
+  const auto finger_index = allegro_hand_driver::kFinger2;
+  const auto joint1 = 0.3, joint2 = -0.2, joint3 = 1.0, joint4 = -1.0;
+
+  allegro_hand_driver::create_set_torque_finger_request(
+    frame, kDeviceId, finger_index,
+    joint1, joint2, joint3, joint4);
+
+  const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
+  const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
+
+  ASSERT_EQ(message_id, allegro_hand_driver::kSetTorqueFinger2);
+  ASSERT_EQ(device_id, kDeviceId);
+  ASSERT_EQ(frame.len, 8u);
+
+  // joint1 is 0.3 = 360 pwm -> 0x0168
+  // joint2 is -0.2 = -240 pwm -> 0xFF10
+  // joint3 is 1.0 = 1200 pwm, clamped to kPmwLimitMiddle = 450 -> 0x01C2
+  // joint4 is -1.0 = -1200 pwm, clamped to kPmwLimitFar = -285 -> 0xFEE3
+  ASSERT_THAT(frame.data, ElementsAreArray({0x68, 0x01, 0x10, 0xFF, 0xC2, 0x01, 0xE3, 0xFE}));
+}
+
+TEST(TestAllegroHandProtocol, test_create_set_torque_thumb_finger_request)
+{
+  can_frame frame;
+
+  const auto finger_index = allegro_hand_driver::kFingerThumb;
+  const auto joint1 = 0.3, joint2 = -0.2, joint3 = 1.0, joint4 = -1.0;
+
+  allegro_hand_driver::create_set_torque_finger_request(
+    frame, kDeviceId, finger_index,
+    joint1, joint2, joint3, joint4);
+
+  const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
+  const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
+
+  ASSERT_EQ(message_id, allegro_hand_driver::kSetTorqueFinger4);
+  ASSERT_EQ(device_id, kDeviceId);
+  ASSERT_EQ(frame.len, 8u);
+
+  // joint1 is 0.3 = 360 pwm -> 0x0168
+  // joint2 is -0.2 = -240 pwm -> 0xFF10
+  // joint3 is 1.0 = 1200 pwm, clamped to kPmwLimitThumbMiddle = 270 -> 0x010E
+  // joint4 is -1.0 = -1200 pwm, clamped to kPmwLimitThumbFar = -270 -> 0xFEF2
+  ASSERT_THAT(frame.data, ElementsAreArray({0x68, 0x01, 0x10, 0xFF, 0x0E, 0x01, 0xF2, 0xFE}));
+}
+
 TEST(TestAllegroHandProtocol, test_create_set_position_finger_request)
 {
   can_frame frame;
 
   const auto finger_index = allegro_hand_driver::kFinger2;
-  const auto joint1 = 1.0, joint2 = 2.0, joint3 = 3.0, joint4 = 4.0;
+  const auto joint1 = 1.0, joint2 = 2.0, joint3 = -0.5, joint4 = -1.5;
 
   allegro_hand_driver::create_set_position_finger_request(
-    frame, kDeviceId, finger_index, joint1, joint2,
-    joint3, joint4);
+    frame, kDeviceId, finger_index,
+    joint1, joint2, joint3, joint4);
 
   const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
   const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
@@ -70,7 +120,12 @@ TEST(TestAllegroHandProtocol, test_create_set_position_finger_request)
   ASSERT_EQ(device_id, kDeviceId);
   ASSERT_EQ(frame.len, 8u);
 
-  ASSERT_THAT(frame.data, ElementsAreArray({0x01, 0x2C, 0x03, 0x58, 0x05, 0x84, 0x07, 0xB0}));
+  // kFromAngleRad = 11265.908
+  // joint1 is 1.0 = 11265 -> 0x2C01
+  // joint2 is 2.0 = 22531 -> 0x5803
+  // joint3 is -0.5 = -5632 -> 0xEA00
+  // joint4 is -1.5 = -16898 -> 0xBDFE
+  ASSERT_THAT(frame.data, ElementsAreArray({0x01, 0x2C, 0x03, 0x58, 0x00, 0xEA, 0xFE, 0xBD}));
 }
 
 TEST(TestAllegroHandProtocol, test_create_periodic_read_request)
@@ -191,6 +246,11 @@ TEST(TestAllegroHandProtocol, test_parse_finger_position)
   allegro_hand_driver::parse_finger_position(
     frame, joint1, joint2, joint3, joint4);
 
+  // kToAngleRad = 0.000088763
+  // joint1 is 0x1234 = 4660 -> 0.413
+  // joint2 is 0x5678 = 22136 -> 1.964
+  // joint3 is 0x4321 = 17185 -> 1.525
+  // joint4 is 0x8765 = -30875 -> -2.740
   ASSERT_NEAR(joint1, 0.413, 0.001);
   ASSERT_NEAR(joint2, 1.964, 0.001);
   ASSERT_NEAR(joint3, 1.525, 0.001);

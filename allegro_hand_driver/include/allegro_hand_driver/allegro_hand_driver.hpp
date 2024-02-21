@@ -67,7 +67,8 @@ public:
   bool is_ready() const;
 
   const FingersStatus & fingers_status() const;
-  FingersCommands & fingers_commands();
+  FingersCommands & fingers_torque_commands();
+  FingersCommands & fingers_position_commands();
 
 private:
   void process_frames();
@@ -80,7 +81,7 @@ private:
 
   void update_information();
   void update_serial_number();
-  void update_ready_status();
+  void update_ready();
 
   void request_servo_on();
   void request_servo_off();
@@ -91,6 +92,7 @@ private:
 
   void process_commands();
   void process_servo_command();
+  void process_torque_commands();
   void process_position_commands();
 
 private:
@@ -114,7 +116,8 @@ private:
   std::string serial_number_;
 
   FingersStatus fingers_status_;
-  FingersCommands fingers_commands_;
+  FingersCommands fingers_torque_commands_;
+  FingersCommands fingers_position_commands_;
 
   std::optional<bool> servo_command_;
 

@@ -41,6 +41,8 @@ enum HandParameters : uint8_t
   kFinger3 = 2u,
   kFinger4 = 3u,
 
+  kTotalDegreesOfFreedom = kNumJoints * kNumFingers,
+
   kJointRoll = kJoint1,
   kJointNear = kJoint2,
   kJointMiddle = kJoint3,
@@ -99,6 +101,10 @@ enum StatusBits : uint8_t
 void create_servo_on_request(can_frame & frame, uint8_t device_id);
 
 void create_servo_off_request(can_frame & frame, uint8_t device_id);
+
+void create_set_torque_finger_request(
+  can_frame & frame, uint8_t device_id, uint8_t finger_index,
+  double joint1, double joint2, double joint3, double joint4);
 
 void create_set_position_finger_request(
   can_frame & frame, uint8_t device_id, uint8_t finger_index,

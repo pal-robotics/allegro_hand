@@ -16,6 +16,8 @@
 
 #include <linux/can.h>
 
+#include <array>
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -25,20 +27,44 @@
 namespace allegro_hand_driver
 {
 
+/// @note these are the constants obtained from the original Allegro Hand ROS v4 github repository
+/// for the Allegro Hand version 4
+constexpr auto kTauCov = 1200.0;
+
+constexpr auto kPmwLimitRoll = 250.0 * 1.5;
+constexpr auto kPmwLimitNear = 450.0 * 1.5;
+constexpr auto kPmwLimitMiddle = 300.0 * 1.5;
+constexpr auto kPmwLimitFar = 190.0 * 1.5;
+
+constexpr auto kPmwLimitThumbRoll = 350.0 * 1.5;
+constexpr auto kPmwLimitThumbNear = 270.0 * 1.5;
+constexpr auto kPmwLimitThumbMiddle = 180.0 * 1.5;
+constexpr auto kPmwLimitThumbFar = 180.0 * 1.5;
+
+constexpr std::array<double, kTotalDegreesOfFreedom> kPmwLimits{{
+  kPmwLimitRoll, kPmwLimitNear, kPmwLimitMiddle, kPmwLimitFar,
+  kPmwLimitRoll, kPmwLimitNear, kPmwLimitMiddle, kPmwLimitFar,
+  kPmwLimitRoll, kPmwLimitNear, kPmwLimitMiddle, kPmwLimitFar,
+  kPmwLimitThumbRoll, kPmwLimitThumbNear, kPmwLimitThumbMiddle, kPmwLimitThumbFar}};
+
 /// @note this is the formula obtained from the documentation, however
 /// it does not convert the data to radians properly
 // constexpr auto to_angle_rad = (2.0 * M_PI) / (32767.0 * 330.0);
 
 /// @note this is the formula obtained from the original Allegro Hand ROS v4 github repository
-/// @see https://github.com/simlabrobotics/allegro_hand_ros_v4/blob/
-/// b19b18ea130c4fbe343f2c178eec6cb55186a4ac/src/allegro_hand_driver/src/AllegroHandDrv.cpp#L336
-constexpr auto to_angle_rad = (M_PI * 333.3) / (65536.0 * 180.0);
+constexpr auto kToAngleRad = (M_PI * 333.3) / (65536.0 * 180.0);
+constexpr auto kFromAngleRad = 1.0 / kToAngleRad;
 
 namespace
 {
 uint32_t create_can_id(uint16_t message_id, uint8_t device_id, bool is_remote = false)
 {
   return (message_id | (device_id & kDeviceIdMask)) | (is_remote ? CAN_RTR_FLAG : 0);
+}
+
+double pmw_limit(uint8_t finger_index, uint8_t joint_index)
+{
+  return kPmwLimits[finger_index * kNumJoints + joint_index];
 }
 
 }  // namespace
@@ -55,6 +81,29 @@ void create_servo_off_request(can_frame & frame, uint8_t device_id)
   frame.len = 0;
 }
 
+void create_set_torque_finger_request(
+  can_frame & frame, uint8_t device_id, uint8_t finger_index,
+  double joint1, double joint2, double joint3, double joint4)
+{
+  frame.can_id = create_can_id(kSetTorqueFinger1 + (finger_index << kMessageIdShift), device_id);
+  frame.len = 8;
+
+  const auto joint1_limit = pmw_limit(finger_index, kJoint1);
+  const auto joint2_limit = pmw_limit(finger_index, kJoint2);
+  const auto joint3_limit = pmw_limit(finger_index, kJoint3);
+  const auto joint4_limit = pmw_limit(finger_index, kJoint4);
+
+  const auto joint1_value = std::clamp(joint1 * kTauCov, -joint1_limit, joint1_limit);
+  const auto joint2_value = std::clamp(joint2 * kTauCov, -joint2_limit, joint2_limit);
+  const auto joint3_value = std::clamp(joint3 * kTauCov, -joint3_limit, joint3_limit);
+  const auto joint4_value = std::clamp(joint4 * kTauCov, -joint4_limit, joint4_limit);
+
+  *reinterpret_cast<int16_t *>(&frame.data[0]) = joint1_value;
+  *reinterpret_cast<int16_t *>(&frame.data[2]) = joint2_value;
+  *reinterpret_cast<int16_t *>(&frame.data[4]) = joint3_value;
+  *reinterpret_cast<int16_t *>(&frame.data[6]) = joint4_value;
+}
+
 void create_set_position_finger_request(
   can_frame & frame, uint8_t device_id, uint8_t finger_index,
   double joint1, double joint2, double joint3, double joint4)
@@ -62,10 +111,10 @@ void create_set_position_finger_request(
   frame.can_id = create_can_id(kSetPositionFinger1 + (finger_index << kMessageIdShift), device_id);
   frame.len = 8;
 
-  *reinterpret_cast<int16_t *>(&frame.data[0]) = joint1 / to_angle_rad;
-  *reinterpret_cast<int16_t *>(&frame.data[2]) = joint2 / to_angle_rad;
-  *reinterpret_cast<int16_t *>(&frame.data[4]) = joint3 / to_angle_rad;
-  *reinterpret_cast<int16_t *>(&frame.data[6]) = joint4 / to_angle_rad;
+  *reinterpret_cast<int16_t *>(&frame.data[0]) = static_cast<int16_t>(joint1 * kFromAngleRad);
+  *reinterpret_cast<int16_t *>(&frame.data[2]) = static_cast<int16_t>(joint2 * kFromAngleRad);
+  *reinterpret_cast<int16_t *>(&frame.data[4]) = static_cast<int16_t>(joint3 * kFromAngleRad);
+  *reinterpret_cast<int16_t *>(&frame.data[6]) = static_cast<int16_t>(joint4 * kFromAngleRad);
 }
 
 void create_periodic_read_request(
@@ -130,10 +179,10 @@ void parse_finger_position(
 {
   /// @todo add a check for the frame length
 
-  joint1 = *reinterpret_cast<const int16_t *>(&frame.data[0]) * to_angle_rad;
-  joint2 = *reinterpret_cast<const int16_t *>(&frame.data[2]) * to_angle_rad;
-  joint3 = *reinterpret_cast<const int16_t *>(&frame.data[4]) * to_angle_rad;
-  joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * to_angle_rad;
+  joint1 = *reinterpret_cast<const int16_t *>(&frame.data[0]) * kToAngleRad;
+  joint2 = *reinterpret_cast<const int16_t *>(&frame.data[2]) * kToAngleRad;
+  joint3 = *reinterpret_cast<const int16_t *>(&frame.data[4]) * kToAngleRad;
+  joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * kToAngleRad;
 }
 
 void parse_status(const can_frame & frame, uint8_t & status)

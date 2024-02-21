@@ -73,7 +73,7 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
   states_publisher_->msg_.name = kJointNames;
 
   // preallocate the message arrays
-  constexpr auto total_size = allegro_hand_driver::kNumJoints * allegro_hand_driver::kNumFingers;
+  constexpr auto total_size = allegro_hand_driver::kTotalDegreesOfFreedom;
   states_publisher_->msg_.position.resize(total_size, kNaN);
   states_publisher_->msg_.velocity.resize(total_size, kNaN);
   states_publisher_->msg_.effort.resize(total_size, kNaN);
@@ -110,13 +110,6 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
   driver_timer_ = create_wall_timer(
     std::chrono::milliseconds(10),
     [&]() {
-      static bool do_once = true;
-      if (driver_->is_ready() && do_once) {
-        RCLCPP_INFO(get_logger(), "Setting servo ON.");
-        driver_->set_servo_on();
-        do_once = false;
-      }
-
       update_commands();
       driver_->update();
       update_states();
@@ -137,22 +130,22 @@ void AllegroHandNode::update_commands() noexcept
 {
   std::unique_lock lock(commands_msg_mutex_, std::try_to_lock);
   if (lock.owns_lock() && commands_msg_) {
-    auto & fingers_commands = driver_->fingers_commands();
+    auto & fingers_position_commands = driver_->fingers_position_commands();
+    auto & fingers_torque_commands = driver_->fingers_torque_commands();
 
     // map the joint commands to the driver data structure
     for (auto i = 0u; i < commands_msg_->name.size(); ++i) {
       const auto & joint_name = commands_msg_->name[i];
       const auto & joint_position = commands_msg_->position[i];
-
-      /// @todo
-      // const auto & joint_effort = commands_msg_->effort[i];
+      const auto & joint_torque = commands_msg_->effort[i];
 
       const auto joint_index =
         std::find(kJointNames.begin(), kJointNames.end(), joint_name) - kJointNames.begin();
       const auto finger_index = joint_index / allegro_hand_driver::kNumJoints;
       const auto joint_in_finger = joint_index % allegro_hand_driver::kNumJoints;
 
-      fingers_commands[finger_index][joint_in_finger] = joint_position;
+      fingers_position_commands[finger_index][joint_in_finger] = joint_position;
+      fingers_torque_commands[finger_index][joint_in_finger] = joint_torque;
     }
 
     commands_msg_.reset();
