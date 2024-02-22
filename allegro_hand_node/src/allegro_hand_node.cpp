@@ -159,7 +159,7 @@ void AllegroHandNode::update_states() noexcept
 
     // update the joint states message with the position of the fingers
     auto k = 0u;
-    const auto & fingers_data = driver_->fingers_status();
+    const auto & fingers_data = driver_->fingers_position_status();
     for (auto i = 0u; i < fingers_data.size(); ++i) {
       const auto & finger_data = fingers_data[i];
       for (auto j = 0u; j < finger_data.size(); ++j) {

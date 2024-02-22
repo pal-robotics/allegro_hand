@@ -67,11 +67,14 @@ public:
 
   bool is_ready() const;
 
-  const FingersStatus & fingers_status() const;
+  const FingersStatus & fingers_position_status() const;
+
   FingersCommands & fingers_torque_commands();
   FingersCommands & fingers_position_commands();
 
-private:
+protected:
+  void init_joint_data();
+
   void process_frames();
   void process_frame(const can_frame & frame);
 
@@ -96,7 +99,7 @@ private:
   void process_torque_commands();
   void process_position_commands();
 
-private:
+protected:
   std::shared_ptr<rclcpp::Logger> logger_;
   std::shared_ptr<CanSocketInterface> io_;
   std::shared_ptr<AllegroHandProtocolInterface> protocol_;
@@ -113,11 +116,11 @@ private:
   uint8_t temperature_;
 
   bool servo_status_;
-  bool is_fault_;
+  std::optional<bool> is_fault_;
 
   std::string serial_number_;
 
-  FingersStatus fingers_status_;
+  FingersStatus fingers_position_status_;
   FingersCommands fingers_torque_commands_;
   FingersCommands fingers_position_commands_;
 

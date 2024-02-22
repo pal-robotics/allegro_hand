@@ -23,6 +23,7 @@
 #include <string>
 
 /// @see Allegro Hand User's Manual v4.0
+/// @see Allegro Hand ROS github repository: https://github.com/simlabrobotics/allegro_hand_ros_v4/
 
 namespace allegro_hand_driver
 {

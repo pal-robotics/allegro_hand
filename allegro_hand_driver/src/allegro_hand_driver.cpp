@@ -48,15 +48,16 @@ AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
   hand_side_(""),
   temperature_(0),
   servo_status_(false),
-  is_fault_(false),
+  is_fault_(std::nullopt),
   serial_number_(""),
-  fingers_status_(),
+  fingers_position_status_(),
   fingers_torque_commands_(),
   fingers_position_commands_(),
   servo_command_(std::nullopt),
   is_ready_(false),
   information_counter_(0)
 {
+  init_joint_data();
 }
 
 AllegroHandDriver::~AllegroHandDriver()
@@ -73,34 +74,7 @@ bool AllegroHandDriver::configure()
     return false;
   }
 
-  // invalidate all finger joints status
-  std::for_each(
-    fingers_status_.begin(), fingers_status_.end(), [](auto & finger) {
-      std::for_each(
-        finger.begin(), finger.end(), [](auto & joint) {
-          joint = kNaN;
-        });
-    });
-
-  // invalidate all finger torque joints commands
-  /// @todo initialize to zero instead?
-  std::for_each(
-    fingers_torque_commands_.begin(), fingers_torque_commands_.end(), [](auto & finger) {
-      std::for_each(
-        finger.begin(), finger.end(), [](auto & joint) {
-          joint.reset();
-        });
-    });
-
-  // invalidate all finger position joints commands
-  /// @todo initialize to current position instead?
-  std::for_each(
-    fingers_position_commands_.begin(), fingers_position_commands_.end(), [](auto & finger) {
-      std::for_each(
-        finger.begin(), finger.end(), [](auto & joint) {
-          joint.reset();
-        });
-    });
+  init_joint_data();
 
   RCLCPP_INFO(*logger_, "Configuration successful.");
   return true;
@@ -142,7 +116,7 @@ void AllegroHandDriver::set_can_interface_name(const std::string & name)
 
 bool AllegroHandDriver::set_servo_on()
 {
-  if (is_ready_ && !servo_status_) {
+  if (is_ready_) {
     servo_command_ = true;
     return true;
   }
@@ -151,11 +125,18 @@ bool AllegroHandDriver::set_servo_on()
 
 bool AllegroHandDriver::set_servo_off()
 {
-  if (servo_status_) {
-    servo_command_ = false;
-    return true;
-  }
-  return false;
+  servo_command_ = false;
+  return true;
+}
+
+bool AllegroHandDriver::servo_status() const
+{
+  return servo_status_;
+}
+
+bool AllegroHandDriver::is_ready() const
+{
+  return is_ready_;
 }
 
 void AllegroHandDriver::process_frames()
@@ -164,6 +145,53 @@ void AllegroHandDriver::process_frames()
   while (io_->read_frame(frame)) {
     process_frame(frame);
   }
+}
+
+const AllegroHandDriver::FingersStatus & AllegroHandDriver::fingers_position_status() const
+{
+  return fingers_position_status_;
+}
+
+AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_torque_commands()
+{
+  return fingers_torque_commands_;
+}
+
+AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_position_commands()
+{
+  return fingers_position_commands_;
+}
+
+void AllegroHandDriver::init_joint_data()
+{
+  // invalidate all finger joints status
+  std::for_each(
+    fingers_position_status_.begin(), fingers_position_status_.end(), [](auto & finger) {
+      std::for_each(
+        finger.begin(), finger.end(), [](auto & joint) {
+          joint = kNaN;
+        });
+    });
+
+  // invalidate all finger torque joints commands
+  /// @todo initialize to zero instead?
+  std::for_each(
+    fingers_torque_commands_.begin(), fingers_torque_commands_.end(), [](auto & finger) {
+      std::for_each(
+        finger.begin(), finger.end(), [](auto & joint) {
+          joint.reset();
+        });
+    });
+
+  // invalidate all finger position joints commands
+  /// @todo initialize to current position instead?
+  std::for_each(
+    fingers_position_commands_.begin(), fingers_position_commands_.end(), [](auto & finger) {
+      std::for_each(
+        finger.begin(), finger.end(), [](auto & joint) {
+          joint.reset();
+        });
+    });
 }
 
 void AllegroHandDriver::process_frame(const can_frame & frame)
@@ -245,8 +273,10 @@ void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigne
 {
   protocol_->parse_finger_position(
     frame,
-    fingers_status_[finger_index][kJoint1], fingers_status_[finger_index][kJoint2],
-    fingers_status_[finger_index][kJoint3], fingers_status_[finger_index][kJoint4]);
+    fingers_position_status_[finger_index][kJoint1],
+    fingers_position_status_[finger_index][kJoint2],
+    fingers_position_status_[finger_index][kJoint3],
+    fingers_position_status_[finger_index][kJoint4]);
 }
 
 void AllegroHandDriver::process_status(const can_frame & frame)
@@ -278,17 +308,17 @@ void AllegroHandDriver::update_ready()
 {
   /// @note in order to be ready, the hand must meet the following conditions:
   /// - support for hardware version 4.0 and above
-  /// - no faults reported
+  /// - fault status received and no faults reported
   /// - all joints must have a valid value
 
   // no need to check all finger joints, one joint per finger is enough
   is_ready_ =
     hardware_version_ >= "4.0" &&
-    !is_fault_ &&
-    !std::isnan(fingers_status_[kFinger1][kJoint1]) &&
-    !std::isnan(fingers_status_[kFinger2][kJoint1]) &&
-    !std::isnan(fingers_status_[kFinger3][kJoint1]) &&
-    !std::isnan(fingers_status_[kFinger4][kJoint1]);
+    is_fault_.has_value() && !is_fault_.value() &&
+    !std::isnan(fingers_position_status_[kFinger1][kJoint1]) &&
+    !std::isnan(fingers_position_status_[kFinger2][kJoint1]) &&
+    !std::isnan(fingers_position_status_[kFinger3][kJoint1]) &&
+    !std::isnan(fingers_position_status_[kFinger4][kJoint1]);
 }
 
 void AllegroHandDriver::request_servo_on()
@@ -396,31 +426,6 @@ void AllegroHandDriver::process_position_commands()
       io_->write_frame(frame);
     }
   }
-}
-
-const AllegroHandDriver::FingersStatus & AllegroHandDriver::fingers_status() const
-{
-  return fingers_status_;
-}
-
-AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_torque_commands()
-{
-  return fingers_torque_commands_;
-}
-
-AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_position_commands()
-{
-  return fingers_position_commands_;
-}
-
-bool AllegroHandDriver::servo_status() const
-{
-  return servo_status_;
-}
-
-bool AllegroHandDriver::is_ready() const
-{
-  return is_ready_;
 }
 
 }  // namespace allegro_hand_driver
