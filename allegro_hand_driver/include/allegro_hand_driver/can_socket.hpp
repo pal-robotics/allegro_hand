@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef CAN_SOCKET_HPP_
-#define CAN_SOCKET_HPP_
+#ifndef ALLEGRO_HAND_DRIVER__CAN_SOCKET_HPP_
+#define ALLEGRO_HAND_DRIVER__CAN_SOCKET_HPP_
 
 #include <linux/can.h>
 
@@ -29,19 +29,32 @@ class Logger;
 namespace allegro_hand_driver
 {
 
-class CanSocket
+class CanSocketInterface
+{
+public:
+  CanSocketInterface() = default;
+  virtual ~CanSocketInterface() = default;
+
+  virtual bool can_open(const std::string & name) = 0;
+  virtual void can_close() = 0;
+
+  virtual bool read_frame(can_frame & frame) const = 0;
+  virtual bool write_frame(can_frame & frame) = 0;
+
+  static std::string to_string(const can_frame & frame);
+};
+
+class CanSocket : public CanSocketInterface
 {
 public:
   explicit CanSocket(std::shared_ptr<rclcpp::Logger> logger);
-  ~CanSocket();
+  ~CanSocket() override;
 
-  bool can_open(const std::string & name);
-  void can_close();
+  bool can_open(const std::string & name) override;
+  void can_close() override;
 
-  bool read_frame(can_frame & frame) const;
-  bool write_frame(can_frame & frame);
-
-  static std::string to_string(const can_frame & frame);
+  bool read_frame(can_frame & frame) const override;
+  bool write_frame(can_frame & frame) override;
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
@@ -51,4 +64,4 @@ private:
 
 }  // namespace allegro_hand_driver
 
-#endif  // CAN_SOCKET_HPP_
+#endif  // ALLEGRO_HAND_DRIVER__CAN_SOCKET_HPP_

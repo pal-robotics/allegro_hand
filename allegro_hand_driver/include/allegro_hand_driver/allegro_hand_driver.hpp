@@ -35,7 +35,7 @@ class Logger;
 namespace allegro_hand_driver
 {
 // forward declaration
-class CanSocket;
+class CanSocketInterface;
 
 class AllegroHandDriver
 {
@@ -97,7 +97,7 @@ private:
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
-  std::unique_ptr<CanSocket> io_;
+  std::shared_ptr<CanSocketInterface> io_;
 
   std::string can_interface_name_;
   uint8_t device_id_;

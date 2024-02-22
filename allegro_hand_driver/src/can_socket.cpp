@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "can_socket.hpp"
+#include "allegro_hand_driver/can_socket.hpp"
 
 #include <fcntl.h>
 #include <linux/can.h>
@@ -33,14 +33,24 @@
 namespace allegro_hand_driver
 {
 
+std::string CanSocketInterface::to_string(const can_frame & frame)
+{
+  std::stringstream ss;
+  ss << "0x" << std::hex << frame.can_id << " [" << static_cast<int>(frame.can_dlc) << "] ";
+  for (int i = 0; i < frame.can_dlc; ++i) {
+    ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(frame.data[i]) << " ";
+  }
+  return ss.str();
+}
+
 CanSocket::CanSocket(std::shared_ptr<rclcpp::Logger> logger)
-: logger_(logger), can_socket_(0)
+: CanSocketInterface(), logger_(logger), can_socket_(0)
 {
 }
 
 CanSocket::~CanSocket()
 {
-  can_close();
+  CanSocket::can_close();
 }
 
 bool CanSocket::can_open(const std::string & name)
@@ -100,7 +110,7 @@ bool CanSocket::read_frame(can_frame & frame) const
     return false;
   }
 
-  RCLCPP_DEBUG(*logger_, "Received frame: %s", to_string(frame).c_str());
+  RCLCPP_DEBUG(*logger_, "Received frame: %s", this->to_string(frame).c_str());
 
   return true;
 }
@@ -112,19 +122,9 @@ bool CanSocket::write_frame(can_frame & frame)
     return false;
   }
 
-  RCLCPP_DEBUG(*logger_, "Sending frame: %s", to_string(frame).c_str());
+  // RCLCPP_DEBUG(*logger_, "Sending frame: %s", to_string(frame).c_str());
 
   return true;
-}
-
-std::string CanSocket::to_string(const can_frame & frame)
-{
-  std::stringstream ss;
-  ss << "0x" << std::hex << frame.can_id << " [" << static_cast<int>(frame.can_dlc) << "] ";
-  for (int i = 0; i < frame.can_dlc; ++i) {
-    ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(frame.data[i]) << " ";
-  }
-  return ss.str();
 }
 
 }  // namespace allegro_hand_driver

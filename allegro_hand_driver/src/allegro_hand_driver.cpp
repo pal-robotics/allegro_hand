@@ -21,8 +21,7 @@
 #include <iostream>
 
 #include "allegro_hand_driver/allegro_hand_protocol.hpp"
-
-#include "can_socket.hpp"
+#include "allegro_hand_driver/can_socket.hpp"
 
 #include "rclcpp/logger.hpp"
 #include "rclcpp/logging.hpp"
@@ -65,7 +64,7 @@ AllegroHandDriver::~AllegroHandDriver()
 
 bool AllegroHandDriver::configure()
 {
-  io_ = std::make_unique<CanSocket>(logger_);
+  io_ = std::make_shared<CanSocket>(logger_);
 
   if (!io_->can_open(can_interface_name_)) {
     RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s.", can_interface_name_.c_str());
@@ -108,7 +107,7 @@ bool AllegroHandDriver::configure()
 void AllegroHandDriver::cleanup()
 {
   io_->can_close();
-  io_.reset(nullptr);
+  io_.reset();
 }
 
 void AllegroHandDriver::update()
