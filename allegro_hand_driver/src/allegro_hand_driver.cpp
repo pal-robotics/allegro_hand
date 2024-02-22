@@ -39,6 +39,7 @@ constexpr auto kInformationCounter = 100u;
 AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
 : logger_(logger),
   io_(nullptr),
+  protocol_(nullptr),
   can_interface_name_(kCanInterfaceDefault),
   device_id_(0),
   periodic_data_set_(false),
@@ -65,6 +66,7 @@ AllegroHandDriver::~AllegroHandDriver()
 bool AllegroHandDriver::configure()
 {
   io_ = std::make_shared<CanSocket>(logger_);
+  protocol_ = std::make_shared<AllegroHandProtocol>();
 
   if (!io_->can_open(can_interface_name_)) {
     RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s.", can_interface_name_.c_str());
@@ -214,14 +216,16 @@ void AllegroHandDriver::process_information(const can_frame & frame)
 
   uint16_t hardware_version, firmware_version;
   uint8_t hand_side, status;
-  parse_information(frame, hardware_version, firmware_version, hand_side, temperature_, status);
+  protocol_->parse_information(
+    frame, hardware_version, firmware_version, hand_side,
+    temperature_, status);
 
   hardware_version_ = to_version(hardware_version);
   firmware_version_ = to_version(firmware_version);
   hand_side_ = to_side(hand_side);
 
   /// @bug servo status does not change, not even after a servo ON
-  servo_status_ = get_servo_status(status);
+  servo_status_ = status & kStatusServo;
   is_fault_ = status & kFaultMask;
 
   RCLCPP_INFO_ONCE(
@@ -233,13 +237,13 @@ void AllegroHandDriver::process_information(const can_frame & frame)
 
 void AllegroHandDriver::process_serial_number(const can_frame & frame)
 {
-  parse_serial_number(frame, serial_number_);
+  protocol_->parse_serial_number(frame, serial_number_);
   RCLCPP_INFO_ONCE(*logger_, "Serial number: %s.", serial_number_.c_str());
 }
 
 void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigned int finger_index)
 {
-  parse_finger_position(
+  protocol_->parse_finger_position(
     frame,
     fingers_status_[finger_index][kJoint1], fingers_status_[finger_index][kJoint2],
     fingers_status_[finger_index][kJoint3], fingers_status_[finger_index][kJoint4]);
@@ -248,8 +252,8 @@ void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigne
 void AllegroHandDriver::process_status(const can_frame & frame)
 {
   uint8_t status;
-  parse_status(frame, status);
-  servo_status_ = get_servo_status(status);
+  protocol_->parse_status(frame, status);
+  servo_status_ = status & kStatusServo;
   is_fault_ = status & kFaultMask;
 }
 
@@ -290,28 +294,28 @@ void AllegroHandDriver::update_ready()
 void AllegroHandDriver::request_servo_on()
 {
   can_frame frame;
-  create_servo_on_request(frame, device_id_);
+  protocol_->create_servo_on_request(frame, device_id_);
   io_->write_frame(frame);
 }
 
 void AllegroHandDriver::request_servo_off()
 {
   can_frame frame;
-  create_servo_off_request(frame, device_id_);
+  protocol_->create_servo_off_request(frame, device_id_);
   io_->write_frame(frame);
 }
 
 void AllegroHandDriver::request_information()
 {
   can_frame frame;
-  create_information_request(frame, device_id_);
+  protocol_->create_information_request(frame, device_id_);
   io_->write_frame(frame);
 }
 
 void AllegroHandDriver::request_serial_number()
 {
   can_frame frame;
-  create_serial_number_request(frame, device_id_);
+  protocol_->create_serial_number_request(frame, device_id_);
   io_->write_frame(frame);
 }
 
@@ -319,14 +323,14 @@ void AllegroHandDriver::request_periodic_read()
 {
   can_frame frame;
   /// @todo make these configurable
-  create_periodic_read_request(frame, device_id_, 10, 0, 0, 0);
+  protocol_->create_periodic_read_request(frame, device_id_, 10, 0, 0, 0);
   io_->write_frame(frame);
 }
 
 void AllegroHandDriver::request_status()
 {
   can_frame frame;
-  create_status_request(frame, device_id_);
+  protocol_->create_status_request(frame, device_id_);
   io_->write_frame(frame);
 }
 
@@ -364,7 +368,7 @@ void AllegroHandDriver::process_torque_commands()
           return joint.has_value() && std::isfinite(joint.value());
         }))
     {
-      create_set_torque_finger_request(
+      protocol_->create_set_torque_finger_request(
         frame, device_id_, finger_index,
         finger[kJoint1].value(), finger[kJoint2].value(),
         finger[kJoint3].value(), finger[kJoint4].value());
@@ -385,7 +389,7 @@ void AllegroHandDriver::process_position_commands()
           return joint.has_value() && std::isfinite(joint.value());
         }))
     {
-      create_set_position_finger_request(
+      protocol_->create_set_position_finger_request(
         frame, device_id_, finger_index,
         finger[kJoint1].value(), finger[kJoint2].value(),
         finger[kJoint3].value(), finger[kJoint4].value());

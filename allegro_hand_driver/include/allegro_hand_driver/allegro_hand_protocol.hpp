@@ -98,41 +98,87 @@ enum StatusBits : uint8_t
   kFaultMask = 0x1E
 };
 
-void create_servo_on_request(can_frame & frame, uint8_t device_id);
+class AllegroHandProtocolInterface
+{
+public:
+  AllegroHandProtocolInterface() = default;
+  virtual ~AllegroHandProtocolInterface() = default;
 
-void create_servo_off_request(can_frame & frame, uint8_t device_id);
+  virtual void create_servo_on_request(can_frame & frame, uint8_t device_id) = 0;
 
-void create_set_torque_finger_request(
-  can_frame & frame, uint8_t device_id, uint8_t finger_index,
-  double joint1, double joint2, double joint3, double joint4);
+  virtual void create_servo_off_request(can_frame & frame, uint8_t device_id) = 0;
 
-void create_set_position_finger_request(
-  can_frame & frame, uint8_t device_id, uint8_t finger_index,
-  double joint1, double joint2, double joint3, double joint4);
+  virtual void create_set_torque_finger_request(
+    can_frame & frame, uint8_t device_id, uint8_t finger_index,
+    double joint1, double joint2, double joint3, double joint4) = 0;
 
-void create_periodic_read_request(
-  can_frame & frame, uint8_t device_id, uint16_t position_period,
-  uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
+  virtual void create_set_position_finger_request(
+    can_frame & frame, uint8_t device_id, uint8_t finger_index,
+    double joint1, double joint2, double joint3, double joint4) = 0;
 
-void create_information_request(can_frame & frame, uint8_t device_id);
+  virtual void create_periodic_read_request(
+    can_frame & frame, uint8_t device_id, uint16_t position_period,
+    uint16_t imu_period, uint16_t temperature_period, uint16_t status_period) = 0;
 
-void create_serial_number_request(can_frame & frame, uint8_t device_id);
+  virtual void create_information_request(can_frame & frame, uint8_t device_id) = 0;
+
+  virtual void create_serial_number_request(can_frame & frame, uint8_t device_id) = 0;
+
+  virtual void create_status_request(can_frame & frame, uint8_t device_id) = 0;
+
+  virtual void parse_information(
+    const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
+    uint8_t & hand_side, uint8_t & temperature, uint8_t & status) = 0;
+
+  virtual void parse_serial_number(const can_frame & frame, std::string & serial_number) = 0;
+
+  virtual void parse_finger_position(
+    const can_frame & frame, double & joint1, double & joint2, double & joint3,
+    double & joint4) = 0;
+
+  virtual void parse_status(const can_frame & frame, uint8_t & status) = 0;
+};
+
+class AllegroHandProtocol : public AllegroHandProtocolInterface
+{
+public:
+  AllegroHandProtocol() = default;
+  ~AllegroHandProtocol() = default;
+
+  void create_servo_on_request(can_frame & frame, uint8_t device_id);
+
+  void create_servo_off_request(can_frame & frame, uint8_t device_id);
+
+  void create_set_torque_finger_request(
+    can_frame & frame, uint8_t device_id, uint8_t finger_index,
+    double joint1, double joint2, double joint3, double joint4);
+
+  void create_set_position_finger_request(
+    can_frame & frame, uint8_t device_id, uint8_t finger_index,
+    double joint1, double joint2, double joint3, double joint4);
+
+  void create_periodic_read_request(
+    can_frame & frame, uint8_t device_id, uint16_t position_period,
+    uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
+
+  void create_information_request(can_frame & frame, uint8_t device_id);
+
+  void create_serial_number_request(can_frame & frame, uint8_t device_id);
 
 /// @bug hand does not seem to respond to this request
-void create_status_request(can_frame & frame, uint8_t device_id);
+  void create_status_request(can_frame & frame, uint8_t device_id);
 
-void parse_information(
-  const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
-  uint8_t & hand_side, uint8_t & temperature, uint8_t & status);
+  void parse_information(
+    const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
+    uint8_t & hand_side, uint8_t & temperature, uint8_t & status);
 
-bool get_servo_status(uint8_t status);
+  void parse_serial_number(const can_frame & frame, std::string & serial_number);
 
-void parse_serial_number(const can_frame & frame, std::string & serial_number);
+  void parse_finger_position(
+    const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4);
 
-void parse_finger_position(
-  const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4);
-
-void parse_status(const can_frame & frame, uint8_t & status);
+  void parse_status(const can_frame & frame, uint8_t & status);
+};
 
 }  // namespace allegro_hand_driver
 

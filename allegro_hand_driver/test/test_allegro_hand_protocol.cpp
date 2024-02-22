@@ -26,9 +26,10 @@ using ::testing::ElementsAreArray;
 
 TEST(TestAllegroHandProtocol, test_create_servo_on_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
 
-  allegro_hand_driver::create_servo_on_request(frame, kDeviceId);
+  protocol.create_servo_on_request(frame, kDeviceId);
 
   const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
   const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
@@ -40,9 +41,10 @@ TEST(TestAllegroHandProtocol, test_create_servo_on_request)
 
 TEST(TestAllegroHandProtocol, test_create_servo_off_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
 
-  allegro_hand_driver::create_servo_off_request(frame, kDeviceId);
+  protocol.create_servo_off_request(frame, kDeviceId);
 
   const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
   const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
@@ -54,12 +56,13 @@ TEST(TestAllegroHandProtocol, test_create_servo_off_request)
 
 TEST(TestAllegroHandProtocol, test_create_set_torque_finger_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
 
   const auto finger_index = allegro_hand_driver::kFinger2;
   const auto joint1 = 0.3, joint2 = -0.2, joint3 = 1.0, joint4 = -1.0;
 
-  allegro_hand_driver::create_set_torque_finger_request(
+  protocol.create_set_torque_finger_request(
     frame, kDeviceId, finger_index,
     joint1, joint2, joint3, joint4);
 
@@ -79,12 +82,13 @@ TEST(TestAllegroHandProtocol, test_create_set_torque_finger_request)
 
 TEST(TestAllegroHandProtocol, test_create_set_torque_thumb_finger_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
 
   const auto finger_index = allegro_hand_driver::kFingerThumb;
   const auto joint1 = 0.3, joint2 = -0.2, joint3 = 1.0, joint4 = -1.0;
 
-  allegro_hand_driver::create_set_torque_finger_request(
+  protocol.create_set_torque_finger_request(
     frame, kDeviceId, finger_index,
     joint1, joint2, joint3, joint4);
 
@@ -104,12 +108,13 @@ TEST(TestAllegroHandProtocol, test_create_set_torque_thumb_finger_request)
 
 TEST(TestAllegroHandProtocol, test_create_set_position_finger_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
 
   const auto finger_index = allegro_hand_driver::kFinger2;
   const auto joint1 = 1.0, joint2 = 2.0, joint3 = -0.5, joint4 = -1.5;
 
-  allegro_hand_driver::create_set_position_finger_request(
+  protocol.create_set_position_finger_request(
     frame, kDeviceId, finger_index,
     joint1, joint2, joint3, joint4);
 
@@ -130,11 +135,12 @@ TEST(TestAllegroHandProtocol, test_create_set_position_finger_request)
 
 TEST(TestAllegroHandProtocol, test_create_periodic_read_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
   const auto position_period = 1000u, imu_period = 1000u,
     temperature_period = 1000u, status_period = 1000u;
 
-  allegro_hand_driver::create_periodic_read_request(
+  protocol.create_periodic_read_request(
     frame, kDeviceId, position_period,
     imu_period, temperature_period, status_period);
 
@@ -150,8 +156,10 @@ TEST(TestAllegroHandProtocol, test_create_periodic_read_request)
 
 TEST(TestAllegroHandProtocol, test_create_information_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
-  allegro_hand_driver::create_information_request(frame, kDeviceId);
+
+  protocol.create_information_request(frame, kDeviceId);
 
   const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
   const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
@@ -165,8 +173,10 @@ TEST(TestAllegroHandProtocol, test_create_information_request)
 
 TEST(TestAllegroHandProtocol, test_create_serial_number_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
-  allegro_hand_driver::create_serial_number_request(frame, kDeviceId);
+
+  protocol.create_serial_number_request(frame, kDeviceId);
 
   const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
   const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
@@ -180,8 +190,10 @@ TEST(TestAllegroHandProtocol, test_create_serial_number_request)
 
 TEST(TestAllegroHandProtocol, test_create_status_request)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
-  allegro_hand_driver::create_status_request(frame, kDeviceId);
+
+  protocol.create_status_request(frame, kDeviceId);
 
   const auto message_id = frame.can_id & allegro_hand_driver::kMessageIdMask;
   const auto device_id = frame.can_id & allegro_hand_driver::kDeviceIdMask;
@@ -195,6 +207,7 @@ TEST(TestAllegroHandProtocol, test_create_status_request)
 
 TEST(TestAllegroHandProtocol, test_parse_information)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
   frame.can_id = allegro_hand_driver::kInformation | kDeviceId;
   frame.len = 7u;
@@ -207,7 +220,7 @@ TEST(TestAllegroHandProtocol, test_parse_information)
   uint16_t hardware_version, firmware_version;
   uint8_t hand_side, temperature, status;
 
-  allegro_hand_driver::parse_information(
+  protocol.parse_information(
     frame, hardware_version, firmware_version, hand_side,
     temperature, status);
 
@@ -220,6 +233,7 @@ TEST(TestAllegroHandProtocol, test_parse_information)
 
 TEST(TestAllegroHandProtocol, test_parse_serial_number)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
   frame.can_id = allegro_hand_driver::kSerial | kDeviceId;
   frame.len = 8u;
@@ -227,13 +241,14 @@ TEST(TestAllegroHandProtocol, test_parse_serial_number)
   std::copy(kSerial.begin(), kSerial.end(), frame.data);
 
   std::string serial_number;
-  allegro_hand_driver::parse_serial_number(frame, serial_number);
+  protocol.parse_serial_number(frame, serial_number);
 
   ASSERT_EQ(serial_number, "12345678");
 }
 
 TEST(TestAllegroHandProtocol, test_parse_finger_position)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
   frame.can_id = allegro_hand_driver::kPositionFinger1 | kDeviceId;
   frame.len = 8u;
@@ -243,7 +258,7 @@ TEST(TestAllegroHandProtocol, test_parse_finger_position)
   *reinterpret_cast<int16_t *>(&frame.data[6]) = 0x8765;
 
   double joint1, joint2, joint3, joint4;
-  allegro_hand_driver::parse_finger_position(
+  protocol.parse_finger_position(
     frame, joint1, joint2, joint3, joint4);
 
   // kToAngleRad = 0.000088763
@@ -259,13 +274,14 @@ TEST(TestAllegroHandProtocol, test_parse_finger_position)
 
 TEST(TestAllegroHandProtocol, test_parse_status)
 {
+  allegro_hand_driver::AllegroHandProtocol protocol;
   can_frame frame;
   frame.can_id = allegro_hand_driver::kStatus | kDeviceId;
   frame.len = 1u;
   frame.data[0] = 0x01;
 
   uint8_t status;
-  allegro_hand_driver::parse_status(frame, status);
+  protocol.parse_status(frame, status);
 
   ASSERT_EQ(status, 0x01);
 }
