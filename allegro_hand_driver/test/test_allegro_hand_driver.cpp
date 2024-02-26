@@ -131,23 +131,23 @@ void AllegroHandDriverTest::test_is_ready()
   ASSERT_TRUE(driver_->is_ready());
 }
 
-void AllegroHandDriverTest::test_fingers_position_status()
+void AllegroHandDriverTest::test_hand_position_status()
 {
-  const auto positions = driver_->fingers_position_status();
+  const auto states = driver_->hand_position_states();
 
-  ASSERT_EQ(positions.size(), allegro_hand_driver::kNumFingers);
-  for (const auto & position : positions) {
-    ASSERT_EQ(position.size(), allegro_hand_driver::kNumJoints);
-    for (const auto & joint : position) {
+  ASSERT_EQ(states.size(), allegro_hand_driver::kNumFingers);
+  for (const auto & finger : states) {
+    ASSERT_EQ(finger.size(), allegro_hand_driver::kNumJoints);
+    for (const auto & joint : finger) {
       // default value
       ASSERT_TRUE(std::isnan(joint));
     }
   }
 }
 
-void AllegroHandDriverTest::test_fingers_torque_commands()
+void AllegroHandDriverTest::test_hand_torque_commands()
 {
-  const auto commands = driver_->fingers_torque_commands();
+  const auto commands = driver_->hand_torque_commands();
 
   ASSERT_EQ(commands.size(), allegro_hand_driver::kNumFingers);
   for (const auto & command : commands) {
@@ -159,9 +159,9 @@ void AllegroHandDriverTest::test_fingers_torque_commands()
   }
 }
 
-void AllegroHandDriverTest::test_fingers_position_commands()
+void AllegroHandDriverTest::test_hand_position_commands()
 {
-  const auto commands = driver_->fingers_position_commands();
+  const auto commands = driver_->hand_position_commands();
 
   ASSERT_EQ(commands.size(), allegro_hand_driver::kNumFingers);
   for (const auto & command : commands) {
@@ -183,26 +183,26 @@ void AllegroHandDriverTest::test_init_joint_data()
       }
     };
 
-  fill_with_zeros(driver_->fingers_position_status_);
-  fill_with_zeros(driver_->fingers_torque_commands_);
-  fill_with_zeros(driver_->fingers_position_commands_);
+  fill_with_zeros(driver_->hand_position_status_);
+  fill_with_zeros(driver_->hand_torque_commands_);
+  fill_with_zeros(driver_->hand_position_commands_);
 
   // test data is being reset
   driver_->init_joint_data();
 
-  for (const auto & finger : driver_->fingers_position_status_) {
+  for (const auto & finger : driver_->hand_position_status_) {
     for (const auto & joint : finger) {
       ASSERT_TRUE(std::isnan(joint));
     }
   }
 
-  for (const auto & finger : driver_->fingers_torque_commands_) {
+  for (const auto & finger : driver_->hand_torque_commands_) {
     for (const auto & joint : finger) {
       ASSERT_FALSE(joint.has_value());
     }
   }
 
-  for (const auto & finger : driver_->fingers_position_commands_) {
+  for (const auto & finger : driver_->hand_position_commands_) {
     for (const auto & joint : finger) {
       ASSERT_FALSE(joint.has_value());
     }
@@ -255,26 +255,23 @@ void AllegroHandDriverTest::test_update_ready()
   driver_->update_ready();
   ASSERT_FALSE(driver_->is_ready());
 
-  driver_->fingers_position_status_[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1] =
-    0.0;
+  driver_->hand_position_status_[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1] = 0.0;
+
 
   driver_->update_ready();
   ASSERT_FALSE(driver_->is_ready());
 
-  driver_->fingers_position_status_[allegro_hand_driver::kFinger2][allegro_hand_driver::kJoint1] =
-    0.0;
+  driver_->hand_position_status_[allegro_hand_driver::kFinger2][allegro_hand_driver::kJoint1] = 0.0;
 
   driver_->update_ready();
   ASSERT_FALSE(driver_->is_ready());
 
-  driver_->fingers_position_status_[allegro_hand_driver::kFinger3][allegro_hand_driver::kJoint1] =
-    0.0;
+  driver_->hand_position_status_[allegro_hand_driver::kFinger3][allegro_hand_driver::kJoint1] = 0.0;
 
   driver_->update_ready();
   ASSERT_FALSE(driver_->is_ready());
 
-  driver_->fingers_position_status_[allegro_hand_driver::kFinger4][allegro_hand_driver::kJoint1] =
-    0.0;
+  driver_->hand_position_status_[allegro_hand_driver::kFinger4][allegro_hand_driver::kJoint1] = 0.0;
 
   // all requirements met
   driver_->update_ready();
@@ -379,19 +376,19 @@ TEST_F(AllegroHandDriverTest, test_is_ready)
   test_is_ready();
 }
 
-TEST_F(AllegroHandDriverTest, test_fingers_position_status)
+TEST_F(AllegroHandDriverTest, test_hand_position_status)
 {
-  test_fingers_position_status();
+  test_hand_position_status();
 }
 
-TEST_F(AllegroHandDriverTest, test_fingers_torque_commands)
+TEST_F(AllegroHandDriverTest, test_hand_torque_commands)
 {
-  test_fingers_torque_commands();
+  test_hand_torque_commands();
 }
 
-TEST_F(AllegroHandDriverTest, test_fingers_position_commands)
+TEST_F(AllegroHandDriverTest, test_hand_position_commands)
 {
-  test_fingers_position_commands();
+  test_hand_position_commands();
 }
 
 TEST_F(AllegroHandDriverTest, test_init_joint_data)

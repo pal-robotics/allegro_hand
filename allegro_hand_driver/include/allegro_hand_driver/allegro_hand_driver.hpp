@@ -42,10 +42,10 @@ class AllegroHandDriver
 {
 public:
   using FingerStatus = std::array<double, kNumJoints>;
-  using FingersStatus = std::array<FingerStatus, kNumFingers>;
+  using HandStatus = std::array<FingerStatus, kNumFingers>;
 
   using FingerCommands = std::array<std::optional<double>, kNumJoints>;
-  using FingersCommands = std::array<FingerCommands, kNumFingers>;
+  using HandCommands = std::array<FingerCommands, kNumFingers>;
 
 public:
   explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);
@@ -67,10 +67,10 @@ public:
 
   bool is_ready() const;
 
-  const FingersStatus & fingers_position_status() const;
+  const HandStatus & hand_position_states() const;
 
-  FingersCommands & fingers_torque_commands();
-  FingersCommands & fingers_position_commands();
+  HandCommands & hand_torque_commands();
+  HandCommands & hand_position_commands();
 
 protected:
   void init_joint_data();
@@ -120,9 +120,9 @@ protected:
 
   std::string serial_number_;
 
-  FingersStatus fingers_position_status_;
-  FingersCommands fingers_torque_commands_;
-  FingersCommands fingers_position_commands_;
+  HandStatus hand_position_status_;
+  HandCommands hand_torque_commands_;
+  HandCommands hand_position_commands_;
 
   std::optional<bool> servo_command_;
 

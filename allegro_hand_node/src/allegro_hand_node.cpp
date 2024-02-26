@@ -130,8 +130,8 @@ void AllegroHandNode::update_commands() noexcept
 {
   std::unique_lock lock(commands_msg_mutex_, std::try_to_lock);
   if (lock.owns_lock() && commands_msg_) {
-    auto & fingers_position_commands = driver_->fingers_position_commands();
-    auto & fingers_torque_commands = driver_->fingers_torque_commands();
+    auto & hand_position_commands = driver_->hand_position_commands();
+    auto & hand_torque_commands = driver_->hand_torque_commands();
 
     // map the joint commands to the driver data structure
     for (auto i = 0u; i < commands_msg_->name.size(); ++i) {
@@ -144,8 +144,8 @@ void AllegroHandNode::update_commands() noexcept
       const auto finger_index = joint_index / allegro_hand_driver::kNumJoints;
       const auto joint_in_finger = joint_index % allegro_hand_driver::kNumJoints;
 
-      fingers_position_commands[finger_index][joint_in_finger] = joint_position;
-      fingers_torque_commands[finger_index][joint_in_finger] = joint_torque;
+      hand_position_commands[finger_index][joint_in_finger] = joint_position;
+      hand_torque_commands[finger_index][joint_in_finger] = joint_torque;
     }
 
     commands_msg_.reset();
@@ -159,9 +159,9 @@ void AllegroHandNode::update_states() noexcept
 
     // update the joint states message with the position of the fingers
     auto k = 0u;
-    const auto & fingers_data = driver_->fingers_position_status();
-    for (auto i = 0u; i < fingers_data.size(); ++i) {
-      const auto & finger_data = fingers_data[i];
+    const auto & hand_position_states = driver_->hand_position_states();
+    for (auto i = 0u; i < hand_position_states.size(); ++i) {
+      const auto & finger_data = hand_position_states[i];
       for (auto j = 0u; j < finger_data.size(); ++j) {
         states_publisher_->msg_.position[k] = finger_data[j];
         ++k;

@@ -50,9 +50,9 @@ AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
   servo_status_(false),
   is_fault_(std::nullopt),
   serial_number_(""),
-  fingers_position_status_(),
-  fingers_torque_commands_(),
-  fingers_position_commands_(),
+  hand_position_status_(),
+  hand_torque_commands_(),
+  hand_position_commands_(),
   servo_command_(std::nullopt),
   is_ready_(false),
   information_counter_(0)
@@ -147,26 +147,26 @@ void AllegroHandDriver::process_frames()
   }
 }
 
-const AllegroHandDriver::FingersStatus & AllegroHandDriver::fingers_position_status() const
+const AllegroHandDriver::HandStatus & AllegroHandDriver::hand_position_states() const
 {
-  return fingers_position_status_;
+  return hand_position_status_;
 }
 
-AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_torque_commands()
+AllegroHandDriver::HandCommands & AllegroHandDriver::hand_torque_commands()
 {
-  return fingers_torque_commands_;
+  return hand_torque_commands_;
 }
 
-AllegroHandDriver::FingersCommands & AllegroHandDriver::fingers_position_commands()
+AllegroHandDriver::HandCommands & AllegroHandDriver::hand_position_commands()
 {
-  return fingers_position_commands_;
+  return hand_position_commands_;
 }
 
 void AllegroHandDriver::init_joint_data()
 {
   // invalidate all finger joints status
   std::for_each(
-    fingers_position_status_.begin(), fingers_position_status_.end(), [](auto & finger) {
+    hand_position_status_.begin(), hand_position_status_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
           joint = kNaN;
@@ -176,7 +176,7 @@ void AllegroHandDriver::init_joint_data()
   // invalidate all finger torque joints commands
   /// @todo initialize to zero instead?
   std::for_each(
-    fingers_torque_commands_.begin(), fingers_torque_commands_.end(), [](auto & finger) {
+    hand_torque_commands_.begin(), hand_torque_commands_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
           joint.reset();
@@ -186,7 +186,7 @@ void AllegroHandDriver::init_joint_data()
   // invalidate all finger position joints commands
   /// @todo initialize to current position instead?
   std::for_each(
-    fingers_position_commands_.begin(), fingers_position_commands_.end(), [](auto & finger) {
+    hand_position_commands_.begin(), hand_position_commands_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
           joint.reset();
@@ -273,10 +273,10 @@ void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigne
 {
   protocol_->parse_finger_position(
     frame,
-    fingers_position_status_[finger_index][kJoint1],
-    fingers_position_status_[finger_index][kJoint2],
-    fingers_position_status_[finger_index][kJoint3],
-    fingers_position_status_[finger_index][kJoint4]);
+    hand_position_status_[finger_index][kJoint1],
+    hand_position_status_[finger_index][kJoint2],
+    hand_position_status_[finger_index][kJoint3],
+    hand_position_status_[finger_index][kJoint4]);
 }
 
 void AllegroHandDriver::process_status(const can_frame & frame)
@@ -315,10 +315,10 @@ void AllegroHandDriver::update_ready()
   is_ready_ =
     hardware_version_ >= "4.0" &&
     is_fault_.has_value() && !is_fault_.value() &&
-    !std::isnan(fingers_position_status_[kFinger1][kJoint1]) &&
-    !std::isnan(fingers_position_status_[kFinger2][kJoint1]) &&
-    !std::isnan(fingers_position_status_[kFinger3][kJoint1]) &&
-    !std::isnan(fingers_position_status_[kFinger4][kJoint1]);
+    !std::isnan(hand_position_status_[kFinger1][kJoint1]) &&
+    !std::isnan(hand_position_status_[kFinger2][kJoint1]) &&
+    !std::isnan(hand_position_status_[kFinger3][kJoint1]) &&
+    !std::isnan(hand_position_status_[kFinger4][kJoint1]);
 }
 
 void AllegroHandDriver::request_servo_on()
@@ -390,7 +390,7 @@ void AllegroHandDriver::process_torque_commands()
 {
   can_frame frame;
   for (auto finger_index = 0u; finger_index < kNumFingers; ++finger_index) {
-    const auto & finger = fingers_torque_commands_[finger_index];
+    const auto & finger = hand_torque_commands_[finger_index];
 
     // check all joint commands values are valid
     if (std::all_of(
@@ -411,7 +411,7 @@ void AllegroHandDriver::process_position_commands()
 {
   can_frame frame;
   for (auto finger_index = 0u; finger_index < kNumFingers; ++finger_index) {
-    const auto & finger = fingers_position_commands_[finger_index];
+    const auto & finger = hand_position_commands_[finger_index];
 
     // check all joint commands values are valid
     if (std::all_of(

@@ -62,9 +62,9 @@ public:
   void test_servo_status();
   void test_is_ready();
 
-  void test_fingers_position_status();
-  void test_fingers_torque_commands();
-  void test_fingers_position_commands();
+  void test_hand_position_status();
+  void test_hand_torque_commands();
+  void test_hand_position_commands();
 
   void test_init_joint_data();
 
