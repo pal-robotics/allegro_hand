@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- 
-Copyright (c) 2023 PAL Robotics S.L. All rights reserved.
+Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ limitations under the License.
     <xacro:ros2_control_finger name="${name}" reduction="${reduction}" finger_num="3"/>
   </xacro:macro>
 
-
+  <!-- MACRO for the 3 fingers -->
   <xacro:macro name="ros2_control_finger" params="name reduction finger_num" >
     <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_abd" reduction="${reduction}"/>
     <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_1" reduction="${reduction}"/>
@@ -36,9 +36,8 @@ limitations under the License.
     <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_3" reduction="${reduction}"/>
   </xacro:macro>
 
+  <!-- MACRO for each joing of the hand -->
   <xacro:macro name="ros2_control_allegro_finger" params="name reduction" >
-    <!-- Transmission only set to left finger joint, other joints are passive and mimic this
-    joint-->
     <joint name="${name}_joint">
       <command_interface name="position" />
 
