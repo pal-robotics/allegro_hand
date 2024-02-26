@@ -22,9 +22,10 @@ from launch_pal.include_utils import include_scoped_launch_py_description
 import os
 from os import environ, pathsep
 from ament_index_python.packages import get_package_prefix
-from launch.substitutions import LaunchConfiguration
-from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
-
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable, OpaqueFunction
+from launch_pal.arg_utils import read_launch_argument
+from launch.substitutions import PathJoinSubstitution
+from launch_ros.substitutions import FindPackageShare
 
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
@@ -33,6 +34,34 @@ class LaunchArguments(LaunchArgumentsBase):
         name='world_name',
         default_value='empty',
         description="Specify world name, we'll convert to full path")
+
+    rviz: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='rviz',
+        default_value='false',
+        choices=['true', 'false'],
+        description="Specify if rviz needs to be launched")
+
+def rviz_setup(context, *args, **kwargs):
+    rviz_launch = read_launch_argument('rviz', context)
+    actions = []
+    if rviz_launch == 'true':
+        start_joint_pub_gui = Node(
+            package='joint_state_publisher_gui',
+            executable='joint_state_publisher_gui',
+            name='joint_state_publisher_gui',
+            output='screen')
+        actions.append(start_joint_pub_gui)
+        rviz_config_file = PathJoinSubstitution(
+            [FindPackageShare('allegro_hand_description'), 'config', 'allegro_hand.rviz'])
+        
+        start_rviz_cmd = Node(
+            package='rviz2',
+            executable='rviz2',
+            name='rviz2',
+            arguments=['-d', rviz_config_file],
+            output='screen')
+        actions.append(start_rviz_cmd)
+    return actions
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths('allegro_hand_description')
@@ -70,6 +99,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         output='screen')
 
     launch_description.add_action(spawn_model)
+    launch_description.add_action(OpaqueFunction(function=rviz_setup))
 
     return
 
