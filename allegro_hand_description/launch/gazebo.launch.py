@@ -1,4 +1,4 @@
-# Copyright (c) 2023 PAL Robotics S.L. All rights reserved.
+# Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,17 +17,14 @@ from dataclasses import dataclass
 
 from launch_pal.arg_utils import LaunchArgumentsBase
 from launch_ros.actions import Node
-from launch.actions import DeclareLaunchArgument
 from launch import LaunchDescription
 from launch_pal.include_utils import include_scoped_launch_py_description
 import os
 from os import environ, pathsep
-
 from ament_index_python.packages import get_package_prefix
-
-from launch import LaunchDescription
 from launch.substitutions import LaunchConfiguration
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
+
 
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
@@ -41,6 +38,7 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='allegro_hand',
         description='Gazebo model name'
     )
+
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths('allegro_hand_description')
@@ -62,15 +60,18 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name='allegro_hand_description',
-        paths=['launch', 'robot_state_publisher.launch.py'])
+        paths=['launch', 'robot_state_publisher.launch.py'],
+        launch_arguments={
+            "use_sim_time": 'true'
+        })
     launch_description.add_action(robot_state_publisher)
 
     spawn_model = Node(
-        package='gazebo_ros', 
+        package='gazebo_ros',
         executable='spawn_entity.py',
-        arguments=['-topic', 'robot_description', 
+        arguments=['-topic', 'robot_description',
                    '-entity', LaunchConfiguration('model_name'),
-                   '-x', '0.0', '-y', '0.0', '-z', '1.0',
+                   '-x', '0.0', '-y', '0.0', '-z', '0.0',
                    ],
         output='screen')
 
