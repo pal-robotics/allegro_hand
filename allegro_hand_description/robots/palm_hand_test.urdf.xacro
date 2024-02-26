@@ -1,37 +1,41 @@
 <?xml version="1.0"?>
+<!-- 
+  Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+ -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="allegro_hand">
     <xacro:include filename="$(find allegro_hand_description)/urdf/allegro_hand.urdf.xacro" />
     <xacro:include filename="$(find allegro_hand_description)/gazebo/gazebo.urdf.xacro" />
-    <xacro:arg name="use_sim" default="false"/>
+    <xacro:arg name="use_sim_time" default="false"/>
 
     <!-- ros2_control -->
     <xacro:include filename="$(find allegro_hand_description)/ros2_control/ros2_control.urdf.xacro" />
-    <xacro:allegro_hand_ros2_control use_sim="$(arg use_sim)" />
+    <xacro:allegro_hand_ros2_control use_sim_time="$(arg use_sim_time)" />
+    
+    <link name="world"/>
+    <joint name="world_fixed" type="fixed">
+        <origin xyz="0 0 0.1" rpy="0 0 0"/>
+        <parent link="world"/>
+        <child link="hand_base_link"/>
+    </joint>
+
     <link name="hand_base_link">
-        <visual>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <geometry>
-                <box size="0.1 1 0.1"/>
-            </geometry>
-        </visual>
-        <collision>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <geometry>
-                <box size="0.1 1 0.1"/>
-            </geometry>
-        </collision>
-        <inertial>
-            <mass value="1e2" />
-            <origin xyz="0.0 0.0 0.0" />
-            <inertia ixx = "0.000001" ixy = "0.000000" ixz = "0.000000"
-                     iyx = "0.000000" iyy = "0.000001" iyz = "0.000000"
-                     izx = "0.000000" izy = "0.000000" izz = "0.000001" />
-        </inertial>
     </link>
 
     <!-- reflect: Set to 1 for a right hand, or to -1 for a left hand-->
-    <xacro:allegro_hand name="gripper_left" parent="hand_base_link" reflect="-1">
-        <origin xyz="0 0 0.145" rpy="0 0 0"/>
+    <xacro:allegro_hand name="gripper_left" parent="hand_base_link" reflect="1">
+        <origin xyz="0 0 0.1" rpy="0 0 0"/>
     </xacro:allegro_hand>
 
 </robot>
