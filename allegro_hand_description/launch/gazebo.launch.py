@@ -33,12 +33,6 @@ class LaunchArguments(LaunchArgumentsBase):
         name='world_name',
         default_value='empty',
         description="Specify world name, we'll convert to full path")
-    model_name: DeclareLaunchArgument = DeclareLaunchArgument(
-        name='model_name',
-        default_value='allegro_hand',
-        description='Gazebo model name'
-    )
-
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths('allegro_hand_description')
@@ -70,7 +64,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         package='gazebo_ros',
         executable='spawn_entity.py',
         arguments=['-topic', 'robot_description',
-                   '-entity', LaunchConfiguration('model_name'),
+                   '-entity', 'allegro_hand',
                    '-x', '0.0', '-y', '0.0', '-z', '0.0',
                    ],
         output='screen')
