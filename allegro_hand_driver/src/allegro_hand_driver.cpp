@@ -194,41 +194,34 @@ void AllegroHandDriver::init_joint_data()
     });
 }
 
-void AllegroHandDriver::process_frame(const can_frame & frame)
+bool AllegroHandDriver::process_frame(const can_frame & frame)
 {
   const auto msg_id = frame.can_id & kMessageIdMask;
   switch (msg_id) {
     case kInformation:
-      process_information(frame);
-      break;
+      return process_information(frame);
 
     case kSerial:
-      process_serial_number(frame);
-      break;
+      return process_serial_number(frame);
 
     case kPositionFinger1:
-      process_finger_position(frame, kFinger1);
-      break;
+      return process_finger_position(frame, kFinger1);
 
     case kPositionFinger2:
-      process_finger_position(frame, kFinger2);
-      break;
+      return process_finger_position(frame, kFinger2);
 
     case kPositionFinger3:
-      process_finger_position(frame, kFinger3);
-      break;
+      return process_finger_position(frame, kFinger3);
 
     case kPositionFinger4:
-      process_finger_position(frame, kFinger4);
-      break;
+      return process_finger_position(frame, kFinger4);
 
     case kStatus:
-      process_status(frame);
-      break;
+      return process_status(frame);
 
     default:
       RCLCPP_WARN(*logger_, "Received unknown frame %s", io_->to_string(frame).c_str());
-      break;
+      return false;
   }
 }
 

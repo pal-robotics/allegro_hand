@@ -76,7 +76,7 @@ protected:
   void init_joint_data();
 
   void process_frames();
-  void process_frame(const can_frame & frame);
+  bool process_frame(const can_frame & frame);
 
   bool process_information(const can_frame & frame);
   bool process_serial_number(const can_frame & frame);

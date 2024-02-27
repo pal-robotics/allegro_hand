@@ -97,6 +97,18 @@ void AllegroHandDriverTest::TearDown()
   driver_.reset(nullptr);
 }
 
+void AllegroHandDriverTest::test_configure()
+{
+  // no can interface available
+  ASSERT_FALSE(driver_->configure());
+}
+
+void AllegroHandDriverTest::test_cleanup()
+{
+  EXPECT_CALL(*io_mock_, can_close()).Times(1);
+  driver_->cleanup();
+}
+
 void AllegroHandDriverTest::test_can_interface_name()
 {
   // default value
@@ -210,6 +222,57 @@ void AllegroHandDriverTest::test_init_joint_data()
       ASSERT_FALSE(joint.has_value());
     }
   }
+}
+
+void AllegroHandDriverTest::test_process_frames()
+{
+  EXPECT_CALL(*protocol_mock_, parse_status(_, _)).Times(2);
+
+  can_frame serial_frame{};
+  serial_frame.can_id = allegro_hand_driver::kStatus;
+  serial_frame.len = allegro_hand_driver::kStatusLength;
+  EXPECT_CALL(*io_mock_, read_frame(_))
+  .Times(3)
+  .WillOnce(DoAll(SetArgReferee<0>(serial_frame), Return(true)))
+  .WillOnce(DoAll(SetArgReferee<0>(serial_frame), Return(true)))
+  .WillOnce(Return(false));
+
+  driver_->process_frames();
+}
+
+void AllegroHandDriverTest::test_process_frame()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(*protocol_mock_, parse_information(_, _, _, _, _, _)).Times(1).WillOnce(Return(true));
+  EXPECT_CALL(*protocol_mock_, parse_serial_number(_, _)).Times(1).WillOnce(Return(true));
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_finger_position(_, _, _, _, _)).Times(4).WillRepeatedly(Return(true));
+  EXPECT_CALL(*protocol_mock_, parse_status(_, _)).Times(1).WillOnce(Return(true));
+
+  ASSERT_FALSE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kInformation;
+  ASSERT_TRUE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kSerial;
+  ASSERT_TRUE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kPositionFinger1;
+  ASSERT_TRUE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kPositionFinger2;
+  ASSERT_TRUE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kPositionFinger3;
+  ASSERT_TRUE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kPositionFinger4;
+  ASSERT_TRUE(driver_->process_frame(frame));
+
+  frame.can_id = allegro_hand_driver::kStatus;
+  ASSERT_TRUE(driver_->process_frame(frame));
 }
 
 void AllegroHandDriverTest::test_process_information()
@@ -460,6 +523,16 @@ void AllegroHandDriverTest::test_process_servo_command_servo_off()
   driver_->process_servo_command();
 }
 
+TEST_F(AllegroHandDriverTest, test_configure)
+{
+  test_configure();
+}
+
+TEST_F(AllegroHandDriverTest, test_cleanup)
+{
+  test_cleanup();
+}
+
 TEST_F(AllegroHandDriverTest, test_can_interface_name)
 {
   test_can_interface_name();
@@ -503,6 +576,16 @@ TEST_F(AllegroHandDriverTest, test_hand_position_commands)
 TEST_F(AllegroHandDriverTest, test_init_joint_data)
 {
   test_init_joint_data();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_frames)
+{
+  test_process_frames();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_frame)
+{
+  test_process_frame();
 }
 
 TEST_F(AllegroHandDriverTest, test_process_information)

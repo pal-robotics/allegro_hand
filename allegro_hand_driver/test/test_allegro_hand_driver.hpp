@@ -54,6 +54,9 @@ public:
   void SetUp();
   void TearDown();
 
+  void test_configure();
+  void test_cleanup();
+
   void test_can_interface_name();
 
   void test_set_servo_on();
@@ -67,6 +70,9 @@ public:
   void test_hand_position_commands();
 
   void test_init_joint_data();
+
+  void test_process_frames();
+  void test_process_frame();
 
   void test_process_information();
   void test_process_serial_number();
