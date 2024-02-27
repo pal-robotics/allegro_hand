@@ -1,0 +1,177 @@
+// Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#include "allegro_hand_node/allegro_hand_node.hpp"
+
+#include <limits>
+#include <memory>
+#include <vector>
+#include <string>
+
+#include "allegro_hand_driver/allegro_hand_driver.hpp"
+
+#include "rclcpp_components/register_node_macro.hpp"
+
+namespace allegro_hand_node
+{
+
+constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
+
+static const std::vector<std::string> kJointNames = {
+  "index_joint_1", "index_joint_2", "index_joint_3", "index_joint_4",
+  "middle_joint_1", "middle_joint_2", "middle_joint_3", "middle_joint_4",
+  "pinky_joint_1", "pinky_joint_2", "pinky_joint_3", "pinky_joint_4",
+  "thumb_joint_1", "thumb_joint_2", "thumb_joint_3", "thumb_joint_4"};
+
+AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
+: rclcpp_lifecycle::LifecycleNode("allegro_hand_node", options),
+  driver_(nullptr), driver_timer_(nullptr), states_publisher_(nullptr),
+  commands_subscription_(nullptr), commands_msg_(), commands_msg_mutex_()
+{
+}
+
+AllegroHandNode::~AllegroHandNode()
+{
+}
+
+CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
+  driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+
+  if (!driver_->configure()) {
+    return CallbackReturn::FAILURE;
+  }
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  driver_->cleanup();
+  driver_.reset(nullptr);
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  auto publisher = create_publisher<StatesMsg>("~/joint_states", 1);
+  states_publisher_ = std::make_shared<realtime_tools::RealtimePublisher<StatesMsg>>(publisher);
+
+  // set the joint names
+  states_publisher_->msg_.name = kJointNames;
+
+  // preallocate the message arrays
+  constexpr auto total_size = allegro_hand_driver::kTotalDegreesOfFreedom;
+  states_publisher_->msg_.position.resize(total_size, kNaN);
+  states_publisher_->msg_.velocity.resize(total_size, kNaN);
+  states_publisher_->msg_.effort.resize(total_size, kNaN);
+
+  auto commands_callback = [&](CommandsMsg::SharedPtr msg)
+    {
+      std::unique_lock lock(commands_msg_mutex_);
+
+      // check message integrity
+      const auto num_actuators = msg->name.size();
+      if (msg->position.size() == num_actuators &&
+        msg->effort.size() == num_actuators)
+      {
+        // check referenced joint exists
+        for (const auto & joint_name : msg->name) {
+          if (std::find(kJointNames.begin(), kJointNames.end(), joint_name) == kJointNames.end()) {
+            RCLCPP_WARN(
+              get_logger(), "Command message rejected, joint '%s' not found.", joint_name.c_str());
+            return;
+          }
+        }
+
+        commands_msg_ = msg;
+      } else {
+        RCLCPP_WARN(get_logger(), "Command message rejected, interface sizes do not match.");
+      }
+    };
+
+  commands_subscription_ = create_subscription<CommandsMsg>(
+    "~/joint_commands", 1,
+    commands_callback);
+
+  /// @todo parametrize the update rate
+  driver_timer_ = create_wall_timer(
+    std::chrono::milliseconds(10),
+    [&]() {
+      update_commands();
+      driver_->update();
+      update_states();
+    });
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  driver_timer_.reset();
+  states_publisher_.reset();
+
+  return CallbackReturn::SUCCESS;
+}
+
+void AllegroHandNode::update_commands() noexcept
+{
+  std::unique_lock lock(commands_msg_mutex_, std::try_to_lock);
+  if (lock.owns_lock() && commands_msg_) {
+    auto & hand_position_commands = driver_->hand_position_commands();
+    auto & hand_torque_commands = driver_->hand_torque_commands();
+
+    // map the joint commands to the driver data structure
+    for (auto i = 0u; i < commands_msg_->name.size(); ++i) {
+      const auto & joint_name = commands_msg_->name[i];
+      const auto & joint_position = commands_msg_->position[i];
+      const auto & joint_torque = commands_msg_->effort[i];
+
+      const auto joint_index =
+        std::find(kJointNames.begin(), kJointNames.end(), joint_name) - kJointNames.begin();
+      const auto finger_index = joint_index / allegro_hand_driver::kNumJoints;
+      const auto joint_in_finger = joint_index % allegro_hand_driver::kNumJoints;
+
+      hand_position_commands[finger_index][joint_in_finger] = joint_position;
+      hand_torque_commands[finger_index][joint_in_finger] = joint_torque;
+    }
+
+    commands_msg_.reset();
+  }
+}
+
+void AllegroHandNode::update_states() noexcept
+{
+  if (states_publisher_->trylock()) {
+    states_publisher_->msg_.header.stamp = get_clock()->now();
+
+    // update the joint states message with the position of the fingers
+    auto k = 0u;
+    const auto & hand_position_states = driver_->hand_position_states();
+    for (auto i = 0u; i < hand_position_states.size(); ++i) {
+      const auto & finger_data = hand_position_states[i];
+      for (auto j = 0u; j < finger_data.size(); ++j) {
+        states_publisher_->msg_.position[k] = finger_data[j];
+        ++k;
+      }
+    }
+
+    states_publisher_->unlockAndPublish();
+  }
+}
+
+}  // namespace allegro_hand_node
+
+RCLCPP_COMPONENTS_REGISTER_NODE(allegro_hand_node::AllegroHandNode)
