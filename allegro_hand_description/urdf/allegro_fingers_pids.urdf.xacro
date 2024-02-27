@@ -16,70 +16,31 @@
  -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+    <!--PIDS MACRO -->
+    <xacro:macro name="underactuated_finger" params="name">
+        <actuatedJoint>${name}</actuatedJoint>
+        <virtualJoint>
+            <name>${name}</name>
+            <scale_factor>2.0</scale_factor>
+            <pid_gains>
+                <p>0.0</p>
+                <i>0.0</i>
+                <d>0.0</d>
+                <i_max>1</i_max>
+                <i_min>-1</i_min>
+            </pid_gains>
+        </virtualJoint>
+    </xacro:macro>
+    
     <!-- FINGERS PIDS MACRO -->
     <xacro:macro name="fingers_pids" params="name finger_num">
         <gazebo>
         <plugin filename="libgazebo_underactuated_finger.so" name="gazebo_${name}_finger_${finger_num}">
-            <actuatedJoint>${name}_finger_${finger_num}_abd_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_finger_${finger_num}_abd_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>3000</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-            <actuatedJoint>${name}_finger_${finger_num}_flexor_1_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_finger_${finger_num}_flexor_1_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.0</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-            <actuatedJoint>${name}_finger_${finger_num}_flexor_2_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_finger_${finger_num}_flexor_2_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.1</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-            <actuatedJoint>${name}_finger_${finger_num}_flexor_3_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_finger_${finger_num}_flexor_3_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.1</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-            <actuatedJoint>${name}_finger_${finger_num}_tip_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_finger_${finger_num}_tip_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.1</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
+            <xacro:underactuated_finger name="${name}_finger_${finger_num}_abd_joint"/>
+            <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_1_joint"/>
+            <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_2_joint"/>
+            <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_3_joint"/>
+            <xacro:underactuated_finger name="${name}_finger_${finger_num}_tip_joint"/>
         </plugin>
         </gazebo>
     </xacro:macro>
@@ -88,54 +49,10 @@
     <xacro:macro name="thumb_pids" params="name" >
      <gazebo>
         <plugin filename="libgazebo_underactuated_finger.so" name="gazebo_${name}_thumb">
-            <actuatedJoint>${name}_thumb_base_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_thumb_base_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.0</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-            <actuatedJoint>${name}_thumb_abd_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_thumb_abd_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.0</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-            <actuatedJoint>${name}_thumb_flexor_1_joint</actuatedJoint>
-            <virtualJoint>
-                <name>${name}_thumb_flexor_1_joint</name>
-                <scale_factor>2.0</scale_factor>
-                <pid_gains>
-                    <p>0.0</p>
-                    <i>0.0</i>
-                    <d>0.0</d>
-                    <i_max>1</i_max>
-                    <i_min>-1</i_min>
-                </pid_gains>
-            </virtualJoint>
-        <actuatedJoint>${name}_thumb_flexor_2_joint</actuatedJoint>
-        <virtualJoint>
-            <name>${name}_thumb_flexor_2_joint</name>
-            <scale_factor>2.0</scale_factor>
-            <pid_gains>
-                <p>0</p>
-                <i>0</i>
-                <d>0</d>
-                <i_max>1</i_max>
-                <i_min>-1</i_min>
-            </pid_gains>
-        </virtualJoint>
+            <xacro:underactuated_finger name="${name}_thumb_base_joint"/>
+            <xacro:underactuated_finger name="${name}_thumb_abd_joint"/>
+            <xacro:underactuated_finger name="${name}_thumb_flexor_1_joint"/>
+            <xacro:underactuated_finger name="${name}_thumb_flexor_2_joint"/>
         </plugin>
         </gazebo>
     </xacro:macro>

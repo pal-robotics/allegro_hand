@@ -26,43 +26,18 @@
     </xacro:palm>
 
     <!--FINGERS-->
-    <xacro:finger
-            name="${name}"
-            finger_num="1"
-            parent= "${name}_palm_link"
-            offset_origin_x="0"
-            offset_origin_y="0.0435"
-            offset_origin_z="-0.001542"
-            finger_angle_r="-${5.0*deg_to_rad}"
-            />
-    <xacro:finger
-            name="${name}"
-            finger_num="2"
-            parent= "${name}_palm_link"
-            offset_origin_x="0"
-            offset_origin_y="0"
-            offset_origin_z="0.0007"
-            finger_angle_r="0.0"
-            />
-    <xacro:finger
-            name="${name}"
-            finger_num="3"
-            parent= "${name}_palm_link"
-            offset_origin_x="0"
-            offset_origin_y="-0.0435"
-            offset_origin_z="-0.001542"
-            finger_angle_r="${5.0*deg_to_rad}"
-            />
+    <xacro:finger name="${name}" finger_num="1" parent= "${name}_palm_link">
+        <origin xyz="0 0.0435 -0.001542" rpy="-${5.0*deg_to_rad} 0 0"/>
+    </xacro:finger>
+    <xacro:finger name="${name}" finger_num="2" parent= "${name}_palm_link">
+        <origin xyz="0 0 0.0007" rpy="0 0 0"/>
+    </xacro:finger>
+    <xacro:finger name="${name}" finger_num="3" parent= "${name}_palm_link">
+        <origin xyz="0 -0.0435 -0.001542" rpy="${5.0*deg_to_rad} 0 0"/>
+    </xacro:finger>
     <!-- THUMB -->
-    <xacro:thumb
-            name="${name}"
-            parent= "${name}_palm_link"
-            offset_origin_x="-0.0182"
-            offset_origin_y="${reflect * 0.019333}"
-            offset_origin_z="-0.045987"
-            finger_angle_r="0"
-            finger_angle_p="-${95*deg_to_rad}"
-            finger_angle_y="${-reflect*90*deg_to_rad}"
-            />
+    <xacro:thumb name="${name}" parent= "${name}_palm_link">
+        <origin xyz="-0.0182 ${reflect * 0.019333} -0.045987" rpy="0 -${95*deg_to_rad} ${-reflect*90*deg_to_rad}"/>
+    </xacro:thumb>
     </xacro:macro>
 </robot>

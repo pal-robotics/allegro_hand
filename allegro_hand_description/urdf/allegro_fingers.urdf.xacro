@@ -34,149 +34,147 @@
 
     <!-- THREE FINGER MACRO -->
     <xacro:macro name="finger"
-                 params="name parent finger_num offset_origin_x offset_origin_y offset_origin_z finger_angle_r">
-
+        params="name parent finger_num *origin">
         <link name="${name}_finger_${finger_num}_abd_link">
+            <inertial>
+              <origin xyz="0 0 ${link0_z/2}" rpy="0 0 0"/>
+              <mass value="0.0119" />
+              <inertia ixx="1.01666658333e-06" ixy="0.0" ixz="0.0"
+                        iyy="6.47677333333e-07" iyz="0.0"
+                        izz="1.13091e-6" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_0.0.STL"/>
                 </geometry>
                 <material name="black"/>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 ${link0_z/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link0_z}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${link0_z/2}"/>
             </collision>
-
-            <inertial>
-              <mass value="0.0119" />
-              <origin xyz="0 0 ${link0_z/2}" rpy="0 0 0"/>
-              <inertia ixx="1.01666658333e-06" ixy="0.0" ixz="0.0"
-                        iyy="6.47677333333e-07" iyz="0.0"
-                        izz="1.13091e-6" />
-            </inertial>
         </link>
 
         <joint name="${name}_finger_${finger_num}_abd_joint" type="revolute">
-            <axis xyz="0  ${reflect} 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.57}"
-                   upper="${0.57-joint_safety_margin}"/>
             <parent link="${parent}"/>
             <child link="${name}_finger_${finger_num}_abd_link"/>
-            <origin rpy="${finger_angle_r} 0 0"
-                    xyz="${offset_origin_x} ${offset_origin_y} ${offset_origin_z}"/>
+            <xacro:insert_block name="origin"/>
+            <axis xyz="0 ${reflect} 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.57 + joint_safety_margin}"
+                   upper="${0.57 - joint_safety_margin}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_flexor_1_link">
+            <inertial>
+                <origin xyz="0 0 ${link1_z/2}" rpy="0 0 0"/>
+                <mass value="0.065" />
+                <inertia ixx="1.98914e-05" ixy="0.0" ixz="0.0"
+                            iyy="1.78759e-05" iyz="0.0"
+                            izz="6.17722e-06" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_1.0.STL"/>
                 </geometry>
                 <material name="black"/>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 ${link1_z/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link1_z}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${link1_z/2}"/>
             </collision>
-            <inertial>
-              <mass value="0.065" />
-              <origin xyz="0 0 ${link1_z/2}" rpy="0 0 0"/>
-              <inertia ixx="1.98914e-05" ixy="0.0" ixz="0.0"
-                        iyy="1.78759e-05" iyz="0.0"
-                        izz="6.17722e-06" />
-            </inertial>
         </link>
 
         <joint name="${name}_finger_${finger_num}_flexor_1_joint" type="revolute">
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.296}"
-                   upper="${1.71-joint_safety_margin}"/>
-            <axis xyz="0 1 0"/>
             <parent link="${name}_finger_${finger_num}_abd_link"/>
             <child link="${name}_finger_${finger_num}_flexor_1_link"/>
             <origin xyz="0 0 ${link0_z}"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.296 + joint_safety_margin}"
+                   upper="${1.71 - joint_safety_margin}"/>
             <dynamics damping="3" friction="5"/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_flexor_2_link">
+            <inertial>
+                <origin xyz="0 0 ${link2_z/2}" rpy="0 0 0"/>
+                <mass value="0.0355" />
+                <inertia ixx="6.59948e-6" ixy="0" ixz="0"
+                        iyy="5.49871e-6" iyz="0"
+                        izz="3.37371e-6" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_2.0.STL"/>
                 </geometry>
                 <material name="black"/>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 ${link2_z/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link2_z}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${link2_z/2}"/>
             </collision>
-
-            <inertial>
-              <mass value="0.0355" />
-              <origin xyz="0 0 ${link2_z/2}" rpy="0 0 0"/>
-              <inertia ixx="6.59948e-6" ixy="0" ixz="0"
-                       iyy="5.49871e-6" iyz="0"
-                       izz="3.37371e-6" />
-            </inertial>
         </link>
 
         <joint name="${name}_finger_${finger_num}_flexor_2_joint" type="revolute">
-            <axis xyz="0 1 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.274}"
-                   upper="${1.809-joint_safety_margin}"/>
             <parent link="${name}_finger_${finger_num}_flexor_1_link"/>
             <child link="${name}_finger_${finger_num}_flexor_2_link"/>
             <origin xyz="0 0 ${link1_z}"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.274 + joint_safety_margin}"
+                   upper="${1.809 - joint_safety_margin}"/>
             <dynamics damping="8" friction="10"/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_flexor_3_link">
+            <inertial>
+                <origin xyz="0 0 ${(link3_z-fingerTip_r*2)/2}" rpy="0 0 0"/>
+                <mass value="0.0096" />
+                <inertia ixx="1.17531e-6" ixy="0" ixz="0"
+                        iyy="8.7764e-7" iyz="0"
+                        izz="9.12328e-7" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_3.0.STL"/>
                 </geometry>
                 <material name="black"/>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 ${(link3_z-fingerTip_r*2)/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link3_z-fingerTip_r*2}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${(link3_z-fingerTip_r*2)/2}"/>
             </collision>
-
-            <inertial>
-              <mass value="0.0096" />
-              <origin xyz="0 0 ${(link3_z-fingerTip_r*2)/2}" rpy="0 0 0"/>
-              <inertia ixx="1.17531e-6" ixy="0" ixz="0"
-                       iyy="8.7764e-7" iyz="0"
-                       izz="9.12328e-7" />
-            </inertial>
         </link>
 
         <joint name="${name}_finger_${finger_num}_flexor_3_joint" type="revolute">
-            <axis xyz="0 1 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.327}"
-                   upper="${1.718-joint_safety_margin}"/>
             <parent link="${name}_finger_${finger_num}_flexor_2_link"/>
             <child link="${name}_finger_${finger_num}_flexor_3_link"/>
             <origin xyz="0 0 ${link2_z}"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.327 + joint_safety_margin}"
+                   upper="${1.718 - joint_safety_margin}"/>
             <dynamics damping="10" friction="12"/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_tip_link">
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <mass value="0.0168" />
+                <inertia ixx="9.68e-07" ixy="0" ixz="0"
+                        iyy="9.68e-07" iyz="0"
+                        izz="9.68e-07" />
+            </inertial>            
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_3.0_tip.STL"/>
@@ -185,20 +183,11 @@
                     <color rgba=".9 .9 .9 1"/>
                 </material>
             </visual>
-
             <collision>
                 <geometry>
                     <sphere radius="${fingerTip_r}"/>
                 </geometry>
             </collision>
-
-            <inertial>
-              <mass value="0.0168" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="9.68e-07" ixy="0" ixz="0"
-                       iyy="9.68e-07" iyz="0"
-                       izz="9.68e-07" />
-            </inertial>
         </link>
 
         <joint name="${name}_finger_${finger_num}_tip_joint" type="fixed">
@@ -211,8 +200,15 @@
 
     <!-- THUMB MACRO -->
     <xacro:macro name="thumb"
-        params="name parent offset_origin_x offset_origin_y offset_origin_z finger_angle_r finger_angle_p finger_angle_y">
+        params="name parent *origin">
         <link name="${name}_thumb_base_link">
+            <inertial>
+                <origin xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}" rpy="0 0 0"/>
+                <mass value="0.0176" />
+                <inertia ixx="4.73183e-6" ixy="0.0" ixz="0.0"
+                        iyy="4.91611e-6" iyz="0.0"
+                        izz="3.57521e-6" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_12.0.STL" scale="${reflect} 1 1"/>
@@ -222,36 +218,33 @@
                 </material>
                 <origin rpy="${x_coord*deg_to_rad} ${y_coord*deg_to_rad} 0" xyz="0 0 0"/>
             </visual>
-
             <collision>
+                <origin rpy="${x_coord*deg_to_rad} ${y_coord*deg_to_rad} 0" xyz="0 0 0"/>
                 <geometry>
                     <box size="0.0358 0.0340 0.0455"/>
                 </geometry>
-                <origin rpy="${x_coord*deg_to_rad} ${y_coord*deg_to_rad} 0" xyz="0 0 0"/>
             </collision>
-
-            <inertial>
-              <mass value="0.0176" />
-              <origin xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}" rpy="0 0 0"/>
-              <inertia ixx="4.73183e-6" ixy="0.0" ixz="0.0"
-                       iyy="4.91611e-6" iyz="0.0"
-                       izz="3.57521e-6" />
-            </inertial>
         </link>
  
         <joint name="${name}_thumb_base_joint" type="revolute">
-            <axis xyz="${-reflect} 0 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${0.363+joint_safety_margin}"
-                   upper="${1.496-joint_safety_margin}"/>
             <parent link="${parent}"/>
             <child link="${name}_thumb_base_link"/>
-            <origin rpy="${finger_angle_r} ${finger_angle_p} ${finger_angle_y}"
-                    xyz="${offset_origin_x} ${offset_origin_y} ${offset_origin_z}"/>
+            <xacro:insert_block name="origin"/>
+            <axis xyz="${-reflect} 0 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${0.363 + joint_safety_margin}"
+                   upper="${1.496 - joint_safety_margin}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
 
         <link name="${name}_thumb_abd_link">
+            <inertial>
+                <origin xyz="0 0 ${link1_t_z/2}" rpy="0 0 0"/>
+                <mass value="0.0119" />
+                <inertia ixx="1.06063e-6" ixy="0" ixz="0"
+                        iyy="6.91638e-7" iyz="0"
+                        izz="1.13091e-6" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_13.0.STL"/>
@@ -260,35 +253,33 @@
                     <color rgba=".2 .2 .2 1"/>
                 </material>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 ${link1_t_z/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link1_t_z}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${link1_t_z/2}"/>
             </collision>
-
-            <inertial>
-                <mass value="0.0119" />
-                <origin xyz="0 0 ${link1_t_z/2}" rpy="0 0 0"/>
-                <inertia ixx="1.06063e-6" ixy="0" ixz="0"
-                        iyy="6.91638e-7" iyz="0"
-                        izz="1.13091e-6" />
-            </inertial>
         </link>
 
         <joint name="${name}_thumb_abd_joint" type="revolute">
-            <axis xyz="0 ${reflect} 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.205}"
-                   upper="${1.263-joint_safety_margin}"/>
             <parent link="${name}_thumb_base_link"/>
             <child link="${name}_thumb_abd_link"/>
             <origin xyz="-0.027 ${reflect * 0.005} 0.0399"/>
+            <axis xyz="0 ${reflect} 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.205 + joint_safety_margin}"
+                   upper="${1.263 - joint_safety_margin}"/>
             <dynamics damping="3" friction="5"/>
         </joint>
 
         <link name="${name}_thumb_flexor_1_link">
+            <inertial>
+                <origin xyz="0 0 ${link2_t_z/2}" rpy="0 0 0"/>
+                <mass value="0.038" />
+                <inertia ixx="1.0761e-05" ixy="0.0" ixz="0.0" 
+                    iyy="9.58271e-06" iyz="0.0" 
+                    izz="3.6113e-06" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_14.0.STL"/>
@@ -296,35 +287,33 @@
                 <material name="black">
                 </material>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 ${link2_t_z/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link2_t_z}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 ${link2_t_z/2}"/>
             </collision>
-
-            <inertial>
-                <mass value="0.038" />
-                <origin xyz="0 0 ${link2_t_z/2}" rpy="0 0 0"/>
-                <inertia ixx="1.0761e-05" ixy="0.0" ixz="0.0" 
-                    iyy="9.58271e-06" iyz="0.0" 
-                    izz="3.6113e-06" />
-            </inertial>
         </link>
 
         <joint name="${name}_thumb_flexor_1_joint" type="revolute">
-            <axis xyz="0 1 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.289}"
-                   upper="${1.744-joint_safety_margin}"/>
             <parent link="${name}_thumb_abd_link"/>
             <child link="${name}_thumb_flexor_1_link"/>
             <origin xyz="0 0 ${link1_t_z}"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.289 + joint_safety_margin}"
+                   upper="${1.744 - joint_safety_margin}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
 
         <link name="${name}_thumb_flexor_2_link">
+            <inertial>
+              <origin xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}" rpy="0 0 0"/>
+              <mass value="0.0388" />
+              <inertia ixx="8.06088e-6" ixy="0" ixz="0"
+                       iyy="6.88259e-6" iyz="0"
+                       izz="3.6113e-6" />
+            </inertial>            
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_15.0.STL"/>
@@ -332,55 +321,45 @@
                 <material name="black">
                 </material>
             </visual>
-
             <collision>
+                <origin rpy="0 0 2" xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link3_t_z-fingerTip_r}"/>
                 </geometry>
-                <origin rpy="0 0 2" xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}"/>
             </collision>
-
-            <inertial>
-              <mass value="0.0388" />
-              <origin xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}" rpy="0 0 0"/>
-              <inertia ixx="8.06088e-6" ixy="0" ixz="0"
-                       iyy="6.88259e-6" iyz="0"
-                       izz="3.6113e-6" />
-            </inertial>
         </link>
 
         <joint name="${name}_thumb_flexor_2_joint" type="revolute">
-            <axis xyz="0 1 0"/>
-            <limit effort="15" velocity="7"
-                   lower="${joint_safety_margin-0.262}"
-                   upper="${1.819-joint_safety_margin}"/>
             <parent link="${name}_thumb_flexor_1_link"/>
             <child link="${name}_thumb_flexor_2_link"/>
             <origin xyz="0 0 ${link2_t_z}"/>
+            <axis xyz="0 1 0"/>
+            <limit effort="15" velocity="7"
+                   lower="${-0.262 + joint_safety_margin}"
+                   upper="${1.819 - joint_safety_margin}"/>
             <dynamics damping="3" friction="10"/>
         </joint>
-        <link name="${name}_thumb_finger_tip_link">
+
+        <link name="${name}_thumb_finger_tip_link"> 
+            <inertial>
+              <origin xyz="0 0 0" rpy="0 0 0"/>
+              <mass value="0.0168" />
+              <inertia ixx="9.68e-07" ixy="0" ixz="0"
+                       iyy="9.68e-07" iyz="0"
+                       izz="9.68e-07" />
+            </inertial>
             <visual>
                 <geometry>
                     <mesh filename="package://allegro_hand_description/meshes/link_15.0_tip.STL"/>
                 </geometry>
                 <material name="black"/>
             </visual>
-
             <collision>
+                <origin rpy="0 0 0" xyz="0 0 0"/>
                 <geometry>
                     <sphere radius="${fingerTip_r}"/>
                 </geometry>
-                <origin rpy="0 0 0" xyz="0 0 0"/>
             </collision>
-
-            <inertial>
-              <mass value="0.0168" />
-              <origin xyz="0 0 0" rpy="0 0 0"/>
-              <inertia ixx="9.68e-07" ixy="0" ixz="0"
-                       iyy="9.68e-07" iyz="0"
-                       izz="9.68e-07" />
-            </inertial>
         </link>
 
         <joint name="${name}_thumb_finger_tip_joint" type="fixed">

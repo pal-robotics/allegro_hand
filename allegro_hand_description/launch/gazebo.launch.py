@@ -27,6 +27,7 @@ from launch_pal.arg_utils import read_launch_argument
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
+
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
 
@@ -41,6 +42,7 @@ class LaunchArguments(LaunchArgumentsBase):
         choices=['true', 'false'],
         description="Specify if rviz needs to be launched")
 
+
 def rviz_setup(context, *args, **kwargs):
     rviz_launch = read_launch_argument('rviz', context)
     actions = []
@@ -53,7 +55,7 @@ def rviz_setup(context, *args, **kwargs):
         actions.append(start_joint_pub_gui)
         rviz_config_file = PathJoinSubstitution(
             [FindPackageShare('allegro_hand_description'), 'config', 'allegro_hand.rviz'])
-        
+
         start_rviz_cmd = Node(
             package='rviz2',
             executable='rviz2',
@@ -62,6 +64,7 @@ def rviz_setup(context, *args, **kwargs):
             output='screen')
         actions.append(start_rviz_cmd)
     return actions
+
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths('allegro_hand_description')
