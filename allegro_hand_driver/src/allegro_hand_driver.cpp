@@ -232,7 +232,7 @@ void AllegroHandDriver::process_frame(const can_frame & frame)
   }
 }
 
-void AllegroHandDriver::process_information(const can_frame & frame)
+bool AllegroHandDriver::process_information(const can_frame & frame)
 {
   auto to_version = [](uint16_t version) {
       return std::to_string(version >> 8) + "." + std::to_string(version & 0xFF);
@@ -244,9 +244,12 @@ void AllegroHandDriver::process_information(const can_frame & frame)
 
   uint16_t hardware_version, firmware_version;
   uint8_t hand_side, status;
-  protocol_->parse_information(
-    frame, hardware_version, firmware_version, hand_side,
-    temperature_, status);
+  if (!protocol_->parse_information(
+      frame, hardware_version, firmware_version, hand_side,
+      temperature_, status))
+  {
+    return false;
+  }
 
   hardware_version_ = to_version(hardware_version);
   firmware_version_ = to_version(firmware_version);
@@ -261,30 +264,54 @@ void AllegroHandDriver::process_information(const can_frame & frame)
     "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
     firmware_version_.c_str(), hand_side_.c_str(), temperature_,
     servo_status_ ? "ON" : "OFF");
+
+  return true;
 }
 
-void AllegroHandDriver::process_serial_number(const can_frame & frame)
+bool AllegroHandDriver::process_serial_number(const can_frame & frame)
 {
-  protocol_->parse_serial_number(frame, serial_number_);
+  if (!protocol_->parse_serial_number(frame, serial_number_)) {
+    RCLCPP_DEBUG(
+      *logger_, "Failed to parse serial number frame %s.",
+      io_->to_string(frame).c_str());
+    return false;
+  }
+
   RCLCPP_INFO_ONCE(*logger_, "Serial number: %s.", serial_number_.c_str());
+  return true;
 }
 
-void AllegroHandDriver::process_finger_position(const can_frame & frame, unsigned int finger_index)
+bool AllegroHandDriver::process_finger_position(const can_frame & frame, unsigned int finger_index)
 {
-  protocol_->parse_finger_position(
-    frame,
-    hand_position_status_[finger_index][kJoint1],
-    hand_position_status_[finger_index][kJoint2],
-    hand_position_status_[finger_index][kJoint3],
-    hand_position_status_[finger_index][kJoint4]);
+  if (!protocol_->parse_finger_position(
+      frame,
+      hand_position_status_[finger_index][kJoint1],
+      hand_position_status_[finger_index][kJoint2],
+      hand_position_status_[finger_index][kJoint3],
+      hand_position_status_[finger_index][kJoint4]))
+  {
+    RCLCPP_DEBUG(
+      *logger_, "Failed to parse finger position frame %s.",
+      io_->to_string(frame).c_str());
+    return false;
+  }
+
+  return true;
 }
 
-void AllegroHandDriver::process_status(const can_frame & frame)
+bool AllegroHandDriver::process_status(const can_frame & frame)
 {
   uint8_t status;
-  protocol_->parse_status(frame, status);
+  if (!protocol_->parse_status(frame, status)) {
+    RCLCPP_DEBUG(
+      *logger_, "Failed to parse status frame %s.",
+      io_->to_string(frame).c_str());
+    return false;
+  }
+
   servo_status_ = status & kStatusServo;
   is_fault_ = status & kFaultMask;
+  return true;
 }
 
 void AllegroHandDriver::update_information()

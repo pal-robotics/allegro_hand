@@ -29,6 +29,9 @@
 #include "rclcpp/logger.hpp"
 #include "rclcpp/utilities.hpp"
 
+using ::testing::DoAll;
+using ::testing::Return;
+using ::testing::SetArgReferee;
 using ::testing::_;
 
 class CanSocketMock : public allegro_hand_driver::CanSocketInterface
@@ -58,13 +61,13 @@ public:
   MOCK_METHOD(void, create_serial_number_request, (can_frame &, uint8_t), (override));
   MOCK_METHOD(void, create_status_request, (can_frame &, uint8_t), (override));
   MOCK_METHOD(
-    void, parse_information,
+    bool, parse_information,
     (const can_frame &, uint16_t &, uint16_t &, uint8_t &, uint8_t &, uint8_t &), (override));
-  MOCK_METHOD(void, parse_serial_number, (const can_frame &, std::string &), (override));
+  MOCK_METHOD(bool, parse_serial_number, (const can_frame &, std::string &), (override));
   MOCK_METHOD(
-    void, parse_finger_position,
+    bool, parse_finger_position,
     (const can_frame &, double &, double &, double &, double &), (override));
-  MOCK_METHOD(void, parse_status, (const can_frame &, uint8_t &), (override));
+  MOCK_METHOD(bool, parse_status, (const can_frame &, uint8_t &), (override));
 };
 
 void AllegroHandDriverTest::SetUpTestCase()
@@ -207,6 +210,112 @@ void AllegroHandDriverTest::test_init_joint_data()
       ASSERT_FALSE(joint.has_value());
     }
   }
+}
+
+void AllegroHandDriverTest::test_process_information()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_information(_, _, _, _, _, _))
+  .Times(2).
+  WillOnce(Return(false)).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>(0x0102),
+      SetArgReferee<2>(0x0304),
+      SetArgReferee<3>(1),
+      SetArgReferee<4>(45u),
+      SetArgReferee<5>(0xFF),
+      Return(true)));
+
+  ASSERT_TRUE(driver_->hardware_version_.empty());
+  ASSERT_FALSE(driver_->process_information(frame));
+  ASSERT_TRUE(driver_->hardware_version_.empty());
+
+  ASSERT_TRUE(driver_->process_information(frame));
+  ASSERT_EQ(driver_->hardware_version_, "1.2");
+  ASSERT_EQ(driver_->firmware_version_, "3.4");
+  ASSERT_EQ(driver_->hand_side_, "left");
+  ASSERT_EQ(driver_->temperature_, 45u);
+  ASSERT_TRUE(driver_->servo_status_);
+  ASSERT_TRUE(driver_->is_fault_);
+}
+
+void AllegroHandDriverTest::test_process_serial_number()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_serial_number(_, _))
+  .Times(2).
+  WillOnce(Return(false)).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>("1234"),
+      Return(true)));
+
+  ASSERT_TRUE(driver_->serial_number_.empty());
+  ASSERT_FALSE(driver_->process_serial_number(frame));
+  ASSERT_TRUE(driver_->serial_number_.empty());
+
+  ASSERT_TRUE(driver_->process_serial_number(frame));
+  ASSERT_EQ(driver_->serial_number_, "1234");
+}
+
+void AllegroHandDriverTest::test_process_finger_position()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_finger_position(_, _, _, _, _))
+  .Times(2).
+  WillOnce(Return(false)).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>(1.0),
+      SetArgReferee<2>(2.0),
+      SetArgReferee<3>(3.0),
+      SetArgReferee<4>(4.0),
+      Return(true)));
+
+  const auto & position = driver_->hand_position_states();
+
+  ASSERT_TRUE(std::isnan(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1]));
+  ASSERT_FALSE(driver_->process_finger_position(frame, allegro_hand_driver::kFinger1));
+  ASSERT_TRUE(std::isnan(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1]));
+
+  ASSERT_TRUE(driver_->process_finger_position(frame, allegro_hand_driver::kFinger1));
+  ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1], 1.0);
+  ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint2], 2.0);
+  ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint3], 3.0);
+  ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint4], 4.0);
+}
+
+void AllegroHandDriverTest::test_process_status()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_status(_, _))
+  .Times(2).
+  WillOnce(Return(false)).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>(0xFF),
+      Return(true)));
+
+  ASSERT_FALSE(driver_->is_fault_.has_value());
+  ASSERT_FALSE(driver_->process_status(frame));
+  ASSERT_FALSE(driver_->is_fault_.has_value());
+
+  ASSERT_TRUE(driver_->process_status(frame));
+  ASSERT_TRUE(driver_->is_fault_.value());
+  ASSERT_TRUE(driver_->servo_status_);
 }
 
 void AllegroHandDriverTest::test_update_information()
@@ -394,6 +503,26 @@ TEST_F(AllegroHandDriverTest, test_hand_position_commands)
 TEST_F(AllegroHandDriverTest, test_init_joint_data)
 {
   test_init_joint_data();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_information)
+{
+  test_process_information();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_serial_number)
+{
+  test_process_serial_number();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_finger_position)
+{
+  test_process_finger_position();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_status)
+{
+  test_process_status();
 }
 
 TEST_F(AllegroHandDriverTest, test_update_information)

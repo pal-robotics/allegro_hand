@@ -78,10 +78,10 @@ protected:
   void process_frames();
   void process_frame(const can_frame & frame);
 
-  void process_information(const can_frame & frame);
-  void process_serial_number(const can_frame & frame);
-  void process_finger_position(const can_frame & frame, unsigned int finger_index);
-  void process_status(const can_frame & frame);
+  bool process_information(const can_frame & frame);
+  bool process_serial_number(const can_frame & frame);
+  bool process_finger_position(const can_frame & frame, unsigned int finger_index);
+  bool process_status(const can_frame & frame);
 
   void update_information();
   void update_serial_number();

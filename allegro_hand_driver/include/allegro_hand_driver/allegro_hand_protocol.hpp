@@ -91,6 +91,20 @@ enum MessageId : uint16_t
   kStatus = 0x10 << kMessageIdShift
 };
 
+enum MessageLength : uint8_t
+{
+  kSetTorqueFingerLength = 8u,
+  kSetPositionFingerLength = 8u,
+  kPeriodicReadLength = 8u,
+  kConfigLength = 8u,
+  kInformationLength = 7u,
+  kSerialLength = 8u,
+  kPositionLength = 8u,
+  kImuDataLength = 8u,
+  kTemperatureLength = 4u,
+  kStatusLength = 1u
+};
+
 enum StatusBits : uint8_t
 {
   kStatusServo = 0x01,
@@ -126,17 +140,17 @@ public:
 
   virtual void create_status_request(can_frame & frame, uint8_t device_id) = 0;
 
-  virtual void parse_information(
+  virtual bool parse_information(
     const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
     uint8_t & hand_side, uint8_t & temperature, uint8_t & status) = 0;
 
-  virtual void parse_serial_number(const can_frame & frame, std::string & serial_number) = 0;
+  virtual bool parse_serial_number(const can_frame & frame, std::string & serial_number) = 0;
 
-  virtual void parse_finger_position(
+  virtual bool parse_finger_position(
     const can_frame & frame, double & joint1, double & joint2, double & joint3,
     double & joint4) = 0;
 
-  virtual void parse_status(const can_frame & frame, uint8_t & status) = 0;
+  virtual bool parse_status(const can_frame & frame, uint8_t & status) = 0;
 };
 
 class AllegroHandProtocol : public AllegroHandProtocolInterface
@@ -145,39 +159,40 @@ public:
   AllegroHandProtocol() = default;
   ~AllegroHandProtocol() = default;
 
-  void create_servo_on_request(can_frame & frame, uint8_t device_id);
+  void create_servo_on_request(can_frame & frame, uint8_t device_id) override;
 
-  void create_servo_off_request(can_frame & frame, uint8_t device_id);
+  void create_servo_off_request(can_frame & frame, uint8_t device_id) override;
 
   void create_set_torque_finger_request(
     can_frame & frame, uint8_t device_id, uint8_t finger_index,
-    double joint1, double joint2, double joint3, double joint4);
+    double joint1, double joint2, double joint3, double joint4) override;
 
   void create_set_position_finger_request(
     can_frame & frame, uint8_t device_id, uint8_t finger_index,
-    double joint1, double joint2, double joint3, double joint4);
+    double joint1, double joint2, double joint3, double joint4) override;
 
   void create_periodic_read_request(
     can_frame & frame, uint8_t device_id, uint16_t position_period,
-    uint16_t imu_period, uint16_t temperature_period, uint16_t status_period);
+    uint16_t imu_period, uint16_t temperature_period, uint16_t status_period) override;
 
-  void create_information_request(can_frame & frame, uint8_t device_id);
+  void create_information_request(can_frame & frame, uint8_t device_id) override;
 
-  void create_serial_number_request(can_frame & frame, uint8_t device_id);
+  void create_serial_number_request(can_frame & frame, uint8_t device_id) override;
 
-/// @bug hand does not seem to respond to this request
-  void create_status_request(can_frame & frame, uint8_t device_id);
+  /// @bug hand does not seem to respond to this request
+  void create_status_request(can_frame & frame, uint8_t device_id) override;
 
-  void parse_information(
+  bool parse_information(
     const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
-    uint8_t & hand_side, uint8_t & temperature, uint8_t & status);
+    uint8_t & hand_side, uint8_t & temperature, uint8_t & status) override;
 
-  void parse_serial_number(const can_frame & frame, std::string & serial_number);
+  bool parse_serial_number(const can_frame & frame, std::string & serial_number) override;
 
-  void parse_finger_position(
-    const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4);
+  bool parse_finger_position(
+    const can_frame & frame, double & joint1, double & joint2, double & joint3,
+    double & joint4) override;
 
-  void parse_status(const can_frame & frame, uint8_t & status);
+  bool parse_status(const can_frame & frame, uint8_t & status) override;
 };
 
 }  // namespace allegro_hand_driver

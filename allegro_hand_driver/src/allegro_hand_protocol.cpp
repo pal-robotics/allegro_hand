@@ -87,7 +87,7 @@ void AllegroHandProtocol::create_set_torque_finger_request(
   double joint1, double joint2, double joint3, double joint4)
 {
   frame.can_id = create_can_id(kSetTorqueFinger1 + (finger_index << kMessageIdShift), device_id);
-  frame.len = 8;
+  frame.len = kSetTorqueFingerLength;
 
   const auto joint1_limit = pmw_limit(finger_index, kJoint1);
   const auto joint2_limit = pmw_limit(finger_index, kJoint2);
@@ -110,7 +110,7 @@ void AllegroHandProtocol::create_set_position_finger_request(
   double joint1, double joint2, double joint3, double joint4)
 {
   frame.can_id = create_can_id(kSetPositionFinger1 + (finger_index << kMessageIdShift), device_id);
-  frame.len = 8;
+  frame.len = kSetPositionFingerLength;
 
   *reinterpret_cast<int16_t *>(&frame.data[0]) = static_cast<int16_t>(joint1 * kFromAngleRad);
   *reinterpret_cast<int16_t *>(&frame.data[2]) = static_cast<int16_t>(joint2 * kFromAngleRad);
@@ -123,7 +123,7 @@ void AllegroHandProtocol::create_periodic_read_request(
   uint16_t imu_period, uint16_t temperature_period, uint16_t status_period)
 {
   frame.can_id = create_can_id(kSetPeriodicRead, device_id);
-  frame.len = 8;
+  frame.len = kPeriodicReadLength;
   *reinterpret_cast<uint16_t *>(&frame.data[0]) = position_period;
   *reinterpret_cast<uint16_t *>(&frame.data[2]) = imu_period;
   *reinterpret_cast<uint16_t *>(&frame.data[4]) = temperature_period;
@@ -137,6 +137,8 @@ void AllegroHandProtocol::create_information_request(can_frame & frame, uint8_t 
 {
   /// @note per documentation, this is a remote frame
   frame.can_id = create_can_id(kInformation, device_id, true);
+
+  // remote frame, so no data
   frame.len = 0;
 }
 
@@ -144,6 +146,8 @@ void AllegroHandProtocol::create_serial_number_request(can_frame & frame, uint8_
 {
   /// @note per documentation, this is a remote frame
   frame.can_id = create_can_id(kSerial, device_id, true);
+
+  // remote frame, so no data
   frame.len = 0;
 }
 
@@ -151,39 +155,69 @@ void AllegroHandProtocol::create_status_request(can_frame & frame, uint8_t devic
 {
   /// @note per documentation, this is a remote frame
   frame.can_id = create_can_id(kStatus, device_id, true);
+
+  // remote frame, so no data
   frame.len = 0;
 }
 
-void AllegroHandProtocol::parse_information(
+bool AllegroHandProtocol::parse_information(
   const can_frame & frame, uint16_t & hardware_version, uint16_t & firmware_version,
   uint8_t & hand_side, uint8_t & temperature, uint8_t & status)
 {
+  const auto message_id = frame.can_id & kMessageIdMask;
+  if (message_id != kInformation || frame.len != kInformationLength) {
+    return false;
+  }
+
   hardware_version = *reinterpret_cast<const uint16_t *>(&frame.data[0]);
   firmware_version = *reinterpret_cast<const uint16_t *>(&frame.data[2]);
   hand_side = frame.data[4];
   temperature = frame.data[5];
   status = frame.data[6];
+
+  return true;
 }
 
-void AllegroHandProtocol::parse_serial_number(const can_frame & frame, std::string & serial_number)
+bool AllegroHandProtocol::parse_serial_number(const can_frame & frame, std::string & serial_number)
 {
+  const auto message_id = frame.can_id & kMessageIdMask;
+  if (message_id != kSerial || frame.len != kSerialLength) {
+    return false;
+  }
+
   serial_number = std::string(reinterpret_cast<const char *>(frame.data), frame.len);
+
+  return true;
 }
 
-void AllegroHandProtocol::parse_finger_position(
+bool AllegroHandProtocol::parse_finger_position(
   const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4)
 {
-  /// @todo add a check for the frame length
+  const auto message_id = frame.can_id & kMessageIdMask;
+  if (message_id < kPositionFinger1 || message_id > kPositionFinger4 ||
+    frame.len != kSetPositionFingerLength)
+  {
+    return false;
+  }
 
   joint1 = *reinterpret_cast<const int16_t *>(&frame.data[0]) * kToAngleRad;
   joint2 = *reinterpret_cast<const int16_t *>(&frame.data[2]) * kToAngleRad;
   joint3 = *reinterpret_cast<const int16_t *>(&frame.data[4]) * kToAngleRad;
   joint4 = *reinterpret_cast<const int16_t *>(&frame.data[6]) * kToAngleRad;
+
+  return true;
 }
 
-void AllegroHandProtocol::parse_status(const can_frame & frame, uint8_t & status)
+bool AllegroHandProtocol::parse_status(const can_frame & frame, uint8_t & status)
 {
+  const auto message_id = frame.can_id & kMessageIdMask;
+  if (message_id != kStatus || frame.len != kStatusLength) {
+    return false;
+  }
+
   status = frame.data[0];
+
+  return true;
 }
 
 }  // namespace allegro_hand_driver

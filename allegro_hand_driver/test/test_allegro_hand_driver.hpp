@@ -68,6 +68,11 @@ public:
 
   void test_init_joint_data();
 
+  void test_process_information();
+  void test_process_serial_number();
+  void test_process_finger_position();
+  void test_process_status();
+
   void test_update_information();
   void test_update_serial_number();
   void test_update_ready();
