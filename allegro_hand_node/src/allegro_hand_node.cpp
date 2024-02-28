@@ -21,6 +21,10 @@
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
+#include "realtime_tools/realtime_publisher.h"
+#include "realtime_tools/thread_priority.hpp"
+
+#include "rclcpp/node_options.hpp"
 #include "rclcpp_components/register_node_macro.hpp"
 
 namespace allegro_hand_node
@@ -29,7 +33,10 @@ namespace allegro_hand_node
 constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
 constexpr auto kPeriodName = "period";
+constexpr auto kPriorityName = "priority";
+
 constexpr auto kDefaultPeriod = 0.01;  // seconds
+constexpr auto kDefaultPriority = 50;
 
 static const std::vector<std::string> kJointNames = {
   "index_joint_1", "index_joint_2", "index_joint_3", "index_joint_4",
@@ -43,19 +50,28 @@ AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
     .allow_undeclared_parameters(true)
     .automatically_declare_parameters_from_overrides(true)),
   driver_(nullptr),
-  driver_timer_(nullptr),
   states_publisher_(nullptr),
   commands_subscription_(nullptr),
   commands_msg_(),
-  commands_msg_mutex_()
+  commands_msg_mutex_(),
+  runner_thread_(),
+  do_run_(false)
 {
   if (!has_parameter(kPeriodName)) {
     declare_parameter(kPeriodName, kDefaultPeriod);
+  }
+
+  if (!has_parameter(kPriorityName)) {
+    declare_parameter(kPriorityName, kDefaultPriority);
   }
 }
 
 AllegroHandNode::~AllegroHandNode()
 {
+  do_run_ = false;
+  if (runner_thread_.joinable()) {
+    runner_thread_.join();
+  }
 }
 
 CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*previous_state*/)
@@ -66,12 +82,17 @@ CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*p
   if (!driver_->configure()) {
     return CallbackReturn::FAILURE;
   }
+
+  prepare_states_publisher();
+  prepare_commands_subscriber();
+
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*previous_state*/)
 {
   driver_->cleanup();
+
   driver_.reset(nullptr);
 
   return CallbackReturn::SUCCESS;
@@ -79,27 +100,44 @@ CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*pre
 
 CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  prepare_states_publisher();
-  prepare_commands_subscriber();
+  auto runner = [&]() {
+      // set sched fifo and priority
+      auto priority = get_parameter(kPriorityName).as_int();
+      if (realtime_tools::configure_sched_fifo(priority)) {
+        RCLCPP_INFO(get_logger(), "Scheduler FIFO and priority set to %li", priority);
+      } else {
+        RCLCPP_WARN(get_logger(), "Failed to set scheduler and priority");
+      }
 
-  /// @todo try to put this into a real-time thread instead of a timer
+      // execute at given period in a real-time thread
+      const auto period = get_parameter(kPeriodName).as_double();
+      RCLCPP_INFO(
+        get_logger(), "Running hand loop at %i Hz...",
+        static_cast<int>(1.0 / period));
 
-  const auto period = get_parameter(kPeriodName).as_double();
-  driver_timer_ = create_wall_timer(
-    std::chrono::duration<double>(period),
-    [&]() {
-      update_commands();
-      driver_->update();
-      update_states();
-    });
+      const auto period_duration = std::chrono::duration<double>(period);
+      auto wake_up = std::chrono::high_resolution_clock::now() + period_duration;
+
+      while (do_run_ && rclcpp::ok()) {
+        update_commands();
+        driver_->update();
+        update_states();
+
+        std::this_thread::sleep_until(wake_up);
+        wake_up = wake_up + period_duration;
+      }
+    };
+
+  do_run_ = true;
+  runner_thread_ = std::thread(runner);
 
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  driver_timer_.reset();
-  states_publisher_.reset();
+  do_run_ = false;
+  runner_thread_.join();
 
   return CallbackReturn::SUCCESS;
 }
@@ -152,6 +190,11 @@ void AllegroHandNode::update_states() noexcept
 
 void AllegroHandNode::prepare_states_publisher()
 {
+  // create the publisher once only
+  if (states_publisher_) {
+    return;
+  }
+
   auto publisher = create_publisher<StatesMsg>("~/joint_states", 1);
   states_publisher_ = std::make_shared<realtime_tools::RealtimePublisher<StatesMsg>>(publisher);
 
@@ -167,6 +210,11 @@ void AllegroHandNode::prepare_states_publisher()
 
 void AllegroHandNode::prepare_commands_subscriber()
 {
+  // create the subscriber once only
+  if (commands_subscription_) {
+    return;
+  }
+
   auto commands_callback = [&](CommandsMsg::SharedPtr msg)
     {
       std::unique_lock lock(commands_msg_mutex_);
