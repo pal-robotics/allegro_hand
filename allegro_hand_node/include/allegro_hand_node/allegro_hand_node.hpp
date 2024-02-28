@@ -15,10 +15,11 @@
 #ifndef ALLEGRO_HAND_NODE__ALLEGRO_HAND_NODE_HPP_
 #define ALLEGRO_HAND_NODE__ALLEGRO_HAND_NODE_HPP_
 
+#include <atomic>
 #include <memory>
+#include <thread>
 
 #include "rclcpp/node_options.hpp"
-#include "rclcpp/timer.hpp"
 
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 
@@ -53,16 +54,20 @@ private:
   void update_commands() noexcept;
   void update_states() noexcept;
 
+  void prepare_states_publisher();
+  void prepare_commands_subscriber();
+
 private:
   std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
-
-  rclcpp::TimerBase::SharedPtr driver_timer_;
 
   std::shared_ptr<realtime_tools::RealtimePublisher<StatesMsg>> states_publisher_;
   rclcpp::Subscription<CommandsMsg>::SharedPtr commands_subscription_;
 
   CommandsMsg::SharedPtr commands_msg_;
   std::mutex commands_msg_mutex_;
+
+  std::thread runner_thread_;
+  std::atomic_bool do_run_;
 };
 
 }  // namespace allegro_hand_node
