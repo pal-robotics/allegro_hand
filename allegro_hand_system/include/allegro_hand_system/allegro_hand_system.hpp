@@ -19,11 +19,16 @@
 #include <vector>
 
 #include "hardware_interface/handle.hpp"
+#include "hardware_interface/hardware_info.hpp"
 #include "hardware_interface/system_interface.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
 
 #include "rclcpp/duration.hpp"
+#include "rclcpp/node.hpp"
 #include "rclcpp/time.hpp"
+
+#include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
+#include "rclcpp_lifecycle/state.hpp"
 
 // forward declaration
 namespace allegro_hand_driver
@@ -40,8 +45,14 @@ public:
   AllegroHandSystem();
   virtual ~AllegroHandSystem();
 
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+  CallbackReturn on_init(const hardware_interface::HardwareInfo & info) override;
 
+  CallbackReturn on_configure(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_cleanup(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_activate(const rclcpp_lifecycle::State & state) override;
+  CallbackReturn on_deactivate(const rclcpp_lifecycle::State & state) override;
+
+  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
   std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
 
   hardware_interface::return_type read(
@@ -53,6 +64,8 @@ public:
     const rclcpp::Duration & period) override;
 
 private:
+  rclcpp::Node::SharedPtr node_;
+
   std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
 };
 

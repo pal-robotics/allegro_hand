@@ -12,6 +12,7 @@
 
   <depend>hardware_interface</depend>
   <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
 
   <build_depend>allegro_hand_driver</build_depend>
   <build_depend>pluginlib</build_depend>

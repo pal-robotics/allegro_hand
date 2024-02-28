@@ -26,11 +26,19 @@
 #include "rclcpp/duration.hpp"
 #include "rclcpp/time.hpp"
 
+#include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
+#include "rclcpp_lifecycle/state.hpp"
+
 namespace allegro_hand_system
 {
 
+using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+
+static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
+
 AllegroHandSystem::AllegroHandSystem()
-: driver_(nullptr)
+: node_(nullptr),
+  driver_(nullptr)
 {
 }
 
@@ -38,32 +46,94 @@ AllegroHandSystem::~AllegroHandSystem()
 {
 }
 
+CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & /*info*/)
+{
+  /// @todo this needs to be unique for systems with more than one hand
+  node_ = std::make_shared<rclcpp::Node>("allegro_hand_system");
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /*state*/)
+{
+  auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
+  driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+
+  if (!driver_->configure()) {
+    return CallbackReturn::FAILURE;
+  }
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*state*/)
+{
+  driver_->cleanup();
+  driver_.reset(nullptr);
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandSystem::on_activate(const rclcpp_lifecycle::State & /*state*/)
+{
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn AllegroHandSystem::on_deactivate(const rclcpp_lifecycle::State & /*state*/)
+{
+  return CallbackReturn::SUCCESS;
+}
+
 std::vector<hardware_interface::StateInterface> AllegroHandSystem::export_state_interfaces()
 {
-  /// @todo
-  return {};
+  const auto & hand_states = driver_->hand_position_states();
+  std::vector<hardware_interface::StateInterface> states;
+
+  for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
+    for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
+      const auto joint_name = kFingerNames[finger_idx] + "_joint_" + std::to_string(joint_idx + 1);
+
+      /// @note unfortunately, the StateInterface constructor does not allow for a const pointer
+      auto * joint_state = const_cast<double *>(&hand_states[finger_idx][joint_idx]);
+      auto state = hardware_interface::StateInterface(joint_name, "position", joint_state);
+
+      states.push_back(std::move(state));
+    }
+  }
+
+  return states;
 }
 
 std::vector<hardware_interface::CommandInterface> AllegroHandSystem::export_command_interfaces()
 {
-  /// @todo
-  return {};
+  std::vector<hardware_interface::CommandInterface> commands;
+
+  for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
+    for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
+      const auto joint_name = kFingerNames[finger_idx] + "_joint_" + std::to_string(joint_idx + 1);
+
+      auto * joint_command = &driver_->hand_position_commands()[finger_idx][joint_idx].value();
+      auto command = hardware_interface::CommandInterface(joint_name, "position", joint_command);
+
+      commands.push_back(std::move(command));
+    }
+  }
+
+  return commands;
 }
 
 hardware_interface::return_type AllegroHandSystem::read(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
-  /// @todo
-  return hardware_interface::return_type::ERROR;
+  driver_->update();
+  return hardware_interface::return_type::OK;
 }
 
 hardware_interface::return_type AllegroHandSystem::write(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
-  /// @todo
-  return hardware_interface::return_type::ERROR;
+  return hardware_interface::return_type::OK;
 }
 
 }  // namespace allegro_hand_system
