@@ -33,7 +33,7 @@
 // forward declaration
 namespace allegro_hand_driver
 {
-class AllegroHandDriver;
+class AllegroHandDriverInteface;
 }  // namespace allegro_hand_driver
 
 namespace allegro_hand_system
@@ -63,10 +63,10 @@ public:
     const rclcpp::Time & time,
     const rclcpp::Duration & period) override;
 
-private:
+protected:
   rclcpp::Node::SharedPtr node_;
 
-  std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
+  std::shared_ptr<allegro_hand_driver::AllegroHandDriverInteface> driver_;
 };
 
 }  // namespace allegro_hand_system

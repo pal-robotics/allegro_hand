@@ -14,8 +14,10 @@
 
 #include "allegro_hand_system/allegro_hand_system.hpp"
 
+#include <limits>
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
@@ -33,6 +35,8 @@ namespace allegro_hand_system
 {
 
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+
+constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
 static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
 
@@ -57,7 +61,11 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
 CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /*state*/)
 {
   auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
-  driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+
+  /// @note this allows for mock injection when testing
+  if (!driver_) {
+    driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+  }
 
   if (!driver_->configure()) {
     return CallbackReturn::FAILURE;
@@ -68,7 +76,7 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
 CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*state*/)
 {
   driver_->cleanup();
-  driver_.reset(nullptr);
+  driver_.reset();
 
   return CallbackReturn::SUCCESS;
 }
@@ -105,14 +113,23 @@ std::vector<hardware_interface::StateInterface> AllegroHandSystem::export_state_
 
 std::vector<hardware_interface::CommandInterface> AllegroHandSystem::export_command_interfaces()
 {
+  auto & hand_commands = driver_->hand_position_commands();
   std::vector<hardware_interface::CommandInterface> commands;
 
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
     for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
       const auto joint_name = kFingerNames[finger_idx] + "_joint_" + std::to_string(joint_idx + 1);
 
-      auto * joint_command = &driver_->hand_position_commands()[finger_idx][joint_idx].value();
-      auto command = hardware_interface::CommandInterface(joint_name, "position", joint_command);
+      auto & joint_command = hand_commands[finger_idx][joint_idx];
+
+      // force command to NaN if it has no value, otherwise we can not referece it below
+      if (!joint_command) {
+        joint_command = kNaN;
+      }
+
+      auto command = hardware_interface::CommandInterface(
+        joint_name, "position",
+        &joint_command.value());
 
       commands.push_back(std::move(command));
     }

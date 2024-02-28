@@ -38,7 +38,7 @@ namespace allegro_hand_driver
 class CanSocketInterface;
 class AllegroHandProtocolInterface;
 
-class AllegroHandDriver
+class AllegroHandDriverInteface
 {
 public:
   using FingerStatus = std::array<double, kNumJoints>;
@@ -48,29 +48,55 @@ public:
   using HandCommands = std::array<FingerCommands, kNumFingers>;
 
 public:
+  virtual ~AllegroHandDriverInteface() = default;
+
+  virtual bool configure() = 0;
+  virtual void cleanup() = 0;
+
+  virtual void update() = 0;
+
+  virtual std::string can_interface_name() const = 0;
+  virtual void set_can_interface_name(const std::string & name) = 0;
+
+  virtual bool set_servo_on() = 0;
+  virtual bool set_servo_off() = 0;
+
+  virtual bool servo_status() const = 0;
+
+  virtual bool is_ready() const = 0;
+
+  virtual const HandStatus & hand_position_states() const = 0;
+
+  virtual HandCommands & hand_torque_commands() = 0;
+  virtual HandCommands & hand_position_commands() = 0;
+};
+
+class AllegroHandDriver : public AllegroHandDriverInteface
+{
+public:
   explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);
   virtual ~AllegroHandDriver();
 
-  bool configure();
-  void cleanup();
+  bool configure() override;
+  void cleanup() override;
 
-  void update();
+  void update() override;
 
-  std::string can_interface_name() const;
-  void set_can_interface_name(const std::string & name);
+  std::string can_interface_name() const override;
+  void set_can_interface_name(const std::string & name) override;
 
-  bool set_servo_on();
-  bool set_servo_off();
+  bool set_servo_on() override;
+  bool set_servo_off() override;
 
   /// @bug The hand does not properly report servo status, so this function always returns false
-  bool servo_status() const;
+  bool servo_status() const override;
 
-  bool is_ready() const;
+  bool is_ready() const override;
 
-  const HandStatus & hand_position_states() const;
+  const HandStatus & hand_position_states() const override;
 
-  HandCommands & hand_torque_commands();
-  HandCommands & hand_position_commands();
+  HandCommands & hand_torque_commands() override;
+  HandCommands & hand_position_commands() override;
 
 protected:
   void init_joint_data();
