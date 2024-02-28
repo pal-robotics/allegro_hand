@@ -1,0 +1,247 @@
+// Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#include "test_allegro_hand_system.hpp"
+
+#include <chrono>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "allegro_hand_driver/allegro_hand_driver.hpp"
+
+#include "allegro_hand_system/allegro_hand_system.hpp"
+
+#include "gmock/gmock.h"
+
+#include "gtest/gtest.h"
+
+#include "hardware_interface/hardware_info.hpp"
+#include "hardware_interface/types/hardware_interface_return_values.hpp"
+
+#include "rclcpp_lifecycle/rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
+
+#include "rclcpp/duration.hpp"
+#include "rclcpp/time.hpp"
+#include "rclcpp/utilities.hpp"
+
+class AllegroHandDriverMock : public allegro_hand_driver::AllegroHandDriverInteface
+{
+public:
+  MOCK_METHOD(bool, configure, (), (override));
+  MOCK_METHOD(void, cleanup, (), (override));
+
+  MOCK_METHOD(void, update, (), (override));
+
+  MOCK_METHOD(std::string, can_interface_name, (), (const, override));
+  MOCK_METHOD(void, set_can_interface_name, (const std::string & name), (override));
+
+  MOCK_METHOD(bool, set_servo_on, (), (override));
+  MOCK_METHOD(bool, set_servo_off, (), (override));
+
+  MOCK_METHOD(bool, servo_status, (), (const, override));
+
+  MOCK_METHOD(bool, is_ready, (), (const, override));
+
+  MOCK_METHOD(const HandStatus &, hand_position_states, (), (const, override));
+
+  MOCK_METHOD(HandCommands &, hand_torque_commands, (), (override));
+  MOCK_METHOD(HandCommands &, hand_position_commands, (), (override));
+};
+
+using ::testing::Return;
+using ::testing::ReturnRef;
+
+using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+
+static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
+
+void AllegroHandSystemTest::SetUpTestCase()
+{
+  rclcpp::init(0, nullptr);
+}
+
+void AllegroHandSystemTest::TearDownTestCase()
+{
+  rclcpp::shutdown();
+}
+
+void AllegroHandSystemTest::SetUp()
+{
+  driver_mock_ = std::make_shared<AllegroHandDriverMock>();
+
+  system_ = std::make_unique<FriendAllegroHandSystem>();
+
+  system_->driver_ = driver_mock_;
+}
+
+void AllegroHandSystemTest::TearDown()
+{
+  system_.reset();
+}
+
+void AllegroHandSystemTest::test_on_configure()
+{
+  hardware_interface::HardwareInfo info;
+  rclcpp_lifecycle::State state;
+
+  EXPECT_CALL(*driver_mock_, configure()).Times(2).WillOnce(Return(false)).WillOnce(Return(true));
+
+  ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
+
+  ASSERT_EQ(system_->on_configure(state), CallbackReturn::FAILURE);
+  ASSERT_EQ(system_->on_configure(state), CallbackReturn::SUCCESS);
+}
+
+void AllegroHandSystemTest::test_on_cleanup()
+{
+  rclcpp_lifecycle::State state;
+
+  EXPECT_CALL(*driver_mock_, cleanup()).Times(1);
+
+  ASSERT_EQ(system_->on_cleanup(state), CallbackReturn::SUCCESS);
+}
+
+void AllegroHandSystemTest::test_on_activate()
+{
+  rclcpp_lifecycle::State state;
+
+  ASSERT_EQ(system_->on_activate(state), CallbackReturn::SUCCESS);
+}
+
+void AllegroHandSystemTest::test_on_deactivate()
+{
+  rclcpp_lifecycle::State state;
+
+  ASSERT_EQ(system_->on_deactivate(state), CallbackReturn::SUCCESS);
+}
+
+void AllegroHandSystemTest::test_export_state_interfaces()
+{
+  auto hand_status = allegro_hand_driver::AllegroHandDriverInteface::HandStatus();
+
+  // fill the hand_status
+  auto data = 1.0;
+  for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
+    for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
+      hand_status[finger_idx][joint_idx] = data;
+      data += 1.0;
+    }
+  }
+
+  EXPECT_CALL(*driver_mock_, hand_position_states()).Times(1).WillOnce(ReturnRef(hand_status));
+
+  auto states = system_->export_state_interfaces();
+
+  ASSERT_EQ(states.size(), allegro_hand_driver::kTotalDegreesOfFreedom);
+
+  for (auto i = 0u; i < states.size(); ++i) {
+    const auto interface_name = kFingerNames[i / allegro_hand_driver::kNumJoints] + "_joint_" +
+      std::to_string(i % allegro_hand_driver::kNumJoints + 1) + "/position";
+    const auto interface_value = 1.0 + i;
+
+    ASSERT_EQ(states[i].get_name(), interface_name);
+    ASSERT_EQ(states[i].get_value(), interface_value);
+  }
+}
+
+void AllegroHandSystemTest::test_export_command_interfaces()
+{
+  auto hand_commands = allegro_hand_driver::AllegroHandDriverInteface::HandCommands();
+
+  EXPECT_CALL(*driver_mock_, hand_position_commands()).Times(1).WillOnce(ReturnRef(hand_commands));
+
+  std::vector<hardware_interface::CommandInterface> commands;
+
+  // this may throw if the commands from the driver are not initialized first
+  ASSERT_NO_THROW(commands = system_->export_command_interfaces());
+
+  ASSERT_EQ(commands.size(), allegro_hand_driver::kTotalDegreesOfFreedom);
+
+  for (auto i = 0u; i < commands.size(); ++i) {
+    // check commands names too
+    const auto interface_name = kFingerNames[i / allegro_hand_driver::kNumJoints] + "_joint_" +
+      std::to_string(i % allegro_hand_driver::kNumJoints + 1) + "/position";
+    ASSERT_EQ(commands[i].get_name(), interface_name);
+
+    // set commands using the hardare interfaces
+    commands[i].set_value(1.0 + i);
+  }
+
+  // check the commands are set in the hand_commands
+  for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
+    for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
+      auto command_value = 1.0 + finger_idx * allegro_hand_driver::kNumJoints + joint_idx;
+      ASSERT_EQ(hand_commands[finger_idx][joint_idx].value(), command_value);
+    }
+  }
+}
+
+void AllegroHandSystemTest::test_read()
+{
+  rclcpp::Time time;
+  rclcpp::Duration duration{std::chrono::seconds(1)};
+
+  EXPECT_CALL(*driver_mock_, update()).Times(1);
+
+  ASSERT_EQ(system_->read(time, duration), hardware_interface::return_type::OK);
+}
+
+void AllegroHandSystemTest::test_write()
+{
+  rclcpp::Time time;
+  rclcpp::Duration duration{std::chrono::seconds(1)};
+
+  ASSERT_EQ(system_->write(time, duration), hardware_interface::return_type::OK);
+}
+
+TEST_F(AllegroHandSystemTest, test_on_configure)
+{
+  test_on_configure();
+}
+
+TEST_F(AllegroHandSystemTest, test_on_cleanup)
+{
+  test_on_cleanup();
+}
+
+TEST_F(AllegroHandSystemTest, test_on_activate)
+{
+  test_on_activate();
+}
+
+TEST_F(AllegroHandSystemTest, test_on_deactivate)
+{
+  test_on_deactivate();
+}
+
+TEST_F(AllegroHandSystemTest, test_export_state_interfaces)
+{
+  test_export_state_interfaces();
+}
+
+TEST_F(AllegroHandSystemTest, test_export_command_interfaces)
+{
+  test_export_command_interfaces();
+}
+
+TEST_F(AllegroHandSystemTest, test_read)
+{
+  test_read();
+}
+
+TEST_F(AllegroHandSystemTest, test_write)
+{
+  test_write();
+}

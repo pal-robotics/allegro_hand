@@ -1,0 +1,9 @@
+<library path="allegro_hand_system">
+  <class name="allegro_hand_system/AllegroHandSystem"
+         type="allegro_hand_system::AllegroHandSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Allegro Hand System for ros2_control
+    </description>
+  </class>
+</library>
