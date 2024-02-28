@@ -66,8 +66,15 @@ AllegroHandDriver::~AllegroHandDriver()
 
 bool AllegroHandDriver::configure()
 {
-  io_ = std::make_shared<CanSocket>(logger_);
-  protocol_ = std::make_shared<AllegroHandProtocol>();
+  /// @note this allows for mock injection when testing
+  if (!io_) {
+    io_ = std::make_shared<CanSocket>(logger_);
+  }
+
+  /// @note this allows for mock injection when testing
+  if (!protocol_) {
+    protocol_ = std::make_shared<AllegroHandProtocol>();
+  }
 
   if (!io_->can_open(can_interface_name_)) {
     RCLCPP_ERROR(*logger_, "Failed to open CAN interface: %s.", can_interface_name_.c_str());
@@ -83,6 +90,8 @@ bool AllegroHandDriver::configure()
 void AllegroHandDriver::cleanup()
 {
   io_->can_close();
+
+  protocol_.reset();
   io_.reset();
 }
 

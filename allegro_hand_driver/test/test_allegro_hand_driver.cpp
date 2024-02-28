@@ -99,8 +99,10 @@ void AllegroHandDriverTest::TearDown()
 
 void AllegroHandDriverTest::test_configure()
 {
-  // no can interface available
+  EXPECT_CALL(*io_mock_, can_open(_)).Times(2).WillOnce(Return(false)).WillOnce(Return(true));
+
   ASSERT_FALSE(driver_->configure());
+  ASSERT_TRUE(driver_->configure());
 }
 
 void AllegroHandDriverTest::test_cleanup()
