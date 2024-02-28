@@ -50,10 +50,9 @@ AllegroHandSystem::~AllegroHandSystem()
 {
 }
 
-CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & /*info*/)
+CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & info)
 {
-  /// @todo this needs to be unique for systems with more than one hand
-  node_ = std::make_shared<rclcpp::Node>("allegro_hand_system");
+  node_ = std::make_shared<rclcpp::Node>(info.name);
 
   return CallbackReturn::SUCCESS;
 }

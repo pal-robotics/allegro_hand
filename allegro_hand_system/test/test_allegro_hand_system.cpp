@@ -98,6 +98,11 @@ void AllegroHandSystemTest::test_on_configure()
 
   EXPECT_CALL(*driver_mock_, configure()).Times(2).WillOnce(Return(false)).WillOnce(Return(true));
 
+  // node name is taken from the hardware info
+  ASSERT_THROW(system_->on_init(info), rclcpp::exceptions::InvalidNodeNameError);
+
+  info.name = "allegro_hand";
+
   ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
 
   ASSERT_EQ(system_->on_configure(state), CallbackReturn::FAILURE);
