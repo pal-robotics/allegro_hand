@@ -28,6 +28,9 @@ namespace allegro_hand_node
 
 constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
+constexpr auto kPeriodName = "period";
+constexpr auto kDefaultPeriod = 0.01;  // seconds
+
 static const std::vector<std::string> kJointNames = {
   "index_joint_1", "index_joint_2", "index_joint_3", "index_joint_4",
   "middle_joint_1", "middle_joint_2", "middle_joint_3", "middle_joint_4",
@@ -46,6 +49,9 @@ AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
   commands_msg_(),
   commands_msg_mutex_()
 {
+  if (!has_parameter(kPeriodName)) {
+    declare_parameter(kPeriodName, kDefaultPeriod);
+  }
 }
 
 AllegroHandNode::~AllegroHandNode()
@@ -113,9 +119,11 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
     "~/joint_commands", 1,
     commands_callback);
 
-  /// @todo parametrize the update rate
+  /// @todo try to put this into a real-time thread instead of a timer
+
+  const auto period = get_parameter(kPeriodName).as_double();
   driver_timer_ = create_wall_timer(
-    std::chrono::milliseconds(10),
+    std::chrono::duration<double>(period),
     [&]() {
       update_commands();
       driver_->update();
