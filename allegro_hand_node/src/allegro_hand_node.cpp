@@ -35,9 +35,16 @@ static const std::vector<std::string> kJointNames = {
   "thumb_joint_1", "thumb_joint_2", "thumb_joint_3", "thumb_joint_4"};
 
 AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
-: rclcpp_lifecycle::LifecycleNode("allegro_hand_node", options),
-  driver_(nullptr), driver_timer_(nullptr), states_publisher_(nullptr),
-  commands_subscription_(nullptr), commands_msg_(), commands_msg_mutex_()
+: rclcpp_lifecycle::LifecycleNode("allegro_hand_node",
+    rclcpp::NodeOptions(options)
+    .allow_undeclared_parameters(true)
+    .automatically_declare_parameters_from_overrides(true)),
+  driver_(nullptr),
+  driver_timer_(nullptr),
+  states_publisher_(nullptr),
+  commands_subscription_(nullptr),
+  commands_msg_(),
+  commands_msg_mutex_()
 {
 }
 
