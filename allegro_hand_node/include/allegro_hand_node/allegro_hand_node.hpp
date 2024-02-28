@@ -53,6 +53,9 @@ private:
   void update_commands() noexcept;
   void update_states() noexcept;
 
+  void prepare_states_publisher();
+  void prepare_commands_subscriber();
+
 private:
   std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
 

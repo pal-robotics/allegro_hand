@@ -79,45 +79,8 @@ CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*pre
 
 CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  auto publisher = create_publisher<StatesMsg>("~/joint_states", 1);
-  states_publisher_ = std::make_shared<realtime_tools::RealtimePublisher<StatesMsg>>(publisher);
-
-  // set the joint names
-  states_publisher_->msg_.name = kJointNames;
-
-  // preallocate the message arrays
-  constexpr auto total_size = allegro_hand_driver::kTotalDegreesOfFreedom;
-  states_publisher_->msg_.position.resize(total_size, kNaN);
-  states_publisher_->msg_.velocity.resize(total_size, kNaN);
-  states_publisher_->msg_.effort.resize(total_size, kNaN);
-
-  auto commands_callback = [&](CommandsMsg::SharedPtr msg)
-    {
-      std::unique_lock lock(commands_msg_mutex_);
-
-      // check message integrity
-      const auto num_actuators = msg->name.size();
-      if (msg->position.size() == num_actuators &&
-        msg->effort.size() == num_actuators)
-      {
-        // check referenced joint exists
-        for (const auto & joint_name : msg->name) {
-          if (std::find(kJointNames.begin(), kJointNames.end(), joint_name) == kJointNames.end()) {
-            RCLCPP_WARN(
-              get_logger(), "Command message rejected, joint '%s' not found.", joint_name.c_str());
-            return;
-          }
-        }
-
-        commands_msg_ = msg;
-      } else {
-        RCLCPP_WARN(get_logger(), "Command message rejected, interface sizes do not match.");
-      }
-    };
-
-  commands_subscription_ = create_subscription<CommandsMsg>(
-    "~/joint_commands", 1,
-    commands_callback);
+  prepare_states_publisher();
+  prepare_commands_subscriber();
 
   /// @todo try to put this into a real-time thread instead of a timer
 
@@ -185,6 +148,52 @@ void AllegroHandNode::update_states() noexcept
 
     states_publisher_->unlockAndPublish();
   }
+}
+
+void AllegroHandNode::prepare_states_publisher()
+{
+  auto publisher = create_publisher<StatesMsg>("~/joint_states", 1);
+  states_publisher_ = std::make_shared<realtime_tools::RealtimePublisher<StatesMsg>>(publisher);
+
+  // set the joint names
+  states_publisher_->msg_.name = kJointNames;
+
+  // preallocate the message arrays
+  constexpr auto total_size = allegro_hand_driver::kTotalDegreesOfFreedom;
+  states_publisher_->msg_.position.resize(total_size, kNaN);
+  states_publisher_->msg_.velocity.resize(total_size, kNaN);
+  states_publisher_->msg_.effort.resize(total_size, kNaN);
+}
+
+void AllegroHandNode::prepare_commands_subscriber()
+{
+  auto commands_callback = [&](CommandsMsg::SharedPtr msg)
+    {
+      std::unique_lock lock(commands_msg_mutex_);
+
+      // check message integrity
+      const auto num_actuators = msg->name.size();
+      if (msg->position.size() == num_actuators &&
+        msg->effort.size() == num_actuators)
+      {
+        // check referenced joint exists
+        for (const auto & joint_name : msg->name) {
+          if (std::find(kJointNames.begin(), kJointNames.end(), joint_name) == kJointNames.end()) {
+            RCLCPP_WARN(
+              get_logger(), "Command message rejected, joint '%s' not found.", joint_name.c_str());
+            return;
+          }
+        }
+
+        commands_msg_ = msg;
+      } else {
+        RCLCPP_WARN(get_logger(), "Command message rejected, interface sizes do not match.");
+      }
+    };
+
+  commands_subscription_ = create_subscription<CommandsMsg>(
+    "~/joint_commands", 1,
+    commands_callback);
 }
 
 }  // namespace allegro_hand_node
