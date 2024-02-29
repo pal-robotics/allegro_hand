@@ -16,6 +16,7 @@
 #define ALLEGRO_HAND_SYSTEM__ALLEGRO_HAND_SYSTEM_HPP_
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "hardware_interface/handle.hpp"
@@ -67,6 +68,8 @@ protected:
   rclcpp::Node::SharedPtr node_;
 
   std::shared_ptr<allegro_hand_driver::AllegroHandDriverInteface> driver_;
+
+  std::string can_device_;
 };
 
 }  // namespace allegro_hand_system

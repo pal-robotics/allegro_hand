@@ -38,6 +38,8 @@ public:
   void SetUp();
   void TearDown();
 
+  void test_on_init();
+
   void test_on_configure();
   void test_on_cleanup();
   void test_on_activate();
