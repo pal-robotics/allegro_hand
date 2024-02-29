@@ -83,6 +83,9 @@ bool AllegroHandDriver::configure()
 
   init_joint_data();
 
+  // reset so we re-request periodic reads again
+  periodic_data_set_ = false;
+
   RCLCPP_INFO(*logger_, "Configuration successful.");
   return true;
 }
@@ -105,8 +108,6 @@ void AllegroHandDriver::update()
   update_serial_number();
 
   if (!periodic_data_set_) {
-    /// @todo set this when data is received instead
-    periodic_data_set_ = true;
     request_periodic_read();
   }
 
@@ -297,6 +298,9 @@ bool AllegroHandDriver::process_finger_position(const can_frame & frame, unsigne
       io_->to_string(frame).c_str());
     return false;
   }
+
+  // assume the received frame was the result of a periodic read
+  periodic_data_set_ = true;
 
   return true;
 }
