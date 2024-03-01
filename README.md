@@ -11,7 +11,7 @@ Allegro Hand
 
 ## Simulation
 
-Launch rviz simulation:
+Launch RViz visualization:
 
 ```console
 ros2 launch allegro_hand_description show.launch.py
