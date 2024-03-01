@@ -49,6 +49,8 @@ public:
   void test_on_activate();
   void test_on_deactivate();
 
+  void test_joint_states();
+
 protected:
   rclcpp::NodeOptions options_;
   std::unique_ptr<FriendAllegroHandNode> node_;

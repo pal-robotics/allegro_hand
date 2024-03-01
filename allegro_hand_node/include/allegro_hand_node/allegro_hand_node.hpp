@@ -50,7 +50,7 @@ public:
   CallbackReturn on_activate(const rclcpp_lifecycle::State & previous_state) override;
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
 
-private:
+protected:
   void update_commands() noexcept;
   void update_states() noexcept;
 

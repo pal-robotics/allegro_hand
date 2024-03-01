@@ -215,10 +215,11 @@ void AllegroHandNode::prepare_states_publisher()
   states_publisher_->msg_.name = kJointNames;
 
   // preallocate the message arrays
-  constexpr auto total_size = allegro_hand_driver::kTotalDegreesOfFreedom;
-  states_publisher_->msg_.position.resize(total_size, kNaN);
-  states_publisher_->msg_.velocity.resize(total_size, kNaN);
-  states_publisher_->msg_.effort.resize(total_size, kNaN);
+  states_publisher_->msg_.position.resize(allegro_hand_driver::kTotalDegreesOfFreedom, kNaN);
+
+  // no info of these types available
+  states_publisher_->msg_.velocity.clear();
+  states_publisher_->msg_.effort.clear();
 }
 
 void AllegroHandNode::prepare_commands_subscriber()
