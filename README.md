@@ -1,0 +1,30 @@
+Allegro Hand
+============
+
+## Packages related
+
+![Allegro hand image](gazebo_screenshot.png)
+
+* allegro_hand_description: with its URDF and gazebo and rviz launch files.
+* allegro_hand_controller_configuration: with some example configuration.
+
+
+## Simulation
+
+Launch rviz simulation:
+
+```console
+ros2 launch allegro_hand_description show.launch.py
+```
+
+Launch gazebo simulation:
+
+```console
+ros2 launch allegro_hand_description gazebo.launch.py
+```
+
+Launch gazebo and rviz simulation at the same time:
+
+```console
+ros2 launch allegro_hand_description gazebo.launch.py rviz_launch:=true
+```
