@@ -36,7 +36,7 @@
 #include "rclcpp/time.hpp"
 #include "rclcpp/utilities.hpp"
 
-class AllegroHandDriverMock : public allegro_hand_driver::AllegroHandDriverInteface
+class AllegroHandDriverMock : public allegro_hand_driver::AllegroHandDriverInterface
 {
 public:
   MOCK_METHOD(bool, configure, (), (override));
@@ -156,7 +156,7 @@ void AllegroHandSystemTest::test_on_deactivate()
 
 void AllegroHandSystemTest::test_export_state_interfaces()
 {
-  auto hand_status = allegro_hand_driver::AllegroHandDriverInteface::HandStatus();
+  auto hand_status = allegro_hand_driver::AllegroHandDriverInterface::HandStatus();
 
   // fill the hand_status
   auto data = 1.0;
@@ -185,7 +185,7 @@ void AllegroHandSystemTest::test_export_state_interfaces()
 
 void AllegroHandSystemTest::test_export_command_interfaces()
 {
-  auto hand_commands = allegro_hand_driver::AllegroHandDriverInteface::HandCommands();
+  auto hand_commands = allegro_hand_driver::AllegroHandDriverInterface::HandCommands();
 
   EXPECT_CALL(*driver_mock_, hand_position_commands()).Times(1).WillOnce(ReturnRef(hand_commands));
 
