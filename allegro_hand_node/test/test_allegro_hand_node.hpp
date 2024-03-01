@@ -50,6 +50,7 @@ public:
   void test_on_deactivate();
 
   void test_joint_states();
+  void test_joint_commands();
 
 protected:
   rclcpp::NodeOptions options_;

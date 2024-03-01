@@ -27,7 +27,9 @@
 
 #include "gtest/gtest.h"
 
-#include "rclcpp/executors.hpp"
+#include "lifecycle_msgs/msg/transition.hpp"
+
+#include "rclcpp/executors/single_threaded_executor.hpp"
 #include "rclcpp/node.hpp"
 #include "rclcpp/utilities.hpp"
 
@@ -59,9 +61,22 @@ using ::testing::AtLeast;
 using ::testing::Return;
 using ::testing::ReturnRef;
 
+using Transition = lifecycle_msgs::msg::Transition;
+
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
+
+namespace
+{
+auto spin_for = [](auto & executor, auto duration)
+  {
+    auto timeout = std::chrono::system_clock::now() + duration;
+    while (std::chrono::system_clock::now() < timeout) {
+      executor.spin_once(std::chrono::milliseconds(10));
+    }
+  };
+}  // namespace
 
 void AllegroHandNodeTest::SetUpTestCase()
 {
@@ -164,9 +179,6 @@ void AllegroHandNodeTest::test_joint_states()
   EXPECT_CALL(*driver_mock_, hand_position_states())
   .Times(AtLeast(1)).WillRepeatedly(ReturnRef(hand_status));
 
-  ASSERT_EQ(node_->on_configure(state), CallbackReturn::SUCCESS);
-  ASSERT_EQ(node_->on_activate(state), CallbackReturn::SUCCESS);
-
   // subscribe to joint_states
   sensor_msgs::msg::JointState::SharedPtr joint_states;
   const auto topic_name = "/" + std::string(node_->get_name()) + "/joint_states";
@@ -175,11 +187,14 @@ void AllegroHandNodeTest::test_joint_states()
       joint_states = msg;
     });
 
-  // give some time for thread to make the calls to the driver
-  std::this_thread::sleep_for(std::chrono::seconds(1));
+  ASSERT_EQ(node_->trigger_transition(Transition::TRANSITION_CONFIGURE).label(), "inactive");
+  ASSERT_EQ(node_->trigger_transition(Transition::TRANSITION_ACTIVATE).label(), "active");
 
   // process callbacks
-  rclcpp::spin_some(node_->get_node_base_interface());
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node_->get_node_base_interface());
+
+  spin_for(executor, std::chrono::seconds(1));
 
   ASSERT_TRUE(joint_states);
 
@@ -192,6 +207,62 @@ void AllegroHandNodeTest::test_joint_states()
   for (auto i = 0u; i < joint_states->position.size(); ++i) {
     const auto position_value = 1.0 + i;
     ASSERT_EQ(joint_states->position[i], position_value);
+  }
+}
+
+void AllegroHandNodeTest::test_joint_commands()
+{
+  rclcpp_lifecycle::State state;
+
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
+  EXPECT_CALL(*driver_mock_, configure()).Times(1).WillOnce(Return(true));
+  EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(1));
+
+  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+  allegro_hand_driver::AllegroHandDriver::HandCommands hand_commands;
+
+  EXPECT_CALL(*driver_mock_, hand_position_states())
+  .Times(AtLeast(1)).WillRepeatedly(ReturnRef(hand_status));
+
+  EXPECT_CALL(*driver_mock_, hand_torque_commands())
+  .Times(1).WillOnce(ReturnRef(hand_commands));
+
+  // publish joint_commands
+  /// @note using a sepate node for the publisher, the lifecycle one
+  /// does weird stuff about publisher activation
+  auto node = std::make_shared<rclcpp::Node>("test_allegro_hand_node");
+  const auto topic_name = "/" + std::string(node_->get_name()) + "/joint_commands";
+  auto joint_commands_pub = node->create_publisher<allegro_hand_node::CommandsMsg>(topic_name, 1);
+
+  ASSERT_EQ(node_->trigger_transition(Transition::TRANSITION_CONFIGURE).label(), "inactive");
+  ASSERT_EQ(node_->trigger_transition(Transition::TRANSITION_ACTIVATE).label(), "active");
+
+  // prepare joint_commands message
+  sensor_msgs::msg::JointState joint_commands_msg;
+  joint_commands_msg.name.resize(allegro_hand_driver::kTotalDegreesOfFreedom);
+  joint_commands_msg.effort.resize(allegro_hand_driver::kTotalDegreesOfFreedom);
+
+  for (auto i = 0u; i < allegro_hand_driver::kTotalDegreesOfFreedom; ++i) {
+    joint_commands_msg.name[i] = kFingerNames[i / allegro_hand_driver::kNumJoints] +
+      "_joint_" + std::to_string(i % allegro_hand_driver::kNumJoints + 1);
+
+    joint_commands_msg.effort[i] = 1.0 + i;
+  }
+
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node_->get_node_base_interface());
+  executor.add_node(node);
+
+  // publish joint_commands message
+  joint_commands_pub->publish(joint_commands_msg);
+
+  spin_for(executor, std::chrono::seconds(1));
+
+  // check command values
+  for (auto i = 0u; i < hand_commands.size(); ++i) {
+    for (auto j = 0u; j < hand_commands[i].size(); ++j) {
+      ASSERT_EQ(hand_commands[i][j], 1.0 + i * allegro_hand_driver::kNumJoints + j);
+    }
   }
 }
 
@@ -218,4 +289,9 @@ TEST_F(AllegroHandNodeTest, test_on_deactivate)
 TEST_F(AllegroHandNodeTest, test_joint_states)
 {
   test_joint_states();
+}
+
+TEST_F(AllegroHandNodeTest, test_joint_commands)
+{
+  test_joint_commands();
 }
