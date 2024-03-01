@@ -6,7 +6,7 @@ Allegro Hand
 ![Allegro hand image](gazebo_screenshot.png)
 
 * allegro_hand_description: Package that contains the URDF and launch files for Gazebo and RViz.
-* allegro_hand_controller_configuration: with some example configuration.
+* allegro_hand_controller_configuration: Package that contains the controller configurations for the Allegro hand.
 
 
 ## Simulation
