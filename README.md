@@ -17,7 +17,7 @@ Launch RViz visualization:
 ros2 launch allegro_hand_description show.launch.py
 ```
 
-Launch gazebo simulation:
+Launch Gazebo simulation:
 
 ```console
 ros2 launch allegro_hand_description gazebo.launch.py
