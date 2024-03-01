@@ -14,6 +14,7 @@
 
 #include "test_allegro_hand_node.hpp"
 
+#include <chrono>
 #include <memory>
 #include <string>
 #include <vector>
@@ -52,6 +53,7 @@ public:
   MOCK_METHOD(HandCommands &, hand_position_commands, (), (override));
 };
 
+using ::testing::AtLeast;
 using ::testing::Return;
 
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
@@ -113,9 +115,14 @@ void AllegroHandNodeTest::test_on_activate()
 {
   rclcpp_lifecycle::State state;
 
+  EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(1));
+
   ASSERT_EQ(node_->on_activate(state), CallbackReturn::SUCCESS);
 
   ASSERT_TRUE(node_->runner_thread_.joinable());
+
+  // give some time for thread to make the calls to the driver
+  std::this_thread::sleep_for(std::chrono::seconds(1));
 }
 
 void AllegroHandNodeTest::test_on_deactivate()

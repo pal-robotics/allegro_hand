@@ -158,7 +158,7 @@ CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*
 void AllegroHandNode::update_commands() noexcept
 {
   std::unique_lock lock(commands_msg_mutex_, std::try_to_lock);
-  if (lock.owns_lock() && commands_msg_) {
+  if (commands_msg_ && lock.owns_lock()) {
     auto & hand_position_commands = driver_->hand_position_commands();
     auto & hand_torque_commands = driver_->hand_torque_commands();
 
@@ -183,7 +183,7 @@ void AllegroHandNode::update_commands() noexcept
 
 void AllegroHandNode::update_states() noexcept
 {
-  if (states_publisher_->trylock()) {
+  if (states_publisher_ && states_publisher_->trylock()) {
     states_publisher_->msg_.header.stamp = get_clock()->now();
 
     // update the joint states message with the position of the fingers
