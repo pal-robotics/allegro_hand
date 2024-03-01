@@ -16,8 +16,8 @@
 
 #include <limits>
 #include <memory>
-#include <vector>
 #include <string>
+#include <vector>
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
@@ -38,11 +38,15 @@ using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface
 
 constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
+constexpr auto kCanDeviceName = "can_device";
+constexpr auto kCanDevice = "can0";
+
 static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
 
 AllegroHandSystem::AllegroHandSystem()
 : node_(nullptr),
-  driver_(nullptr)
+  driver_(nullptr),
+  can_device_(kCanDevice)
 {
 }
 
@@ -53,6 +57,11 @@ AllegroHandSystem::~AllegroHandSystem()
 CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & info)
 {
   node_ = std::make_shared<rclcpp::Node>(info.name);
+
+  const auto can_device = info.hardware_parameters.find(kCanDeviceName);
+  if (can_device != info.hardware_parameters.end()) {
+    can_device_ = can_device->second;
+  }
 
   return CallbackReturn::SUCCESS;
 }
@@ -65,6 +74,8 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
   if (!driver_) {
     driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
   }
+
+  driver_->set_can_interface_name(can_device_);
 
   if (!driver_->configure()) {
     return CallbackReturn::FAILURE;

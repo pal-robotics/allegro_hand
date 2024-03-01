@@ -32,9 +32,11 @@ namespace allegro_hand_node
 
 constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
+constexpr auto kCanDeviceName = "can_device";
 constexpr auto kPeriodName = "period";
 constexpr auto kPriorityName = "priority";
 
+constexpr auto kCanDevice = "can0";
 constexpr auto kDefaultPeriod = 0.01;  // seconds
 constexpr auto kDefaultPriority = 50;
 
@@ -57,6 +59,10 @@ AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
   runner_thread_(),
   do_run_(false)
 {
+  if (!has_parameter(kCanDeviceName)) {
+    declare_parameter(kCanDeviceName, kCanDevice);
+  }
+
   if (!has_parameter(kPeriodName)) {
     declare_parameter(kPeriodName, kDefaultPeriod);
   }
@@ -78,6 +84,8 @@ CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*p
 {
   auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
   driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+
+  driver_->set_can_interface_name(get_parameter(kCanDeviceName).as_string());
 
   if (!driver_->configure()) {
     return CallbackReturn::FAILURE;

@@ -62,6 +62,7 @@ public:
 
 using ::testing::Return;
 using ::testing::ReturnRef;
+using ::testing::_;
 
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
@@ -91,12 +92,9 @@ void AllegroHandSystemTest::TearDown()
   system_.reset();
 }
 
-void AllegroHandSystemTest::test_on_configure()
+void AllegroHandSystemTest::test_on_init()
 {
   hardware_interface::HardwareInfo info;
-  rclcpp_lifecycle::State state;
-
-  EXPECT_CALL(*driver_mock_, configure()).Times(2).WillOnce(Return(false)).WillOnce(Return(true));
 
   // node name is taken from the hardware info
   ASSERT_THROW(system_->on_init(info), rclcpp::exceptions::InvalidNodeNameError);
@@ -104,8 +102,32 @@ void AllegroHandSystemTest::test_on_configure()
   info.name = "allegro_hand";
 
   ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
+  ASSERT_EQ(system_->can_device_, "can0");
+
+  info.hardware_parameters["can_device"] = "can1";
+  ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
+  ASSERT_EQ(system_->can_device_, "can1");
+}
+
+void AllegroHandSystemTest::test_on_configure()
+{
+  hardware_interface::HardwareInfo info;
+  rclcpp_lifecycle::State state;
+
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(2);
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can1")).Times(1);
+  EXPECT_CALL(*driver_mock_, configure())
+  .Times(3)
+  .WillOnce(Return(false))
+  .WillRepeatedly(Return(true));
+
+  info.name = "allegro_hand";
+  ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
 
   ASSERT_EQ(system_->on_configure(state), CallbackReturn::FAILURE);
+  ASSERT_EQ(system_->on_configure(state), CallbackReturn::SUCCESS);
+
+  system_->can_device_ = "can1";
   ASSERT_EQ(system_->on_configure(state), CallbackReturn::SUCCESS);
 }
 
@@ -209,6 +231,11 @@ void AllegroHandSystemTest::test_write()
   rclcpp::Duration duration{std::chrono::seconds(1)};
 
   ASSERT_EQ(system_->write(time, duration), hardware_interface::return_type::OK);
+}
+
+TEST_F(AllegroHandSystemTest, test_on_init)
+{
+  test_on_init();
 }
 
 TEST_F(AllegroHandSystemTest, test_on_configure)
