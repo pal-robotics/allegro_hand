@@ -82,8 +82,11 @@ AllegroHandNode::~AllegroHandNode()
 
 CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
-  driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+  /// @note this allows for mock injection when testing
+  if (!driver_) {
+    auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
+    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger);
+  }
 
   driver_->set_can_interface_name(get_parameter(kCanDeviceName).as_string());
 
@@ -101,7 +104,7 @@ CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*pre
 {
   driver_->cleanup();
 
-  driver_.reset(nullptr);
+  driver_.reset();
 
   return CallbackReturn::SUCCESS;
 }
@@ -145,7 +148,9 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
 CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
   do_run_ = false;
-  runner_thread_.join();
+  if (runner_thread_.joinable()) {
+    runner_thread_.join();
+  }
 
   return CallbackReturn::SUCCESS;
 }
@@ -247,9 +252,8 @@ void AllegroHandNode::prepare_commands_subscriber()
       }
     };
 
-  commands_subscription_ = create_subscription<CommandsMsg>(
-    "~/joint_commands", 1,
-    commands_callback);
+  commands_subscription_ =
+    create_subscription<CommandsMsg>("~/joint_commands", 1, commands_callback);
 }
 
 }  // namespace allegro_hand_node
