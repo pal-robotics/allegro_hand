@@ -18,6 +18,10 @@ if(BUILD_TESTING)
   ament_auto_add_gtest(test_load_allegro_hand_node
     test/test_load_allegro_hand_node.cpp
   )
+
+  ament_auto_add_gmock(test_allegro_hand_node
+    test/test_allegro_hand_node.cpp
+  )
 endif()
 
 ament_auto_package()

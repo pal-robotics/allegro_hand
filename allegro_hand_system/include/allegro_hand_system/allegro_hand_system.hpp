@@ -34,7 +34,7 @@
 // forward declaration
 namespace allegro_hand_driver
 {
-class AllegroHandDriverInteface;
+class AllegroHandDriverInterface;
 }  // namespace allegro_hand_driver
 
 namespace allegro_hand_system
@@ -67,7 +67,7 @@ public:
 protected:
   rclcpp::Node::SharedPtr node_;
 
-  std::shared_ptr<allegro_hand_driver::AllegroHandDriverInteface> driver_;
+  std::shared_ptr<allegro_hand_driver::AllegroHandDriverInterface> driver_;
 
   std::string can_device_;
 };

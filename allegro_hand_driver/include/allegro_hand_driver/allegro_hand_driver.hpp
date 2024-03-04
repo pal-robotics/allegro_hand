@@ -38,7 +38,7 @@ namespace allegro_hand_driver
 class CanSocketInterface;
 class AllegroHandProtocolInterface;
 
-class AllegroHandDriverInteface
+class AllegroHandDriverInterface
 {
 public:
   using FingerStatus = std::array<double, kNumJoints>;
@@ -48,7 +48,7 @@ public:
   using HandCommands = std::array<FingerCommands, kNumFingers>;
 
 public:
-  virtual ~AllegroHandDriverInteface() = default;
+  virtual ~AllegroHandDriverInterface() = default;
 
   virtual bool configure() = 0;
   virtual void cleanup() = 0;
@@ -71,7 +71,7 @@ public:
   virtual HandCommands & hand_position_commands() = 0;
 };
 
-class AllegroHandDriver : public AllegroHandDriverInteface
+class AllegroHandDriver : public AllegroHandDriverInterface
 {
 public:
   explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);

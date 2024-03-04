@@ -68,11 +68,10 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
 
 CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /*state*/)
 {
-  auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
-
   /// @note this allows for mock injection when testing
   if (!driver_) {
-    driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+    auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
+    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger);
   }
 
   driver_->set_can_interface_name(can_device_);

@@ -82,8 +82,11 @@ AllegroHandNode::~AllegroHandNode()
 
 CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
-  driver_ = std::make_unique<allegro_hand_driver::AllegroHandDriver>(logger);
+  /// @note this allows for mock injection when testing
+  if (!driver_) {
+    auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
+    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger);
+  }
 
   driver_->set_can_interface_name(get_parameter(kCanDeviceName).as_string());
 
@@ -101,7 +104,7 @@ CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*pre
 {
   driver_->cleanup();
 
-  driver_.reset(nullptr);
+  driver_.reset();
 
   return CallbackReturn::SUCCESS;
 }
@@ -145,7 +148,9 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
 CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
   do_run_ = false;
-  runner_thread_.join();
+  if (runner_thread_.joinable()) {
+    runner_thread_.join();
+  }
 
   return CallbackReturn::SUCCESS;
 }
@@ -154,13 +159,11 @@ void AllegroHandNode::update_commands() noexcept
 {
   std::unique_lock lock(commands_msg_mutex_, std::try_to_lock);
   if (lock.owns_lock() && commands_msg_) {
-    auto & hand_position_commands = driver_->hand_position_commands();
     auto & hand_torque_commands = driver_->hand_torque_commands();
 
     // map the joint commands to the driver data structure
     for (auto i = 0u; i < commands_msg_->name.size(); ++i) {
       const auto & joint_name = commands_msg_->name[i];
-      const auto & joint_position = commands_msg_->position[i];
       const auto & joint_torque = commands_msg_->effort[i];
 
       const auto joint_index =
@@ -168,7 +171,6 @@ void AllegroHandNode::update_commands() noexcept
       const auto finger_index = joint_index / allegro_hand_driver::kNumJoints;
       const auto joint_in_finger = joint_index % allegro_hand_driver::kNumJoints;
 
-      hand_position_commands[finger_index][joint_in_finger] = joint_position;
       hand_torque_commands[finger_index][joint_in_finger] = joint_torque;
     }
 
@@ -178,7 +180,7 @@ void AllegroHandNode::update_commands() noexcept
 
 void AllegroHandNode::update_states() noexcept
 {
-  if (states_publisher_->trylock()) {
+  if (states_publisher_ && states_publisher_->trylock()) {
     states_publisher_->msg_.header.stamp = get_clock()->now();
 
     // update the joint states message with the position of the fingers
@@ -210,10 +212,11 @@ void AllegroHandNode::prepare_states_publisher()
   states_publisher_->msg_.name = kJointNames;
 
   // preallocate the message arrays
-  constexpr auto total_size = allegro_hand_driver::kTotalDegreesOfFreedom;
-  states_publisher_->msg_.position.resize(total_size, kNaN);
-  states_publisher_->msg_.velocity.resize(total_size, kNaN);
-  states_publisher_->msg_.effort.resize(total_size, kNaN);
+  states_publisher_->msg_.position.resize(allegro_hand_driver::kTotalDegreesOfFreedom, kNaN);
+
+  // no info of these types available
+  states_publisher_->msg_.velocity.clear();
+  states_publisher_->msg_.effort.clear();
 }
 
 void AllegroHandNode::prepare_commands_subscriber()
@@ -225,31 +228,37 @@ void AllegroHandNode::prepare_commands_subscriber()
 
   auto commands_callback = [&](CommandsMsg::SharedPtr msg)
     {
-      std::unique_lock lock(commands_msg_mutex_);
-
-      // check message integrity
-      const auto num_actuators = msg->name.size();
-      if (msg->position.size() == num_actuators &&
-        msg->effort.size() == num_actuators)
-      {
-        // check referenced joint exists
-        for (const auto & joint_name : msg->name) {
-          if (std::find(kJointNames.begin(), kJointNames.end(), joint_name) == kJointNames.end()) {
-            RCLCPP_WARN(
-              get_logger(), "Command message rejected, joint '%s' not found.", joint_name.c_str());
-            return;
-          }
-        }
-
-        commands_msg_ = msg;
-      } else {
-        RCLCPP_WARN(get_logger(), "Command message rejected, interface sizes do not match.");
+      if (msg->position.size() > 0) {
+        RCLCPP_WARN(get_logger(), "Command message rejected, position interface not supported.");
+        return;
       }
+
+      if (msg->velocity.size() > 0) {
+        RCLCPP_WARN(get_logger(), "Command message rejected, velocity interface not supported.");
+        return;
+      }
+
+      if (msg->name.size() != msg->effort.size() ) {
+        RCLCPP_WARN(
+          get_logger(), "Command message rejected, name and effort arrays have different size.");
+        return;
+      }
+
+      // check referenced joint exists
+      for (const auto & joint_name : msg->name) {
+        if (std::find(kJointNames.begin(), kJointNames.end(), joint_name) == kJointNames.end()) {
+          RCLCPP_WARN(
+            get_logger(), "Command message rejected, joint '%s' not found.", joint_name.c_str());
+          return;
+        }
+      }
+
+      std::unique_lock lock(commands_msg_mutex_);
+      commands_msg_ = msg;
     };
 
-  commands_subscription_ = create_subscription<CommandsMsg>(
-    "~/joint_commands", 1,
-    commands_callback);
+  commands_subscription_ =
+    create_subscription<CommandsMsg>("~/joint_commands", 1, commands_callback);
 }
 
 }  // namespace allegro_hand_node

@@ -30,7 +30,7 @@
 // forward declaration
 namespace allegro_hand_driver
 {
-class AllegroHandDriver;
+class AllegroHandDriverInterface;
 }  // namespace allegro_hand_driver
 
 namespace allegro_hand_node
@@ -50,15 +50,15 @@ public:
   CallbackReturn on_activate(const rclcpp_lifecycle::State & previous_state) override;
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
 
-private:
+protected:
   void update_commands() noexcept;
   void update_states() noexcept;
 
   void prepare_states_publisher();
   void prepare_commands_subscriber();
 
-private:
-  std::unique_ptr<allegro_hand_driver::AllegroHandDriver> driver_;
+protected:
+  std::shared_ptr<allegro_hand_driver::AllegroHandDriverInterface> driver_;
 
   std::shared_ptr<realtime_tools::RealtimePublisher<StatesMsg>> states_publisher_;
   rclcpp::Subscription<CommandsMsg>::SharedPtr commands_subscription_;
