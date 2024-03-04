@@ -122,7 +122,7 @@ std::vector<hardware_interface::StateInterface> AllegroHandSystem::export_state_
 
 std::vector<hardware_interface::CommandInterface> AllegroHandSystem::export_command_interfaces()
 {
-  auto & hand_commands = driver_->hand_position_commands();
+  auto & hand_commands = driver_->hand_torque_commands();
   std::vector<hardware_interface::CommandInterface> commands;
 
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
@@ -131,13 +131,13 @@ std::vector<hardware_interface::CommandInterface> AllegroHandSystem::export_comm
 
       auto & joint_command = hand_commands[finger_idx][joint_idx];
 
-      // force command to NaN if it has no value, otherwise we can not referece it below
-      if (!joint_command) {
+      // force command to NaN if it has no value, otherwise we can not safely referece it below
+      if (!joint_command.has_value()) {
         joint_command = kNaN;
       }
 
       auto command = hardware_interface::CommandInterface(
-        joint_name, "position",
+        joint_name, "effort",
         &joint_command.value());
 
       commands.push_back(std::move(command));

@@ -185,9 +185,9 @@ void AllegroHandSystemTest::test_export_state_interfaces()
 
 void AllegroHandSystemTest::test_export_command_interfaces()
 {
-  auto hand_commands = allegro_hand_driver::AllegroHandDriverInterface::HandCommands();
+  auto torque_commands = allegro_hand_driver::AllegroHandDriverInterface::HandCommands();
 
-  EXPECT_CALL(*driver_mock_, hand_position_commands()).Times(1).WillOnce(ReturnRef(hand_commands));
+  EXPECT_CALL(*driver_mock_, hand_torque_commands()).Times(1).WillOnce(ReturnRef(torque_commands));
 
   std::vector<hardware_interface::CommandInterface> commands;
 
@@ -199,7 +199,7 @@ void AllegroHandSystemTest::test_export_command_interfaces()
   for (auto i = 0u; i < commands.size(); ++i) {
     // check commands names too
     const auto interface_name = kFingerNames[i / allegro_hand_driver::kNumJoints] + "_joint_" +
-      std::to_string(i % allegro_hand_driver::kNumJoints + 1) + "/position";
+      std::to_string(i % allegro_hand_driver::kNumJoints + 1) + "/effort";
     ASSERT_EQ(commands[i].get_name(), interface_name);
 
     // set commands using the hardare interfaces
@@ -210,7 +210,7 @@ void AllegroHandSystemTest::test_export_command_interfaces()
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
     for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
       auto command_value = 1.0 + finger_idx * allegro_hand_driver::kNumJoints + joint_idx;
-      ASSERT_EQ(hand_commands[finger_idx][joint_idx].value(), command_value);
+      ASSERT_EQ(torque_commands[finger_idx][joint_idx].value(), command_value);
     }
   }
 }
