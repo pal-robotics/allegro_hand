@@ -17,6 +17,12 @@ Launch RViz visualization:
 ros2 launch allegro_hand_description show.launch.py
 ```
 
+Read /join_state topic:
+
+```console
+ros2 topic echo /joint_states
+```
+
 Launch Gazebo simulation:
 
 ```console
