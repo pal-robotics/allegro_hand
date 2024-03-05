@@ -21,20 +21,17 @@ from launch import LaunchDescription
 from launch_pal.include_utils import include_scoped_launch_py_description
 import os
 from os import environ, pathsep
-from ament_index_python.packages import get_package_prefix
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable, OpaqueFunction
+from launch.actions import IncludeLaunchDescription
 from launch_pal.arg_utils import read_launch_argument
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
-
-    world_name: DeclareLaunchArgument = DeclareLaunchArgument(
-        name='world_name',
-        default_value='empty',
-        description="Specify world name, we'll convert to full path")
 
     rviz: DeclareLaunchArgument = DeclareLaunchArgument(
         name='rviz',
@@ -69,18 +66,14 @@ def rviz_setup(context, *args, **kwargs):
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths('allegro_hand_description')
 
-    gazebo_model_path_env_var = SetEnvironmentVariable(
-        'GAZEBO_MODEL_PATH', model_path)
+    launch_description.add_action(SetEnvironmentVariable(
+        'GAZEBO_MODEL_PATH', model_path))
 
-    gazebo = include_scoped_launch_py_description(
-        pkg_name='pal_gazebo_worlds',
-        paths=['launch', 'pal_gazebo.launch.py'],
-        env_vars=[gazebo_model_path_env_var],
-        launch_arguments={
-            "world_name":  launch_args.world_name,
-            "model_paths": 'allegro_hand_description',
-            "resource_paths": 'allegro_hand_description',
-        })
+    gazebo = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([os.path.join(
+            get_package_share_directory('gazebo_ros'),
+            'launch'), '/gazebo.launch.py']),
+    )
 
     launch_description.add_action(gazebo)
 
@@ -108,7 +101,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
 
 
 def get_model_paths(package_name):
-    model_paths = '' + pathsep
+    model_paths = ''
     package_path = get_package_prefix(package_name)
     model_path = os.path.join(package_path, 'share')
     model_paths += model_path
