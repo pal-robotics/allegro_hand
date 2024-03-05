@@ -36,7 +36,7 @@
     <xacro:macro name="fingers_pids" params="name finger_num">
         <gazebo>
         <plugin filename="libgazebo_underactuated_finger.so" name="gazebo_${name}_finger_${finger_num}">
-            <xacro:underactuated_finger name="${name}_finger_${finger_num}_abd_joint"/>
+            <xacro:underactuated_finger name="${name}_finger_${finger_num}_rotatory_joint"/>
             <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_1_joint"/>
             <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_2_joint"/>
             <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_3_joint"/>
@@ -49,10 +49,10 @@
     <xacro:macro name="thumb_pids" params="name" >
      <gazebo>
         <plugin filename="libgazebo_underactuated_finger.so" name="gazebo_${name}_thumb">
-            <xacro:underactuated_finger name="${name}_thumb_base_joint"/>
-            <xacro:underactuated_finger name="${name}_thumb_abd_joint"/>
+            <xacro:underactuated_finger name="${name}_thumb_rotatory_joint"/>
             <xacro:underactuated_finger name="${name}_thumb_flexor_1_joint"/>
             <xacro:underactuated_finger name="${name}_thumb_flexor_2_joint"/>
+            <xacro:underactuated_finger name="${name}_thumb_flexor_3_joint"/>
         </plugin>
         </gazebo>
     </xacro:macro>

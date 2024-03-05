@@ -35,7 +35,7 @@
     <!-- THREE FINGER MACRO -->
     <xacro:macro name="finger"
         params="name parent finger_num *origin">
-        <link name="${name}_finger_${finger_num}_abd_link">
+        <link name="${name}_finger_${finger_num}_rotatory_link">
             <inertial>
               <origin xyz="0 0 ${link0_z/2}" rpy="0 0 0"/>
               <mass value="0.0119" />
@@ -57,9 +57,9 @@
             </collision>
         </link>
 
-        <joint name="${name}_finger_${finger_num}_abd_joint" type="revolute">
+        <joint name="${name}_finger_${finger_num}_rotatory_joint" type="revolute">
             <parent link="${parent}"/>
-            <child link="${name}_finger_${finger_num}_abd_link"/>
+            <child link="${name}_finger_${finger_num}_rotatory_link"/>
             <xacro:insert_block name="origin"/>
             <axis xyz="0 ${reflect} 0"/>
             <limit effort="15" velocity="7"
@@ -91,7 +91,7 @@
         </link>
 
         <joint name="${name}_finger_${finger_num}_flexor_1_joint" type="revolute">
-            <parent link="${name}_finger_${finger_num}_abd_link"/>
+            <parent link="${name}_finger_${finger_num}_rotatory_link"/>
             <child link="${name}_finger_${finger_num}_flexor_1_link"/>
             <origin xyz="0 0 ${link0_z}"/>
             <axis xyz="0 1 0"/>
@@ -201,7 +201,7 @@
     <!-- THUMB MACRO -->
     <xacro:macro name="thumb"
         params="name parent *origin">
-        <link name="${name}_thumb_base_link">
+        <link name="${name}_thumb_rotatory_link">
             <inertial>
                 <origin xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}" rpy="0 0 0"/>
                 <mass value="0.0176" />
@@ -226,9 +226,9 @@
             </collision>
         </link>
  
-        <joint name="${name}_thumb_base_joint" type="revolute">
+        <joint name="${name}_thumb_rotatory_joint" type="revolute">
             <parent link="${parent}"/>
-            <child link="${name}_thumb_base_link"/>
+            <child link="${name}_thumb_rotatory_link"/>
             <xacro:insert_block name="origin"/>
             <axis xyz="${-reflect} 0 0"/>
             <limit effort="15" velocity="7"
@@ -237,7 +237,7 @@
             <dynamics damping="3" friction="10"/>
         </joint>
 
-        <link name="${name}_thumb_abd_link">
+        <link name="${name}_thumb_flexor_1_link">
             <inertial>
                 <origin xyz="0 0 ${link1_t_z/2}" rpy="0 0 0"/>
                 <mass value="0.0119" />
@@ -261,9 +261,9 @@
             </collision>
         </link>
 
-        <joint name="${name}_thumb_abd_joint" type="revolute">
-            <parent link="${name}_thumb_base_link"/>
-            <child link="${name}_thumb_abd_link"/>
+        <joint name="${name}_thumb_flexor_1_joint" type="revolute">
+            <parent link="${name}_thumb_rotatory_link"/>
+            <child link="${name}_thumb_flexor_1_link"/>
             <origin xyz="-0.027 ${reflect * 0.005} 0.0399"/>
             <axis xyz="0 ${reflect} 0"/>
             <limit effort="15" velocity="7"
@@ -272,7 +272,7 @@
             <dynamics damping="3" friction="5"/>
         </joint>
 
-        <link name="${name}_thumb_flexor_1_link">
+        <link name="${name}_thumb_flexor_2_link">
             <inertial>
                 <origin xyz="0 0 ${link2_t_z/2}" rpy="0 0 0"/>
                 <mass value="0.038" />
@@ -295,9 +295,9 @@
             </collision>
         </link>
 
-        <joint name="${name}_thumb_flexor_1_joint" type="revolute">
-            <parent link="${name}_thumb_abd_link"/>
-            <child link="${name}_thumb_flexor_1_link"/>
+        <joint name="${name}_thumb_flexor_2_joint" type="revolute">
+            <parent link="${name}_thumb_flexor_1_link"/>
+            <child link="${name}_thumb_flexor_2_link"/>
             <origin xyz="0 0 ${link1_t_z}"/>
             <axis xyz="0 1 0"/>
             <limit effort="15" velocity="7"
@@ -306,7 +306,7 @@
             <dynamics damping="3" friction="10"/>
         </joint>
 
-        <link name="${name}_thumb_flexor_2_link">
+        <link name="${name}_thumb_flexor_3_link">
             <inertial>
               <origin xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}" rpy="0 0 0"/>
               <mass value="0.0388" />
@@ -329,9 +329,9 @@
             </collision>
         </link>
 
-        <joint name="${name}_thumb_flexor_2_joint" type="revolute">
-            <parent link="${name}_thumb_flexor_1_link"/>
-            <child link="${name}_thumb_flexor_2_link"/>
+        <joint name="${name}_thumb_flexor_3_joint" type="revolute">
+            <parent link="${name}_thumb_flexor_2_link"/>
+            <child link="${name}_thumb_flexor_3_link"/>
             <origin xyz="0 0 ${link2_t_z}"/>
             <axis xyz="0 1 0"/>
             <limit effort="15" velocity="7"
@@ -363,7 +363,7 @@
         </link>
 
         <joint name="${name}_thumb_finger_tip_joint" type="fixed">
-            <parent link="${name}_thumb_flexor_2_link"/>
+            <parent link="${name}_thumb_flexor_3_link"/>
             <child link="${name}_thumb_finger_tip_link"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_t_z-fingerTip_r}"/>
         </joint>
