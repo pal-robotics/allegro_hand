@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+    <name>allegro_hand</name>
+    <version>2.0.1</version>
+    <description>The allegro_hand package</description>
+    
+    <maintainer email="seanyi@wonikrobotics.com">Sean Yi</maintainer>
+    <maintainer email="aina.irisarri@pal-robotics.com">Aina Irisarri</maintainer>
+    <license>Apache License 2.0</license>
+    <buildtool_depend>ament_cmake</buildtool_depend>
+
+    <exec_depend>allegro_hand_description</exec_depend>
+    <exec_depend>allegro_hand_controller_configuration</exec_depend>
+    <export>
+        <build_type>ament_cmake</build_type>
+    </export>
+</package>
