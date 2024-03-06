@@ -65,10 +65,9 @@ def rviz_setup(context, *args, **kwargs):
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
     model_path = get_model_paths(['allegro_hand_simulation', 'allegro_hand_description'])
-    
+
     if 'GAZEBO_MODEL_PATH' in environ:
         model_path += pathsep + environ['GAZEBO_MODEL_PATH']
-
 
     launch_description.add_action(SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH', model_path))
@@ -118,10 +117,7 @@ def get_model_paths(packages_names):
     return model_paths
 
 
-
-
 def generate_launch_description():
-
     # Create the launch description and populate
     ld = LaunchDescription()
     launch_arguments = LaunchArguments()
