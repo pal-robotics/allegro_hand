@@ -51,7 +51,7 @@ def rviz_setup(context, *args, **kwargs):
             output='screen')
         actions.append(start_joint_pub_gui)
         rviz_config_file = PathJoinSubstitution(
-            [FindPackageShare('allegro_hand_description'), 'config', 'allegro_hand.rviz'])
+            [FindPackageShare('allegro_hand_simulation'), 'config', 'allegro_hand.rviz'])
 
         start_rviz_cmd = Node(
             package='rviz2',
@@ -64,7 +64,11 @@ def rviz_setup(context, *args, **kwargs):
 
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
-    model_path = get_model_paths('allegro_hand_description')
+    model_path = get_model_paths(['allegro_hand_simulation', 'allegro_hand_description'])
+    
+    if 'GAZEBO_MODEL_PATH' in environ:
+        model_path += pathsep + environ['GAZEBO_MODEL_PATH']
+
 
     launch_description.add_action(SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH', model_path))
@@ -78,7 +82,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
     launch_description.add_action(gazebo)
 
     robot_state_publisher = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_description',
+        pkg_name='allegro_hand_simulation',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
             "use_sim_time": 'true'
@@ -100,16 +104,20 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
     return
 
 
-def get_model_paths(package_name):
+def get_model_paths(packages_names):
     model_paths = ''
-    package_path = get_package_prefix(package_name)
-    model_path = os.path.join(package_path, 'share')
-    model_paths += model_path
+    for package_name in packages_names:
+        if model_paths != '':
+            model_paths += pathsep
 
-    if 'GAZEBO_MODEL_PATH' in environ:
-        model_paths += pathsep + environ['GAZEBO_MODEL_PATH']
+        package_path = get_package_prefix(package_name)
+        model_path = os.path.join(package_path, 'share')
+
+        model_paths += model_path
 
     return model_paths
+
+
 
 
 def generate_launch_description():
