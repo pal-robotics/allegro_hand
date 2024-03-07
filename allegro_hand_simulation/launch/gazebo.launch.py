@@ -45,12 +45,6 @@ def rviz_setup(context, *args, **kwargs):
     rviz_launch = read_launch_argument('rviz', context)
     actions = []
     if rviz_launch == 'true':
-        start_joint_pub_gui = Node(
-            package='joint_state_publisher_gui',
-            executable='joint_state_publisher_gui',
-            name='joint_state_publisher_gui',
-            output='screen')
-        actions.append(start_joint_pub_gui)
         rviz_config_file = PathJoinSubstitution(
             [FindPackageShare('allegro_hand_simulation'), 'config', 'allegro_hand.rviz'])
 
@@ -78,6 +72,15 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
             get_package_share_directory('gazebo_ros'),
             'launch'), '/gazebo.launch.py']),
     )
+    
+    spawn_model = Node(
+        package='gazebo_ros',
+        executable='spawn_entity.py',
+        arguments=['-topic', 'robot_description',
+                   '-entity', 'allegro_hand',
+                   '-x', '0.0', '-y', '0.0', '-z', '0.0',
+                   ],
+        output='screen')
 
     launch_description.add_action(gazebo)
 
@@ -89,14 +92,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         })
     launch_description.add_action(robot_state_publisher)
 
-    spawn_model = Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
-        arguments=['-topic', 'robot_description',
-                   '-entity', 'allegro_hand',
-                   '-x', '0.0', '-y', '0.0', '-z', '0.0',
-                   ],
-        output='screen')
+
 
     launch_description.add_action(spawn_model)
     launch_description.add_action(OpaqueFunction(function=rviz_setup))
@@ -105,6 +101,12 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         pkg_name='allegro_hand_controller_configuration',
         paths=['launch', 'allegro_hand_controller.launch.py'])
     launch_description.add_action(allegro_hand_controllers)
+    joint_state_broadcaster_launch = include_launch_py_description(
+        pkg_name='allegro_hand_controller_configuration',
+        paths=['launch', 'joint_state_broadcaster.launch.py'])
+
+    launch_description.add_action(joint_state_broadcaster_launch)
+
 
     return
 

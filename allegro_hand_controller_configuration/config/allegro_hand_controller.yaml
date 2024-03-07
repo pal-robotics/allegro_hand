@@ -29,16 +29,16 @@ ${EE_SIDE_PREFIX}_controller:
     constraints:
       goal_time: 0.6
       stopped_velocity_tolerance: 0.75 
-      ${EE_SIDE_PREFIX}_thumb_base_joint:
-        goal: 0.3
-      ${EE_SIDE_PREFIX}_thumb_abd_joint:
+      ${EE_SIDE_PREFIX}_thumb_rotatory_joint:
         goal: 0.3
       ${EE_SIDE_PREFIX}_thumb_flexor_1_joint:
         goal: 0.3
       ${EE_SIDE_PREFIX}_thumb_flexor_2_joint:
         goal: 0.3
+      ${EE_SIDE_PREFIX}_thumb_flexor_3_joint:
+        goal: 0.3
 
-      ${EE_SIDE_PREFIX}_finger_1_abd_joint:
+      ${EE_SIDE_PREFIX}_finger_1_rotatory_joint:
         goal: 0.3
       ${EE_SIDE_PREFIX}_finger_1_flexor_1_joint:
         goal: 0.3
@@ -47,7 +47,7 @@ ${EE_SIDE_PREFIX}_controller:
       ${EE_SIDE_PREFIX}_finger_1_flexor_3_joint:
         goal: 0.3
 
-      ${EE_SIDE_PREFIX}_finger_2_abd_joint:
+      ${EE_SIDE_PREFIX}_finger_2_rotatory_joint:
         goal: 0.3
       ${EE_SIDE_PREFIX}_finger_2_flexor_1_joint:
         goal: 0.3
@@ -56,7 +56,7 @@ ${EE_SIDE_PREFIX}_controller:
       ${EE_SIDE_PREFIX}_finger_2_flexor_3_joint:
         goal: 0.3
 
-      ${EE_SIDE_PREFIX}_finger_3_abd_joint:
+      ${EE_SIDE_PREFIX}_finger_3_rotatory_joint:
         goal: 0.3
       ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint:
         goal: 0.3

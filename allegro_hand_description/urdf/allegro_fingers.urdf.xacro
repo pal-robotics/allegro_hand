@@ -265,7 +265,7 @@
             <parent link="${name}_thumb_rotatory_link"/>
             <child link="${name}_thumb_flexor_1_link"/>
             <origin xyz="-0.027 ${reflect * 0.005} 0.0399"/>
-            <axis xyz="0 ${reflect} 0"/>
+            <axis xyz="0 0 ${reflect}"/>
             <limit effort="15" velocity="7"
                    lower="${-0.205 + joint_safety_margin}"
                    upper="${1.263 - joint_safety_margin}"/>
@@ -322,7 +322,7 @@
                 </material>
             </visual>
             <collision>
-                <origin rpy="0 0 2" xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}"/>
+                <origin rpy="0 0 0" xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}"/>
                 <geometry>
                     <box size="${links_x} ${links_y} ${link3_t_z-fingerTip_r}"/>
                 </geometry>
