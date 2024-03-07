@@ -19,6 +19,7 @@ from launch_pal.arg_utils import LaunchArgumentsBase
 from launch_ros.actions import Node
 from launch import LaunchDescription
 from launch_pal.include_utils import include_scoped_launch_py_description
+from launch_pal.include_utils import include_launch_py_description
 import os
 from os import environ, pathsep
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
@@ -99,6 +100,11 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
 
     launch_description.add_action(spawn_model)
     launch_description.add_action(OpaqueFunction(function=rviz_setup))
+
+    allegro_hand_controllers = include_launch_py_description(
+        pkg_name='allegro_hand_controller_configuration',
+        paths=['launch', 'allegro_hand_controller.launch.py'])
+    launch_description.add_action(allegro_hand_controllers)
 
     return
 

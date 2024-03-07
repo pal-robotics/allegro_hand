@@ -34,7 +34,7 @@
     </link>
 
     <!-- reflect: Set to 1 for a right hand, or to -1 for a left hand-->
-    <xacro:allegro_hand name="gripper_left" parent="hand_base_link" reflect="1">
+    <xacro:allegro_hand name="gripper" parent="hand_base_link" reflect="1">
         <origin xyz="0 0 0.1" rpy="0 0 0"/>
     </xacro:allegro_hand>
 
