@@ -11,6 +11,4 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-
-
-ament_auto_package(INSTALL_TO_SHARE config launch meshes robots urdf gazebo ros2_control)
+ament_auto_package(INSTALL_TO_SHARE meshes robots urdf gazebo ros2_control)
