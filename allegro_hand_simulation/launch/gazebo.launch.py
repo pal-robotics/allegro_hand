@@ -72,7 +72,7 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
             get_package_share_directory('gazebo_ros'),
             'launch'), '/gazebo.launch.py']),
     )
-    
+
     spawn_model = Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
@@ -92,8 +92,6 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         })
     launch_description.add_action(robot_state_publisher)
 
-
-
     launch_description.add_action(spawn_model)
     launch_description.add_action(OpaqueFunction(function=rviz_setup))
 
@@ -106,7 +104,6 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
         paths=['launch', 'joint_state_broadcaster.launch.py'])
 
     launch_description.add_action(joint_state_broadcaster_launch)
-
 
     return
 
