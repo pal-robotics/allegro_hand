@@ -76,8 +76,8 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([os.path.join(
-            get_package_share_directory('gazebo_ros'),
-            'launch'), '/gazebo.launch.py']),
+            get_package_share_directory('pal_gazebo_worlds'),
+            'launch'), '/pal_gazebo.launch.py']),
     )
 
     robot_state_publisher = include_scoped_launch_py_description(

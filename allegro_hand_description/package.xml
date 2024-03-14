@@ -10,6 +10,9 @@
     <buildtool_depend>ament_cmake_auto</buildtool_depend>
     <exec_depend>xacro</exec_depend>
     <exec_depend>allegro_hand_controller_configuration</exec_depend>
+    <exec_depend>pal_gazebo_plugins</exec_depend>
+    <exec_depend>gazebo_plugins</exec_depend>
+
     <test_depend>ament_lint_auto</test_depend>
     <test_depend>ament_lint_common</test_depend>
     <export>

@@ -16,21 +16,16 @@
 
 #include "rclcpp/executors.hpp"
 #include "rclcpp/node.hpp"
-#include "rclcpp/wait_for_message.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
-#include "controller_manager_msgs/srv/list_controllers.hpp"
-
+#include "rcl_interfaces/srv/list_parameters.hpp"
 #include "rclcpp/rclcpp.hpp"
 
 using namespace std::chrono_literals;
-using ListControllers = controller_manager_msgs::srv::ListControllers;
+using ListParameters = rcl_interfaces::srv::ListParameters;
 
+const auto kTimeout = 10s;
 
-const auto TIMEOUT = 10s;
-const auto PLAY_MOTION_STATE_TIMEOUT = 30s;
-constexpr double MAX_ABS_ERROR = 0.02;
-
-bool checkTopicExists(const std::string & topic_name)
+bool check_topic_exists(const std::string & topic_name)
 {
   auto node = rclcpp::Node::make_shared("allegro_test_node");
   auto topics = node->get_topic_names_and_types();
@@ -44,14 +39,12 @@ bool checkTopicExists(const std::string & topic_name)
 TEST(AllegroTest, AllegroTest)
 {
   const auto node = rclcpp::Node::make_shared("allegro_test_node");
-
-  ASSERT_TRUE(true);
-  auto client = node->create_client<ListControllers>(
-    "controller_manager/list_controllers");
-  ASSERT_TRUE(client->wait_for_service(TIMEOUT));
+  auto client = node->create_client<ListParameters>(
+    "/gripper_controller/list_parameters");
+  ASSERT_TRUE(client->wait_for_service(kTimeout));
 
   std::string topic_name = "/joint_states";
-  ASSERT_TRUE(checkTopicExists(topic_name));
+  ASSERT_TRUE(check_topic_exists(topic_name));
 }
 
 int main(int argc, char * argv[])

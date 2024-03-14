@@ -48,7 +48,7 @@ def generate_test_description():
 
 class TestStarted(unittest.TestCase):
 
-    def test_tuck_arm(self, proc_info, proc_output, allegro_hand_test):
+    def test_allegro_hand(self, proc_info, proc_output, allegro_hand_test):
         # Wait until process ends
         proc_info.assertWaitForShutdown(process=allegro_hand_test, timeout=120)
 

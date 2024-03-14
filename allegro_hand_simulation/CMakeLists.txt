@@ -13,7 +13,7 @@ if(BUILD_TESTING)
 
   find_package(launch_testing_ament_cmake REQUIRED)
   find_package(sensor_msgs REQUIRED)
-  find_package(controller_manager_msgs REQUIRED)
+  find_package(gazebo_msgs REQUIRED)
 
   # allegro_test
   ament_add_gtest_executable(allegro_gazebo_test
@@ -23,7 +23,7 @@ if(BUILD_TESTING)
     launch_testing_ament_cmake
     rclcpp
     sensor_msgs
-    controller_manager_msgs
+    gazebo_msgs
   )
 
 
