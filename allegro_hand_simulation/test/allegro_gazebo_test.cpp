@@ -40,7 +40,7 @@ TEST(AllegroTest, AllegroTest)
 {
   const auto node = rclcpp::Node::make_shared("allegro_test_node");
   auto client = node->create_client<ListParameters>(
-    "/gripper_controller/list_parameters");
+    "/gazebo/list_parameters");
   ASSERT_TRUE(client->wait_for_service(kTimeout));
 
   std::string topic_name = "/joint_states";

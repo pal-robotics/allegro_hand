@@ -14,6 +14,7 @@ if(BUILD_TESTING)
   find_package(launch_testing_ament_cmake REQUIRED)
   find_package(sensor_msgs REQUIRED)
   find_package(gazebo_msgs REQUIRED)
+  find_package(rcl_interfaces REQUIRED)
 
   # allegro_test
   ament_add_gtest_executable(allegro_gazebo_test
@@ -24,8 +25,8 @@ if(BUILD_TESTING)
     rclcpp
     sensor_msgs
     gazebo_msgs
+    rcl_interfaces
   )
-
 
   install(
     TARGETS allegro_gazebo_test

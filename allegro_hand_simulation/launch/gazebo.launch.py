@@ -17,12 +17,11 @@ from os import environ, pathsep
 from dataclasses import dataclass
 
 
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from ament_index_python.packages import get_package_prefix
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
 from launch.actions import OpaqueFunction
-from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_pal.include_utils import include_scoped_launch_py_description
 from launch_pal.arg_utils import LaunchArgumentsBase, read_launch_argument
@@ -74,11 +73,9 @@ def get_model_paths(packages_names):
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
 
-    gazebo = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([os.path.join(
-            get_package_share_directory('pal_gazebo_worlds'),
-            'launch'), '/pal_gazebo.launch.py']),
-    )
+    gazebo = include_launch_py_description(
+        pkg_name='gazebo_ros',
+        paths=['launch', 'gazebo.launch.py'])
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',

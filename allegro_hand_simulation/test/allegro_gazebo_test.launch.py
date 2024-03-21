@@ -21,27 +21,30 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 import launch_testing
 
-from launch_pal.include_utils import include_launch_py_description
+from launch_pal.include_utils import include_scoped_launch_py_description
 
 
 def generate_test_description():
 
     allegro_hand_dir = get_package_share_directory('allegro_hand_simulation')
 
-    launch_allegro_gazebo = include_launch_py_description(
-        'allegro_hand_simulation', ['launch', 'gazebo.launch.py'])
-
+    launch_allegro_gazebo = include_scoped_launch_py_description(
+        pkg_name='allegro_hand_simulation',
+        paths=['launch', 'gazebo.launch.py'],
+        launch_arguments={
+            "gui": 'false'
+        }
+    )
     allegro_hand_test = launch_testing.actions.GTest(
         path=os.path.join(allegro_hand_dir, 'test', 'allegro_gazebo_test'),
         output='screen')
 
+    context = {'allegro_hand_test': allegro_hand_test}
     ld = LaunchDescription()
 
     ld.add_action(launch_allegro_gazebo)
     ld.add_action(allegro_hand_test)
     ld.add_action(launch_testing.actions.ReadyToTest())
-
-    context = {'allegro_hand_test': allegro_hand_test}
 
     return ld, context
 
