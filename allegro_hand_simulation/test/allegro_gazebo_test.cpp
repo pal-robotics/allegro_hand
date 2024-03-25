@@ -27,7 +27,7 @@ const auto kTimeout = 10s;
 
 bool check_topic_exists(const std::string & topic_name)
 {
-  auto node = rclcpp::Node::make_shared("allegro_test_node");
+  auto node = rclcpp::Node::make_shared("allegro_topic_test_node");
   auto topics = node->get_topic_names_and_types();
   for (const auto & topic : topics) {
     if (topic.first == topic_name) {
