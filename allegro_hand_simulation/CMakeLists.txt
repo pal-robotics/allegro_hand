@@ -7,14 +7,8 @@ find_package(ament_cmake_pal QUIET)
 ament_auto_find_build_dependencies()
 
 if(BUILD_TESTING)
-  find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
-
-  find_package(launch_testing_ament_cmake REQUIRED)
-  find_package(sensor_msgs REQUIRED)
-  find_package(gazebo_msgs REQUIRED)
-  find_package(rcl_interfaces REQUIRED)
 
   # allegro_test
   ament_add_gtest_executable(allegro_gazebo_test
