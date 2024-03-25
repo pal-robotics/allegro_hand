@@ -19,11 +19,13 @@
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "rcl_interfaces/srv/list_parameters.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp/wait_for_message.hpp"
 
 using namespace std::chrono_literals;
 using ListParameters = rcl_interfaces::srv::ListParameters;
 
 const auto kTimeout = 10s;
+const double kMaxAbsError = 0.02;
 
 bool check_topic_exists(const std::string & topic_name)
 {
@@ -36,6 +38,37 @@ bool check_topic_exists(const std::string & topic_name)
   }
   return false;
 }
+
+void check_first_joint_position(
+  const sensor_msgs::msg::JointState & joint_states)
+{
+  auto position =
+    std::distance(
+    joint_states.name.cbegin(),
+    std::find(
+      joint_states.name.cbegin(), joint_states.name.cend(),
+      "gripper_thumb_rotatory_joint"));
+  ASSERT_NEAR(joint_states.position.at(position), 0.463, kMaxAbsError);
+  std::cout << " \n ESTADOOO" << joint_states.position.at(position);
+  auto joint_names = {"gripper_thumb_flexor_1_joint",
+    "gripper_thumb_flexor_2_joint", "gripper_thumb_flexor_3_joint",
+    "gripper_finger_1_rotatory_joint", "gripper_finger_1_flexor_1_joint",
+    "gripper_finger_1_flexor_2_joint", "gripper_finger_1_flexor_3_joint",
+    "gripper_finger_2_rotatory_joint", "gripper_finger_2_flexor_1_joint",
+    "gripper_finger_2_flexor_2_joint", "gripper_finger_2_flexor_3_joint",
+    "gripper_finger_3_rotatory_joint", "gripper_finger_3_flexor_1_joint",
+    "gripper_finger_3_flexor_2_joint", "gripper_finger_3_flexor_3_joint"};
+  for (const auto & joint : joint_names) {
+    auto positions =
+      std::distance(
+      joint_states.name.cbegin(),
+      std::find(
+        joint_states.name.cbegin(), joint_states.name.cend(), joint));
+    ASSERT_NEAR(joint_states.position.at(positions), 0.0, kMaxAbsError);
+    std::cout << " \n ESTADOOO" << joint_states.position.at(positions);
+  }
+}
+
 TEST(AllegroTest, AllegroTest)
 {
   const auto node = rclcpp::Node::make_shared("allegro_test_node");
@@ -45,6 +78,13 @@ TEST(AllegroTest, AllegroTest)
 
   std::string topic_name = "/joint_states";
   ASSERT_TRUE(check_topic_exists(topic_name));
+  if (check_topic_exists(topic_name)) {
+    sensor_msgs::msg::JointState joint_states;
+    rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
+      joint_states,
+      node, "/joint_states");
+    check_first_joint_position(joint_states);
+  }
 }
 
 int main(int argc, char * argv[])
