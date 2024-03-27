@@ -13,11 +13,11 @@
 # limitations under the License.
 
 import os
-from os import environ, pathsep
+from os import pathsep, environ
 from dataclasses import dataclass
 
 
-from ament_index_python.packages import get_package_prefix
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
@@ -72,10 +72,13 @@ def get_model_paths(packages_names):
 
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
+    model_path = ''
 
-    gazebo = include_launch_py_description(
-        pkg_name='gazebo_ros',
-        paths=['launch', 'gazebo.launch.py'])
+    pkg_path = get_package_share_directory('allegro_hand_simulation')
+    model_path += os.path.join(pkg_path, 'models')
+
+    if 'GAZEBO_MODEL_PATH' in environ:
+        model_path += pathsep+environ['GAZEBO_MODEL_PATH']
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',
@@ -83,6 +86,7 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         launch_arguments={
             "use_sim_time": 'true'
         })
+
     spawn_model = include_launch_py_description(
         'allegro_hand_simulation', ['launch', 'allegro_spawn.launch.py'])
 
@@ -95,12 +99,22 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         paths=['launch', 'joint_state_broadcaster.launch.py'])
 
     packages = ['allegro_hand_description']
-    model_path = get_model_paths(packages)
+    model_path += pathsep + get_model_paths(packages)
 
     if 'GAZEBO_MODEL_PATH' in environ:
         model_path += pathsep + environ['GAZEBO_MODEL_PATH']
 
-    ld.add_action(SetEnvironmentVariable('GAZEBO_MODEL_PATH', model_path))
+    gazebo_model_path_env_var = SetEnvironmentVariable(
+        'GAZEBO_MODEL_PATH', model_path)
+
+    gazebo = include_scoped_launch_py_description(
+        pkg_name='gazebo_ros',
+        paths=['launch', 'gazebo.launch.py'],
+        env_vars=[gazebo_model_path_env_var],
+        launch_arguments={
+            "model_paths": packages,
+            "resource_paths": packages,
+        })
 
     ld.add_action(gazebo)
     ld.add_action(robot_state_publisher)
