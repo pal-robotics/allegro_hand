@@ -14,18 +14,15 @@
 
 import os
 import unittest
-# import subprocess
 
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
 import launch_testing
-
 from launch_pal.include_utils import include_scoped_launch_py_description
 
 
 def generate_test_description():
-
     allegro_hand_dir = get_package_share_directory('allegro_hand_simulation')
 
     launch_allegro_gazebo = include_scoped_launch_py_description(

@@ -29,10 +29,12 @@ const double kMaxAbsError = 0.02;
 
 bool check_topic_exists(const std::string & topic_name)
 {
-  auto node = rclcpp::Node::make_shared("allegro_topic_test_node");
-  auto topics = node->get_topic_names_and_types();
+  auto node_2 = rclcpp::Node::make_shared("node");
+  auto topics = node_2->get_topic_names_and_types();
+  std::cout << "CHECK";
   for (const auto & topic : topics) {
     if (topic.first == topic_name) {
+      std::cout << topic.first;
       return true;
     }
   }
@@ -49,7 +51,6 @@ void check_first_joint_position(
       joint_states.name.cbegin(), joint_states.name.cend(),
       "gripper_thumb_rotatory_joint"));
   ASSERT_NEAR(joint_states.position.at(position), 0.463, kMaxAbsError);
-  std::cout << " \n ESTADOOO" << joint_states.position.at(position);
   auto joint_names = {"gripper_thumb_flexor_1_joint",
     "gripper_thumb_flexor_2_joint", "gripper_thumb_flexor_3_joint",
     "gripper_finger_1_rotatory_joint", "gripper_finger_1_flexor_1_joint",
@@ -65,7 +66,6 @@ void check_first_joint_position(
       std::find(
         joint_states.name.cbegin(), joint_states.name.cend(), joint));
     ASSERT_NEAR(joint_states.position.at(positions), 0.0, kMaxAbsError);
-    std::cout << " \n ESTADOOO" << joint_states.position.at(positions);
   }
 }
 
@@ -80,9 +80,10 @@ TEST(AllegroTest, AllegroTest)
   ASSERT_TRUE(check_topic_exists(topic_name));
   if (check_topic_exists(topic_name)) {
     sensor_msgs::msg::JointState joint_states;
-    rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
-      joint_states,
-      node, "/joint_states");
+    ASSERT_TRUE(
+      rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
+        joint_states,
+        node, "/joint_states", kTimeout));
     check_first_joint_position(joint_states);
   }
 }
