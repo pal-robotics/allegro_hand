@@ -17,7 +17,7 @@ from os import pathsep, environ
 from dataclasses import dataclass
 
 
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from ament_index_python.packages import get_package_prefix
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
@@ -74,8 +74,7 @@ def get_model_paths(packages_names):
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     model_path = ''
 
-    pkg_path = get_package_share_directory('allegro_hand_simulation')
-    model_path += os.path.join(pkg_path, 'models')
+    model_path = '/usr/share/gazebo-11/models'
 
     if 'GAZEBO_MODEL_PATH' in environ:
         model_path += pathsep+environ['GAZEBO_MODEL_PATH']
