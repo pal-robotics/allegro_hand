@@ -31,7 +31,6 @@ bool check_topic_exists(const std::string & topic_name)
 {
   auto node_2 = rclcpp::Node::make_shared("node");
   auto topics = node_2->get_topic_names_and_types();
-  std::cout << "CHECK";
   for (const auto & topic : topics) {
     if (topic.first == topic_name) {
       std::cout << topic.first;
