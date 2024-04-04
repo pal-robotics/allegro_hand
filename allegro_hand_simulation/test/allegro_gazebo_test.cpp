@@ -69,7 +69,7 @@ void check_first_joint_position(
   }
 }
 
-TEST(AllegroTest, AllegroTest)
+TEST(AllegroTest, CheckFirstPosition)
 {
   const auto node = rclcpp::Node::make_shared("allegro_test_node");
   auto client = node->create_client<ListParameters>(
