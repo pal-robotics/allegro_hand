@@ -78,14 +78,12 @@ TEST(AllegroTest, CheckFirstPosition)
 
   std::string topic_name = "/joint_states";
   ASSERT_TRUE(check_topic_exists(topic_name));
-  if (check_topic_exists(topic_name)) {
-    sensor_msgs::msg::JointState joint_states;
-    ASSERT_TRUE(
-      rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
-        joint_states,
-        node, "/joint_states", kTimeout));
-    check_first_joint_position(joint_states);
-  }
+  sensor_msgs::msg::JointState joint_states;
+  ASSERT_TRUE(
+    rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
+      joint_states,
+      node, "/joint_states", kTimeout));
+  check_first_joint_position(joint_states);
 }
 
 int main(int argc, char * argv[])
