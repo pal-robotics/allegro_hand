@@ -73,6 +73,8 @@ TEST(AllegroTest, CheckFirstPosition)
   const auto node = rclcpp::Node::make_shared("allegro_test_node");
   auto client = node->create_client<ListParameters>(
     "/gazebo/list_parameters");
+
+  // wait until gazebo is ready
   ASSERT_TRUE(client->wait_for_service(kTimeout));
 
   std::string topic_name = "/joint_states";
