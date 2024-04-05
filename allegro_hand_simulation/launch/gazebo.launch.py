@@ -12,22 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-
+import os
+from os import pathsep, environ
 from dataclasses import dataclass
 
-from launch_pal.arg_utils import LaunchArgumentsBase
-from launch_ros.actions import Node
+
+from ament_index_python.packages import get_package_prefix
+
 from launch import LaunchDescription
-from launch_pal.include_utils import include_scoped_launch_py_description
-import os
-from os import environ, pathsep
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
-from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable, OpaqueFunction
-from launch.actions import IncludeLaunchDescription
-from launch_pal.arg_utils import read_launch_argument
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
+from launch.actions import OpaqueFunction
 from launch.substitutions import PathJoinSubstitution
+from launch_pal.include_utils import include_scoped_launch_py_description
+from launch_pal.arg_utils import LaunchArgumentsBase, read_launch_argument
+from launch_pal.include_utils import include_launch_py_description
 from launch_ros.substitutions import FindPackageShare
-from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch_ros.actions import Node
 
 
 @dataclass(frozen=True)
@@ -44,12 +44,6 @@ def rviz_setup(context, *args, **kwargs):
     rviz_launch = read_launch_argument('rviz', context)
     actions = []
     if rviz_launch == 'true':
-        start_joint_pub_gui = Node(
-            package='joint_state_publisher_gui',
-            executable='joint_state_publisher_gui',
-            name='joint_state_publisher_gui',
-            output='screen')
-        actions.append(start_joint_pub_gui)
         rviz_config_file = PathJoinSubstitution(
             [FindPackageShare('allegro_hand_simulation'), 'config', 'allegro_hand.rviz'])
 
@@ -61,46 +55,6 @@ def rviz_setup(context, *args, **kwargs):
             output='screen')
         actions.append(start_rviz_cmd)
     return actions
-
-
-def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
-    model_path = get_model_paths(['allegro_hand_simulation', 'allegro_hand_description'])
-
-    if 'GAZEBO_MODEL_PATH' in environ:
-        model_path += pathsep + environ['GAZEBO_MODEL_PATH']
-
-    launch_description.add_action(SetEnvironmentVariable(
-        'GAZEBO_MODEL_PATH', model_path))
-
-    gazebo = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource([os.path.join(
-            get_package_share_directory('gazebo_ros'),
-            'launch'), '/gazebo.launch.py']),
-    )
-
-    launch_description.add_action(gazebo)
-
-    robot_state_publisher = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
-        paths=['launch', 'robot_state_publisher.launch.py'],
-        launch_arguments={
-            "use_sim_time": 'true'
-        })
-    launch_description.add_action(robot_state_publisher)
-
-    spawn_model = Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
-        arguments=['-topic', 'robot_description',
-                   '-entity', 'allegro_hand',
-                   '-x', '0.0', '-y', '0.0', '-z', '0.0',
-                   ],
-        output='screen')
-
-    launch_description.add_action(spawn_model)
-    launch_description.add_action(OpaqueFunction(function=rviz_setup))
-
-    return
 
 
 def get_model_paths(packages_names):
@@ -117,9 +71,62 @@ def get_model_paths(packages_names):
     return model_paths
 
 
+def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
+    model_path = ''
+
+    model_path = '/usr/share/gazebo-11/models'
+
+    if 'GAZEBO_MODEL_PATH' in environ:
+        model_path += pathsep+environ['GAZEBO_MODEL_PATH']
+
+    robot_state_publisher = include_scoped_launch_py_description(
+        pkg_name='allegro_hand_simulation',
+        paths=['launch', 'robot_state_publisher.launch.py'],
+        launch_arguments={
+            "use_sim_time": 'true'
+        })
+
+    spawn_model = include_launch_py_description(
+        'allegro_hand_simulation', ['launch', 'allegro_spawn.launch.py'])
+
+    allegro_hand_controllers = include_launch_py_description(
+        pkg_name='allegro_hand_controller_configuration',
+        paths=['launch', 'allegro_hand_controller.launch.py'])
+
+    joint_state_broadcaster_launch = include_launch_py_description(
+        pkg_name='allegro_hand_controller_configuration',
+        paths=['launch', 'joint_state_broadcaster.launch.py'])
+
+    packages = ['allegro_hand_description']
+    model_path += pathsep + get_model_paths(packages)
+
+    if 'GAZEBO_MODEL_PATH' in environ:
+        model_path += pathsep + environ['GAZEBO_MODEL_PATH']
+
+    gazebo_model_path_env_var = SetEnvironmentVariable(
+        'GAZEBO_MODEL_PATH', model_path)
+
+    gazebo = include_scoped_launch_py_description(
+        pkg_name='gazebo_ros',
+        paths=['launch', 'gazebo.launch.py'],
+        env_vars=[gazebo_model_path_env_var],
+        launch_arguments={
+            "model_paths": packages,
+            "resource_paths": packages,
+        })
+
+    ld.add_action(gazebo)
+    ld.add_action(robot_state_publisher)
+    ld.add_action(spawn_model)
+    ld.add_action(allegro_hand_controllers)
+    ld.add_action(joint_state_broadcaster_launch)
+    ld.add_action(OpaqueFunction(function=rviz_setup))
+
+
 def generate_launch_description():
-    # Create the launch description and populate
+
     ld = LaunchDescription()
+
     launch_arguments = LaunchArguments()
 
     launch_arguments.add_to_launch_description(ld)

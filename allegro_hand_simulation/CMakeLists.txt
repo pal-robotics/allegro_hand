@@ -9,6 +9,27 @@ ament_auto_find_build_dependencies()
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
+
+  # allegro_test
+  ament_add_gtest_executable(allegro_gazebo_test
+    test/allegro_gazebo_test.cpp
+  )
+  ament_target_dependencies(allegro_gazebo_test
+    launch_testing_ament_cmake
+    rclcpp
+    sensor_msgs
+    gazebo_msgs
+    rcl_interfaces
+  )
+
+  install(
+    TARGETS allegro_gazebo_test
+    DESTINATION share/${PROJECT_NAME}/test
+  )
+
+  add_launch_test(
+    test/allegro_gazebo_test.launch.py
+  )
 endif()
 
 ament_auto_package(INSTALL_TO_SHARE launch config)

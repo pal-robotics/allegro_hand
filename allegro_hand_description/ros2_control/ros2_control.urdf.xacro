@@ -32,7 +32,7 @@
       </hardware>
 
       <!-- allegro-hand -->
-      <xacro:ros2_control_allegro_hand name="gripper_left" reduction="1.0" />
+      <xacro:ros2_control_allegro_hand name="gripper" reduction="1.0" />
 
     </ros2_control>
   </xacro:macro>
