@@ -72,12 +72,8 @@ def get_model_paths(packages_names):
 
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
-    model_path = ''
 
     model_path = '/usr/share/gazebo-11/models'
-
-    if 'GAZEBO_MODEL_PATH' in environ:
-        model_path += pathsep+environ['GAZEBO_MODEL_PATH']
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',
