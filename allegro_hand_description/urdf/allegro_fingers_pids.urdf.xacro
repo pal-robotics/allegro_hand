@@ -40,7 +40,6 @@
             <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_1_joint"/>
             <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_2_joint"/>
             <xacro:underactuated_finger name="${name}_finger_${finger_num}_flexor_3_joint"/>
-            <xacro:underactuated_finger name="${name}_finger_${finger_num}_tip_joint"/>
         </plugin>
         </gazebo>
     </xacro:macro>
