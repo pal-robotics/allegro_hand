@@ -39,6 +39,11 @@ class LaunchArguments(LaunchArgumentsBase):
         choices=['true', 'false'],
         description="Specify if rviz needs to be launched")
 
+    use_sim_time: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='use_sim_time',
+        default_value='true',
+        description='Use simulation time')
+
 
 def rviz_setup(context, *args, **kwargs):
     rviz_launch = read_launch_argument('rviz', context)
@@ -79,11 +84,14 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         pkg_name='allegro_hand_simulation',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
-            "use_sim_time": 'true'
+            "use_sim_time": launch_args.use_sim_time
         })
     play_motion2 = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',
-        paths=['launch', 'play_motion.launch.py']
+        paths=['launch', 'play_motion2.launch.py'],
+        launch_arguments={
+            "use_sim_time": launch_args.use_sim_time
+        }
     )
     spawn_model = include_launch_py_description(
         'allegro_hand_simulation', ['launch', 'allegro_spawn.launch.py'])
