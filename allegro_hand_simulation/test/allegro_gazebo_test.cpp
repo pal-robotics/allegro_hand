@@ -13,6 +13,9 @@
 // limitations under the License.
 
 #include <gtest/gtest.h>
+#include <iostream>
+#include <string>
+#include <chrono>
 
 #include "rclcpp/executors.hpp"
 #include "rclcpp/node.hpp"
@@ -22,12 +25,28 @@
 #include "rclcpp/wait_for_message.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
 #include "trajectory_msgs/msg/joint_trajectory_point.hpp"
+#include "std_msgs/msg/string.hpp"
+#include "play_motion2_msgs/srv/is_motion_ready.hpp"
+#include "play_motion2_msgs/action/play_motion2.hpp"
+#include "rclcpp_action/create_client.hpp"
+
 
 using namespace std::chrono_literals;
 using ListParameters = rcl_interfaces::srv::ListParameters;
+using IsMotionReady = play_motion2_msgs::srv::IsMotionReady;
+using PlayMotion2 = play_motion2_msgs::action::PlayMotion2;
+using GoalHandlePM2 = rclcpp_action::ClientGoalHandle<PlayMotion2>::SharedPtr;
+using FutureGoalHandlePM2 = std::shared_future<GoalHandlePM2>;
+
 
 const auto kTimeout = 10s;
 const double kMaxAbsError = 0.02;
+
+enum play_motion_state
+{
+  AVAILABLE,
+  BUSY,
+};
 
 bool check_topic_exists(const std::string & topic_name)
 {
@@ -35,55 +54,65 @@ bool check_topic_exists(const std::string & topic_name)
   auto topics = node_2->get_topic_names_and_types();
   for (const auto & topic : topics) {
     if (topic.first == topic_name) {
-      std::cout << topic.first;
       return true;
     }
   }
   return false;
 }
 
-void open_hand() {}
-void close_hand(rclcpp::Node::SharedPtr node, sensor_msgs::msg::JointState & joint_states)
+void wait_close_hand(
+  rclcpp::Node::SharedPtr node,
+  rclcpp::Client<IsMotionReady>::SharedPtr client,
+  play_motion_state state
+)
 {
-  auto publisher_ =
-    node->create_publisher<trajectory_msgs::msg::JointTrajectory>("joint_trajectory", 10);
-  auto timer_ = node->create_wall_timer(
-    1s, [publisher_, node]() {
-      auto msg = std::make_shared<trajectory_msgs::msg::JointTrajectory>();
-      msg->header.stamp = node->now();
-      msg->joint_names = {"gripper_thumb_rotatory_joint", "gripper_thumb_flexor_1_joint",
-        "gripper_thumb_flexor_2_joint", "gripper_thumb_flexor_3_joint",
-        "gripper_finger_1_rotatory_joint", "gripper_finger_1_flexor_1_joint",
-        "gripper_finger_1_flexor_2_joint", "gripper_finger_1_flexor_3_joint",
-        "gripper_finger_2_rotatory_joint", "gripper_finger_2_flexor_1_joint",
-        "gripper_finger_2_flexor_2_joint", "gripper_finger_2_flexor_3_joint",
-        "gripper_finger_3_rotatory_joint", "gripper_finger_3_flexor_1_joint",
-        "gripper_finger_3_flexor_2_joint", "gripper_finger_3_flexor_3_joint"};
+  RCLCPP_INFO_EXPRESSION(
+    node->get_logger(), state == play_motion_state::BUSY, "waiting for state BUSY");
+  RCLCPP_INFO_EXPRESSION(
+    node->get_logger(), state == play_motion_state::AVAILABLE, "waiting for state AVAILABLE");
 
-      auto point = std::make_shared<trajectory_msgs::msg::JointTrajectoryPoint>();
-      point->positions = {0.7};
-      // point->velocities = {0.0, 0.0, 0.0};
-      // point->accelerations = {0.0, 0.0, 0.0};
+  auto request = std::make_shared<IsMotionReady::Request>();
+  request->motion_key = "close_hand";
+  bool timeout = false;
+  bool play_motion_state = state;
+  auto start_time = node->now();
+  do {
+    auto future_result = client->async_send_request(request);
+    if (rclcpp::spin_until_future_complete(
+        node, future_result,
+        kTimeout) == rclcpp::FutureReturnCode::SUCCESS)
+    {
+      switch (state) {
+        case play_motion_state::AVAILABLE:
+          play_motion_state = future_result.get()->is_ready;
+          break;
+        case play_motion_state::BUSY:
+          play_motion_state = !future_result.get()->is_ready;
+          break;
+      }
+    }
+    timeout = node->now() - start_time > 10s;
+    // sleep to avoid spamming many messages of play_motion2
+    std::this_thread::sleep_for(100ms);
+  } while (!timeout && !play_motion_state);
 
-      point->time_from_start = rclcpp::Duration(1, 0);
-
-      msg->points.push_back(*point);
-
-      publisher_->publish(*msg);
-      RCLCPP_INFO(node->get_logger(), "Published joint trajectory message");
-    });
+  ASSERT_FALSE(timeout) << "Timeout while waiting for play_motion2 state";
+}
+void check_desired_position(
+  const sensor_msgs::msg::JointState & joint_states, std::string joint,
+  float expected)
+{
+  auto position = std::distance(
+    joint_states.name.cbegin(),
+    std::find(joint_states.name.cbegin(), joint_states.name.cend(), joint));
+  ASSERT_NEAR(joint_states.position.at(position), expected, kMaxAbsError);
 }
 
 void check_open_position(
   const sensor_msgs::msg::JointState & joint_states)
 {
-  auto position =
-    std::distance(
-    joint_states.name.cbegin(),
-    std::find(
-      joint_states.name.cbegin(), joint_states.name.cend(),
-      "gripper_thumb_rotatory_joint"));
-  ASSERT_NEAR(joint_states.position.at(position), 0.463, kMaxAbsError);
+  check_desired_position(joint_states, "gripper_thumb_rotatory_joint", 0.46);
+
   auto joint_names = {"gripper_thumb_flexor_1_joint",
     "gripper_thumb_flexor_2_joint", "gripper_thumb_flexor_3_joint",
     "gripper_finger_1_rotatory_joint", "gripper_finger_1_flexor_1_joint",
@@ -95,45 +124,52 @@ void check_open_position(
 
   auto point = trajectory_msgs::msg::JointTrajectoryPoint();
   point.positions.resize(joint_states.position.size());
-  for (size_t i = 0; i < joint_states.position.size(); ++i) {
-    point.positions[i] = joint_states.position[i];
-    // point.velocities.push_back(0.0); // Assuming zero velocity for now
-    // point.accelerations.push_back(0.0); // Assuming zero acceleration for now
-  }
-  point.time_from_start = rclcpp::Duration(1, 0);
-  // msg->points.push_back(point);
 
-  // publisher->publish(*msg);
+  for (const auto & joint : joint_names) {
+    check_desired_position(joint_states, joint, 0.0);
+  }
 }
 
 void check_close_position(
   const sensor_msgs::msg::JointState & joint_states)
 {
-  auto position =
-    std::distance(
-    joint_states.name.cbegin(),
-    std::find(
-      joint_states.name.cbegin(), joint_states.name.cend(),
-      "gripper_thumb_rotatory_joint"));
-  ASSERT_NEAR(joint_states.position.at(position), 0.463, kMaxAbsError);
-  auto joint_names = {"gripper_thumb_flexor_1_joint",
-    "gripper_thumb_flexor_2_joint", "gripper_thumb_flexor_3_joint",
-    "gripper_finger_1_rotatory_joint", "gripper_finger_1_flexor_1_joint",
-    "gripper_finger_1_flexor_2_joint", "gripper_finger_1_flexor_3_joint",
-    "gripper_finger_2_rotatory_joint", "gripper_finger_2_flexor_1_joint",
-    "gripper_finger_2_flexor_2_joint", "gripper_finger_2_flexor_3_joint",
-    "gripper_finger_3_rotatory_joint", "gripper_finger_3_flexor_1_joint",
-    "gripper_finger_3_flexor_2_joint", "gripper_finger_3_flexor_3_joint"};
-  // for (const auto & joint : joint_names) {
-  //   auto positions =
-  //     std::distance(
-  //     joint_states.name.cbegin(),
-  //     std::find(
-  //       joint_states.name.cbegin(), joint_states.name.cend(), joint));
-  //   ASSERT_NEAR(joint_states.position.at(positions), 0.0, kMaxAbsError);
-  // }
+  std::string joint = "gripper_thumb_rotatory_joint";
+  check_desired_position(joint_states, joint, 0.463);
+  joint = "gripper_thumb_flexor_1_joint";
+  check_desired_position(joint_states, joint, 1);
+  joint = "gripper_thumb_flexor_2_joint";
+  check_desired_position(joint_states, joint, 1.63);
+  joint = "gripper_thumb_flexor_3_joint";
+  check_desired_position(joint_states, joint, 1.23);
+  for (int i = 1; i < 4; i++) {
+    joint = "gripper_finger_" + std::to_string(i) + "_rotatory_joint";
+    check_desired_position(joint_states, joint, 0.0);
+    joint = "gripper_finger_" + std::to_string(i) + "_flexor_1_joint";
+    check_desired_position(joint_states, joint, 1.6);
+    joint = "gripper_finger_" + std::to_string(i) + "_flexor_2_joint";
+    check_desired_position(joint_states, joint, 1.0);
+    joint = "gripper_finger_" + std::to_string(i) + "_flexor_3_joint";
+    check_desired_position(joint_states, joint, 0.0);
+  }
 }
 
+void play_motion_hand(rclcpp::Node::SharedPtr node, std::string motion)
+{
+  auto play_motion_client = rclcpp_action::create_client<play_motion2_msgs::action::PlayMotion2>(
+    node,
+    "play_motion2");
+  ASSERT_TRUE(play_motion_client->wait_for_action_server(kTimeout)) <<
+    "Timeout while waiting for play_motion2 action";
+  auto pm2_goal = PlayMotion2::Goal();
+  pm2_goal.motion_name = motion;
+  pm2_goal.skip_planning = true;
+  FutureGoalHandlePM2 goal_handle_future = play_motion_client->async_send_goal(pm2_goal);
+
+  ASSERT_EQ(
+    rclcpp::spin_until_future_complete(
+      node, goal_handle_future,
+      kTimeout), rclcpp::FutureReturnCode::SUCCESS);
+}
 
 TEST(AllegroTest, CheckFirstPosition)
 {
@@ -157,21 +193,34 @@ TEST(AllegroTest, CheckFirstPosition)
 TEST(AllegroTest, CheckMotions)
 {
   const auto node = rclcpp::Node::make_shared("allegro_test_motions");
-  auto client = node->create_client<ListParameters>(
-    "/gazebo/list_parameters");
-  ASSERT_TRUE(client->wait_for_service(kTimeout));
-
+  auto client = node->create_client<IsMotionReady>(
+    "play_motion2/is_motion_ready");
   sensor_msgs::msg::JointState joint_states;
+  ASSERT_TRUE(client->wait_for_service(kTimeout));
   ASSERT_TRUE(
     rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
       joint_states,
       node, "/joint_states", kTimeout));
-  std::cout << joint_states.position[0];
-  close_hand(node, joint_states);
-  check_close_position(joint_states); //TODO
-  open_hand();  //TODO
+  ASSERT_TRUE(client->wait_for_service(kTimeout));
+  wait_close_hand(node, client, play_motion_state::AVAILABLE);
+
+  play_motion_hand(node, "close_hand");
+  wait_close_hand(node, client, play_motion_state::BUSY);
+  wait_close_hand(node, client, play_motion_state::AVAILABLE);
+  rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
+    joint_states,
+    node, "/joint_states", kTimeout);
+  check_close_position(joint_states);
+
+  play_motion_hand(node, "open_hand");
+  wait_close_hand(node, client, play_motion_state::BUSY);
+  wait_close_hand(node, client, play_motion_state::AVAILABLE);
+  rclcpp::wait_for_message<sensor_msgs::msg::JointState>(
+    joint_states,
+    node, "/joint_states", kTimeout);
   check_open_position(joint_states);
 }
+
 
 int main(int argc, char * argv[])
 {
