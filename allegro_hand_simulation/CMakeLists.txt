@@ -20,6 +20,8 @@ if(BUILD_TESTING)
     sensor_msgs
     gazebo_msgs
     rcl_interfaces
+    play_motion2_msgs
+    play_motion2
   )
 
   install(
