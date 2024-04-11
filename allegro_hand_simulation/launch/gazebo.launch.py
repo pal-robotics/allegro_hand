@@ -39,6 +39,11 @@ class LaunchArguments(LaunchArgumentsBase):
         choices=['true', 'false'],
         description="Specify if rviz needs to be launched")
 
+    use_sim_time: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='use_sim_time',
+        default_value='True',
+        description='Use simulation time')
+
 
 def rviz_setup(context, *args, **kwargs):
     rviz_launch = read_launch_argument('rviz', context)
@@ -72,20 +77,22 @@ def get_model_paths(packages_names):
 
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
-    model_path = ''
-
+    # default models path needed to find the gazebo models
     model_path = '/usr/share/gazebo-11/models'
-
-    if 'GAZEBO_MODEL_PATH' in environ:
-        model_path += pathsep+environ['GAZEBO_MODEL_PATH']
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
-            "use_sim_time": 'true'
+            "use_sim_time": launch_args.use_sim_time
         })
-
+    play_motion2 = include_scoped_launch_py_description(
+        pkg_name='allegro_hand_simulation',
+        paths=['launch', 'play_motion2.launch.py'],
+        launch_arguments={
+            "use_sim_time": launch_args.use_sim_time
+        }
+    )
     spawn_model = include_launch_py_description(
         'allegro_hand_simulation', ['launch', 'allegro_spawn.launch.py'])
 
@@ -118,6 +125,7 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     ld.add_action(gazebo)
     ld.add_action(robot_state_publisher)
     ld.add_action(spawn_model)
+    ld.add_action(play_motion2)
     ld.add_action(allegro_hand_controllers)
     ld.add_action(joint_state_broadcaster_launch)
     ld.add_action(OpaqueFunction(function=rviz_setup))

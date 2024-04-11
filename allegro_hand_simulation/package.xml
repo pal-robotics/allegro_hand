@@ -32,6 +32,8 @@
     <test_depend>rclcpp</test_depend>
     <test_depend>rcl_interfaces</test_depend>
     <test_depend>pal_gazebo_plugins</test_depend>
+    <test_depend>play_motion2_msgs</test_depend>
+    <test_depend>play_motion2</test_depend>
 
     <export>
         <build_type>ament_cmake</build_type>

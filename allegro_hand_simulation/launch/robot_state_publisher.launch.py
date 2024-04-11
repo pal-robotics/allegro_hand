@@ -21,7 +21,7 @@ from launch_pal.arg_utils import LaunchArgumentsBase
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch import LaunchDescription
-from launch_pal.arg_utils import read_launch_argument
+from launch_pal.arg_utils import read_launch_argument, CommonArgs
 
 
 from pathlib import Path
@@ -32,11 +32,7 @@ from launch_ros.actions import Node
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
 
-    use_sim_time: DeclareLaunchArgument = DeclareLaunchArgument(
-        name='use_sim_time',
-        default_value='false',
-        choices=['true', 'false'],
-        description='Use simulation time')
+    use_sim_time: DeclareLaunchArgument = CommonArgs.use_sim_time
 
 
 def launch_setup(context, *args, **kwargs):

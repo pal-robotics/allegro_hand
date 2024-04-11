@@ -24,7 +24,6 @@ from launch_pal.include_utils import include_scoped_launch_py_description
 
 def generate_test_description():
     allegro_hand_dir = get_package_share_directory('allegro_hand_simulation')
-
     launch_allegro_gazebo = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',
         paths=['launch', 'gazebo.launch.py'],
@@ -32,6 +31,7 @@ def generate_test_description():
             "gui": 'false'
         }
     )
+
     allegro_hand_test = launch_testing.actions.GTest(
         path=os.path.join(allegro_hand_dir, 'test', 'allegro_gazebo_test'),
         output='screen')
