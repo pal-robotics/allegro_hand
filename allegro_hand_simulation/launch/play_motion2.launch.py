@@ -18,16 +18,13 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_pal.include_utils import include_scoped_launch_py_description
 from launch.actions import DeclareLaunchArgument
-from launch_pal.arg_utils import LaunchArgumentsBase
+from launch_pal.arg_utils import LaunchArgumentsBase, CommonArgs
 
 
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
 
-    use_sim_time: DeclareLaunchArgument = DeclareLaunchArgument(
-        name='use_sim_time',
-        default_value='False',
-        description='Use simulation time')
+    use_sim_time: DeclareLaunchArgument = CommonArgs.use_sim_time
 
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):

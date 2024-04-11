@@ -41,7 +41,7 @@ class LaunchArguments(LaunchArgumentsBase):
 
     use_sim_time: DeclareLaunchArgument = DeclareLaunchArgument(
         name='use_sim_time',
-        default_value='true',
+        default_value='True',
         description='Use simulation time')
 
 
