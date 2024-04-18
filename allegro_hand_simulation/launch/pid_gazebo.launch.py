@@ -21,52 +21,23 @@ from ament_index_python.packages import get_package_prefix
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
-from launch.actions import OpaqueFunction
-from launch.substitutions import PathJoinSubstitution
 from launch_pal.include_utils import include_scoped_launch_py_description
-from launch_pal.arg_utils import LaunchArgumentsBase, read_launch_argument
+from launch_pal.arg_utils import LaunchArgumentsBase
 from launch_pal.include_utils import include_launch_py_description
-from launch_ros.substitutions import FindPackageShare
-from launch_ros.actions import Node
 
 
 @dataclass(frozen=True)
 class LaunchArguments(LaunchArgumentsBase):
-
-    # rviz: DeclareLaunchArgument = DeclareLaunchArgument(
-    #     name='rviz',
-    #     default_value='false',
-    #     choices=['true', 'false'],
-    #     description="Specify if rviz needs to be launched")
 
     use_sim_time: DeclareLaunchArgument = DeclareLaunchArgument(
         name='use_sim_time',
         default_value='True',
         description='Use simulation time')
 
-
     pid_controllers: DeclareLaunchArgument = DeclareLaunchArgument(
         name='pid_controllers',
         default_value='true',
         choices=['true', 'false'])
-
-
-# def rviz_setup(context, *args, **kwargs):
-#     rviz_launch = read_launch_argument('rviz', context)
-#     actions = []
-#     if rviz_launch == 'true':
-#         rviz_config_file = PathJoinSubstitution(
-#             [FindPackageShare('allegro_hand_simulation'), 'config', 'allegro_hand.rviz'])
-
-#         start_rviz_cmd = Node(
-#             package='rviz2',
-#             executable='rviz2',
-#             name='rviz2',
-#             arguments=['-d', rviz_config_file],
-#             output='screen')
-#         actions.append(start_rviz_cmd)
-    
-#     return actions
 
 
 def get_model_paths(packages_names):
@@ -123,13 +94,12 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
             "model_paths": packages,
             "resource_paths": packages,
         })
-    
+
     ld.add_action(gazebo)
     ld.add_action(robot_state_publisher)
     ld.add_action(spawn_model)
     ld.add_action(allegro_hand_controllers)
     ld.add_action(joint_state_broadcaster_launch)
-    # ld.add_action(OpaqueFunction(function=rviz_setup))
 
 
 def generate_launch_description():

@@ -39,8 +39,8 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='false',
         choices=['true', 'false'])
 
+
 def launch_setup(context, *args, **kwargs):
-    controllers = read_launch_argument('pid_controllers', context)
 
     robot_description = {'robot_description': load_xacro(
         Path(os.path.join(
