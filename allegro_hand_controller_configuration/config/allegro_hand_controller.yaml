@@ -21,10 +21,32 @@ ${EE_SIDE_PREFIX}_controller:
       - ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint
       - ${EE_SIDE_PREFIX}_finger_3_flexor_2_joint
       - ${EE_SIDE_PREFIX}_finger_3_flexor_3_joint
+    command_joints:
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_thumb_rotatory_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_thumb_flexor_1_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_thumb_flexor_2_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_thumb_flexor_3_joint
+
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_1_rotatory_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_1_flexor_1_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_1_flexor_2_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_1_flexor_3_joint
+
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_2_rotatory_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_2_flexor_1_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_2_flexor_2_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_2_flexor_3_joint
+
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_3_rotatory_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_3_flexor_1_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_3_flexor_2_joint
+      - gripper_controller_pids/${EE_SIDE_PREFIX}_finger_3_flexor_3_joint
     command_interfaces:
       - position
+      - velocity
     state_interfaces:
       - position
+      - velocity
 
     constraints:
       goal_time: 0.6
