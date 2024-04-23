@@ -94,13 +94,18 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
             "model_paths": packages,
             "resource_paths": packages,
         })
+    allegro_hand_controllers_jtc = include_launch_py_description(
+        pkg_name='allegro_hand_controller_configuration',
+        paths=['launch', 'allegro_hand_controller.launch.py'])
+
+
 
     ld.add_action(gazebo)
     ld.add_action(robot_state_publisher)
     ld.add_action(spawn_model)
     ld.add_action(allegro_hand_controllers)
     ld.add_action(joint_state_broadcaster_launch)
-
+    ld.add_action(allegro_hand_controllers_jtc)
 
 def generate_launch_description():
 

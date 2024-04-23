@@ -66,7 +66,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.57 + joint_safety_margin}"
                    upper="${0.57 - joint_safety_margin}"/>
-            <dynamics damping="3" friction="10"/>
+            <xacro:dynamics_allegro/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_flexor_1_link">
@@ -99,7 +99,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.296 + joint_safety_margin}"
                    upper="${1.71 - joint_safety_margin}"/>
-            <dynamics damping="3" friction="5"/>
+            <xacro:dynamics_allegro/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_flexor_2_link">
@@ -132,7 +132,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.274 + joint_safety_margin}"
                    upper="${1.809 - joint_safety_margin}"/>
-            <dynamics damping="8" friction="10"/>
+            <xacro:dynamics_allegro/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_flexor_3_link">
@@ -165,7 +165,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.327 + joint_safety_margin}"
                    upper="${1.718 - joint_safety_margin}"/>
-            <dynamics damping="10" friction="12"/>
+            <xacro:dynamics_allegro/>
         </joint>
 
         <link name="${name}_finger_${finger_num}_tip_link">
@@ -196,7 +196,7 @@
             <child link="${name}_finger_${finger_num}_tip_link"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_z-fingerTip_r}"/>
         </joint> 
-        <xacro:fingers_pids name="${name}" finger_num="${finger_num}"/>
+        <!-- <xacro:fingers_pids name="${name}" finger_num="${finger_num}"/> -->
     </xacro:macro>
 
     <!-- THUMB MACRO -->
@@ -232,10 +232,10 @@
             <child link="${name}_thumb_rotatory_link"/>
             <xacro:insert_block name="origin"/>
             <axis xyz="${-reflect} 0 0"/>
-            <limit effort="15" velocity="7"
+            <limit effort="0.1" velocity="0.1"
                    lower="${0.363 + joint_safety_margin}"
                    upper="${1.496 - joint_safety_margin}"/>
-            <dynamics damping="3" friction="10"/>
+            <dynamics damping="0.11" friction="0.1"/>
         </joint>
 
         <link name="${name}_thumb_flexor_1_link">
@@ -270,7 +270,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.205 + joint_safety_margin}"
                    upper="${1.263 - joint_safety_margin}"/>
-            <dynamics damping="3" friction="5"/>
+            <xacro:dynamics_allegro/>
         </joint>
 
         <link name="${name}_thumb_flexor_2_link">
@@ -304,7 +304,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.289 + joint_safety_margin}"
                    upper="${1.744 - joint_safety_margin}"/>
-            <dynamics damping="3" friction="10"/>
+            <dynamics damping="0.2" friction="0.1"/>
         </joint>
 
         <link name="${name}_thumb_flexor_3_link">
@@ -338,7 +338,7 @@
             <limit effort="15" velocity="7"
                    lower="${-0.262 + joint_safety_margin}"
                    upper="${1.819 - joint_safety_margin}"/>
-            <dynamics damping="3" friction="10"/>
+            <xacro:dynamics_allegro/>
         </joint>
 
         <link name="${name}_thumb_finger_tip_link"> 
@@ -368,7 +368,12 @@
             <child link="${name}_thumb_finger_tip_link"/>
             <origin rpy="0 0 0" xyz="0 0 ${link3_t_z-fingerTip_r}"/>
         </joint>
-        <xacro:thumb_pids name="${name}"/>
+        <!-- <xacro:thumb_pids name="${name}"/> -->
     </xacro:macro>
     <!-- END THUMB MACRO -->
+
+    <xacro:macro name="dynamics_allegro">
+        <dynamics damping="1" friction="10"/>
+    </xacro:macro>
+
 </robot>
