@@ -55,14 +55,13 @@ def setup_controller_configuration(context: LaunchContext):
     if side:
         ee_prefix = f"gripper_{side}"
 
-    controller_name = f"{ee_prefix}_controller_pids"
+    controller_name = f"{ee_prefix}_controller_pids {ee_prefix}_controller"
     remappings = {"EE_SIDE_PREFIX": ee_prefix}
     param_file = os.path.join(
         get_package_share_directory('allegro_hand_controller_configuration'),
-        'config', 'pid_controller_params.yaml')
+        'config', 'allegro_hand_controller_pids.yaml')
 
     parsed_yaml = parse_parametric_yaml(source_files=[param_file], param_rewrites=remappings)
-
     return [SetLaunchConfiguration('controller_name', controller_name),
             SetLaunchConfiguration('controller_config', parsed_yaml)]
 
