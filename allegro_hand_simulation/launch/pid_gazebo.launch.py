@@ -69,10 +69,6 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     spawn_model = include_launch_py_description(
         'allegro_hand_simulation', ['launch', 'allegro_spawn.launch.py'])
 
-    allegro_hand_controllers = include_launch_py_description(
-        pkg_name='allegro_hand_controller_configuration',
-        paths=['launch', 'allegro_pid_controller.launch.py'])
-
     joint_state_broadcaster_launch = include_launch_py_description(
         pkg_name='allegro_hand_controller_configuration',
         paths=['launch', 'joint_state_broadcaster.launch.py'])
@@ -86,26 +82,36 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     gazebo_model_path_env_var = SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH', model_path)
 
+    # gazebo = include_scoped_launch_py_description(
+    #     pkg_name='gazebo_ros',
+    #     paths=['launch', 'gazebo.launch.py'],
+    #     env_vars=[gazebo_model_path_env_var],
+    #     launch_arguments={
+    #         "model_paths": packages,
+    #         "resource_paths": packages,
+    #     })
+
     gazebo = include_scoped_launch_py_description(
-        pkg_name='gazebo_ros',
-        paths=['launch', 'gazebo.launch.py'],
+        pkg_name='pal_gazebo_worlds',
+        paths=['launch', 'pal_gazebo.launch.py'],
         env_vars=[gazebo_model_path_env_var],
         launch_arguments={
+            "world_name": 'empty',
             "model_paths": packages,
             "resource_paths": packages,
         })
-    allegro_hand_controllers_jtc = include_launch_py_description(
+
+    allegro_hand_controllers = include_scoped_launch_py_description(
         pkg_name='allegro_hand_controller_configuration',
-        paths=['launch', 'allegro_hand_controller.launch.py'])
-
-
+        paths=['launch', 'allegro_hand_controllers.launch.py']
+    )
 
     ld.add_action(gazebo)
     ld.add_action(robot_state_publisher)
     ld.add_action(spawn_model)
     ld.add_action(allegro_hand_controllers)
     ld.add_action(joint_state_broadcaster_launch)
-    ld.add_action(allegro_hand_controllers_jtc)
+
 
 def generate_launch_description():
 
