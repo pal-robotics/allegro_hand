@@ -70,6 +70,10 @@ protected:
   std::shared_ptr<allegro_hand_driver::AllegroHandDriverInterface> driver_;
 
   std::string can_device_;
+  std::string joint_prefix_;
+
+  double velocity_placeholder_;
+  double effort_placeholder_;
 };
 
 }  // namespace allegro_hand_system

@@ -41,12 +41,16 @@ constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 constexpr auto kCanDeviceName = "can_device";
 constexpr auto kCanDevice = "can0";
 
-static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
+static const std::vector<std::string> kFingers = {"finger_1", "finger_2", "finger_3", "thumb"};
+static const std::vector<std::string> kJoints = {"rotatory", "flexor_1", "flexor_2", "flexor_3"};
 
 AllegroHandSystem::AllegroHandSystem()
 : node_(nullptr),
   driver_(nullptr),
-  can_device_(kCanDevice)
+  can_device_(kCanDevice),
+  joint_prefix_("gripper_"),
+  velocity_placeholder_(kNaN),
+  effort_placeholder_(kNaN)
 {
 }
 
@@ -107,13 +111,26 @@ std::vector<hardware_interface::StateInterface> AllegroHandSystem::export_state_
 
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
     for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
-      const auto joint_name = kFingerNames[finger_idx] + "_joint_" + std::to_string(joint_idx + 1);
+      const auto joint_name =
+        joint_prefix_ + kFingers[finger_idx] + "_" + kJoints[joint_idx] + "_joint";
 
       /// @note unfortunately, the StateInterface constructor does not allow for a const pointer
       auto * joint_state = const_cast<double *>(&hand_states[finger_idx][joint_idx]);
-      auto state = hardware_interface::StateInterface(joint_name, "position", joint_state);
 
-      states.push_back(std::move(state));
+      auto position_state = hardware_interface::StateInterface(joint_name, "position", joint_state);
+
+      /// @note allegro does not provide velocity or effort feedback, but we make up the interfaces
+      /// anyways since these are pretty standard and a lot of controllers expect them
+      auto velocity_state = hardware_interface::StateInterface(
+        joint_name, "velocity",
+        &velocity_placeholder_);
+      auto effort_state = hardware_interface::StateInterface(
+        joint_name, "effort",
+        &effort_placeholder_);
+
+      states.push_back(std::move(position_state));
+      states.push_back(std::move(velocity_state));
+      states.push_back(std::move(effort_state));
     }
   }
 
@@ -127,7 +144,8 @@ std::vector<hardware_interface::CommandInterface> AllegroHandSystem::export_comm
 
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
     for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
-      const auto joint_name = kFingerNames[finger_idx] + "_joint_" + std::to_string(joint_idx + 1);
+      const auto joint_name =
+        joint_prefix_ + kFingers[finger_idx] + "_" + kJoints[joint_idx] + "_joint";
 
       auto & joint_command = hand_commands[finger_idx][joint_idx];
 
