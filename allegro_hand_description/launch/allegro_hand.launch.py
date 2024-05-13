@@ -14,12 +14,18 @@
 
 from dataclasses import dataclass
 
-
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch_pal.include_utils import include_scoped_launch_py_description
 from launch_pal.arg_utils import LaunchArgumentsBase
 from launch_pal.include_utils import include_launch_py_description
+from launch.actions import DeclareLaunchArgument, LogInfo, RegisterEventHandler
+from launch.event_handlers import OnProcessExit
+
+from launch_ros.substitutions import FindPackageShare
+from launch_ros.actions import Node
+
 
 
 @dataclass(frozen=True)
@@ -54,8 +60,28 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         pkg_name='allegro_hand_controller_configuration',
         paths=['launch', 'allegro_hand_chain_controllers.launch.py']
     )
+
+    controller_manager_config = PathJoinSubstitution(
+        [FindPackageShare(['allegro_hand_controller_configuration']),
+         'config', 'controller_manager_cfg.yaml'])
+
+
+    # ros2 control node
+    control_node = Node(
+        package='controller_manager',
+        executable='ros2_control_node',
+        parameters=[controller_manager_config],
+        emulate_tty=True,
+        output={
+            'stdout': 'screen',
+            'stderr': 'screen',
+        },
+        remappings=[('~/robot_description', '/robot_description')]
+    )
+
     ld.add_action(robot_state_publisher)
     ld.add_action(allegro_hand_controllers)
+    ld.add_action(control_node)
     ld.add_action(joint_state_broadcaster_launch)
 
 
