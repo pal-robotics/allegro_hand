@@ -230,7 +230,7 @@ void AllegroHandSystemTest::test_export_command_interfaces()
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
     for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
       auto command_value = 1.0 + finger_idx * allegro_hand_driver::kNumJoints + joint_idx;
-      ASSERT_EQ(torque_commands[finger_idx][joint_idx].value(), command_value);
+      ASSERT_EQ(torque_commands[finger_idx][joint_idx], command_value);
     }
   }
 }

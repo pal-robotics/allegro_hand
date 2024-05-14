@@ -44,7 +44,7 @@ public:
   using FingerStatus = std::array<double, kNumJoints>;
   using HandStatus = std::array<FingerStatus, kNumFingers>;
 
-  using FingerCommands = std::array<std::optional<double>, kNumJoints>;
+  using FingerCommands = std::array<double, kNumJoints>;
   using HandCommands = std::array<FingerCommands, kNumFingers>;
 
 public:

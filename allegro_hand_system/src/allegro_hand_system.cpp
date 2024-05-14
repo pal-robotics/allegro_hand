@@ -147,16 +147,9 @@ std::vector<hardware_interface::CommandInterface> AllegroHandSystem::export_comm
       const auto joint_name =
         joint_prefix_ + kFingers[finger_idx] + "_" + kJoints[joint_idx] + "_joint";
 
-      auto & joint_command = hand_commands[finger_idx][joint_idx];
+      auto * joint_command = &hand_commands[finger_idx][joint_idx];
 
-      // force command to NaN if it has no value, otherwise we can not safely referece it below
-      if (!joint_command.has_value()) {
-        joint_command = kNaN;
-      }
-
-      auto command = hardware_interface::CommandInterface(
-        joint_name, "effort",
-        &joint_command.value());
+      auto command = hardware_interface::CommandInterface(joint_name, "effort", joint_command);
 
       commands.push_back(std::move(command));
     }
