@@ -43,8 +43,8 @@ ${EE_SIDE_PREFIX}_controller_pids:
       ${EE_SIDE_PREFIX}_finger_2_flexor_2_joint: {p: 1.0, i: 0.0, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
       ${EE_SIDE_PREFIX}_finger_2_flexor_3_joint: {p: 1.0, i: 0.0, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
 
-      ${EE_SIDE_PREFIX}_finger_3_rotatory_joint: {p: 1.0, i: 0.0, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint: {p: 1.0, i: 0.0, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
+      ${EE_SIDE_PREFIX}_finger_3_rotatory_joint: {p: 20.0, i: 0.001, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
+      ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint: {p: 1.0, i: 0.001, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
       ${EE_SIDE_PREFIX}_finger_3_flexor_2_joint: {p: 1.0, i: 0.0, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
       ${EE_SIDE_PREFIX}_finger_3_flexor_3_joint: {p: 1.0, i: 0.0, d: 0.1, i_clamp_max: 5.0, i_clamp_min: -5.0}
 

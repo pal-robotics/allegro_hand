@@ -14,18 +14,15 @@
 
 from dataclasses import dataclass
 
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import PathJoinSubstitution
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch_pal.include_utils import include_scoped_launch_py_description
 from launch_pal.arg_utils import LaunchArgumentsBase
 from launch_pal.include_utils import include_launch_py_description
-from launch.actions import DeclareLaunchArgument, LogInfo, RegisterEventHandler
-from launch.event_handlers import OnProcessExit
 
 from launch_ros.substitutions import FindPackageShare
 from launch_ros.actions import Node
-
 
 
 @dataclass(frozen=True)
@@ -64,7 +61,6 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     controller_manager_config = PathJoinSubstitution(
         [FindPackageShare(['allegro_hand_controller_configuration']),
          'config', 'controller_manager_cfg.yaml'])
-
 
     # ros2 control node
     control_node = Node(

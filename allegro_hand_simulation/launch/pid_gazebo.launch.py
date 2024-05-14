@@ -82,21 +82,11 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     gazebo_model_path_env_var = SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH', model_path)
 
-    # gazebo = include_scoped_launch_py_description(
-    #     pkg_name='gazebo_ros',
-    #     paths=['launch', 'gazebo.launch.py'],
-    #     env_vars=[gazebo_model_path_env_var],
-    #     launch_arguments={
-    #         "model_paths": packages,
-    #         "resource_paths": packages,
-    #     })
-
     gazebo = include_scoped_launch_py_description(
-        pkg_name='pal_gazebo_worlds',
-        paths=['launch', 'pal_gazebo.launch.py'],
+        pkg_name='gazebo_ros',
+        paths=['launch', 'gazebo.launch.py'],
         env_vars=[gazebo_model_path_env_var],
         launch_arguments={
-            "world_name": 'empty',
             "model_paths": packages,
             "resource_paths": packages,
         })

@@ -21,7 +21,7 @@
 
     <xacro:include filename="$(find allegro_hand_description)/urdf/allegro_hand.ros2_control.xacro" />
 
-    <ros2_control name="ros2_control_allegro_hand_system" type="system">
+    <ros2_control name="ros2_control_allegro_hand" type="system">
       <hardware>
         <xacro:if value="$(arg use_sim_time)">
           <plugin>gazebo_ros2_control/GazeboSystem</plugin>
