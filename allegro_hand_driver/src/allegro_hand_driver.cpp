@@ -184,12 +184,11 @@ void AllegroHandDriver::init_joint_data()
     });
 
   // invalidate all finger torque joints commands
-  /// @todo initialize to zero instead?
   std::for_each(
     hand_torque_commands_.begin(), hand_torque_commands_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
-          joint = kNaN;
+          joint = 0.0;
         });
     });
 

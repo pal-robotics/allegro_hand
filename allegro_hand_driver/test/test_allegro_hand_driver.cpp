@@ -171,7 +171,7 @@ void AllegroHandDriverTest::test_hand_torque_commands()
     ASSERT_EQ(command.size(), allegro_hand_driver::kNumJoints);
     for (const auto & joint : command) {
       // default value
-      ASSERT_TRUE(std::isnan(joint));
+      ASSERT_DOUBLE_EQ(joint, 0.0);
     }
   }
 }
@@ -215,7 +215,7 @@ void AllegroHandDriverTest::test_init_joint_data()
 
   for (const auto & finger : driver_->hand_torque_commands_) {
     for (const auto & joint : finger) {
-      ASSERT_TRUE(std::isnan(joint));
+      ASSERT_DOUBLE_EQ(joint, 0.0);
     }
   }
 
