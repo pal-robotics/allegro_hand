@@ -34,6 +34,11 @@ class LaunchArguments(LaunchArgumentsBase):
 
     use_sim_time: DeclareLaunchArgument = CommonArgs.use_sim_time
 
+    pid_controllers: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='pid_controllers',
+        default_value='false',
+        choices=['true', 'false'])
+
 
 def launch_setup(context, *args, **kwargs):
 
@@ -41,13 +46,15 @@ def launch_setup(context, *args, **kwargs):
         Path(os.path.join(
             get_package_share_directory('allegro_hand_description'), 'robots',
             'palm_hand_test.urdf.xacro')),
-        {'use_sim_time': read_launch_argument('use_sim_time', context)}
+        {'use_sim_time': read_launch_argument('use_sim_time', context),
+         'pid_controllers': read_launch_argument('pid_controllers', context)}
     )}
 
     rsp = Node(package='robot_state_publisher',
                executable='robot_state_publisher',
                output='both',
-               parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')},
+               parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time'),
+                            'pid_controllers': LaunchConfiguration('pid_controllers')},
                            robot_description])
     return [rsp]
 

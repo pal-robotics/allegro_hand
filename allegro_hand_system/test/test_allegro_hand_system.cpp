@@ -15,6 +15,7 @@
 #include "test_allegro_hand_system.hpp"
 
 #include <chrono>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -30,7 +31,7 @@
 #include "hardware_interface/hardware_info.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
 
-#include "rclcpp_lifecycle/rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
+#include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 
 #include "rclcpp/duration.hpp"
 #include "rclcpp/time.hpp"
@@ -66,7 +67,18 @@ using ::testing::_;
 
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
-static const std::vector<std::string> kFingerNames = {"index", "middle", "pinky", "thumb"};
+constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
+
+static const std::vector<std::string> kJoints =
+{
+  "finger_1_rotatory", "finger_1_flexor_1", "finger_1_flexor_2", "finger_1_flexor_3",
+  "finger_2_rotatory", "finger_2_flexor_1", "finger_2_flexor_2", "finger_2_flexor_3",
+  "finger_3_rotatory", "finger_3_flexor_1", "finger_3_flexor_2", "finger_3_flexor_3",
+  "thumb_rotatory", "thumb_flexor_1", "thumb_flexor_2", "thumb_flexor_3"
+};
+
+static const std::vector<std::string> kInterfaces = {"position", "velocity", "effort"};
+static const auto kNumInterfaces = kInterfaces.size();
 
 void AllegroHandSystemTest::SetUpTestCase()
 {
@@ -171,15 +183,24 @@ void AllegroHandSystemTest::test_export_state_interfaces()
 
   auto states = system_->export_state_interfaces();
 
-  ASSERT_EQ(states.size(), allegro_hand_driver::kTotalDegreesOfFreedom);
+  ASSERT_EQ(states.size(), allegro_hand_driver::kTotalDegreesOfFreedom * kNumInterfaces);
 
   for (auto i = 0u; i < states.size(); ++i) {
-    const auto interface_name = kFingerNames[i / allegro_hand_driver::kNumJoints] + "_joint_" +
-      std::to_string(i % allegro_hand_driver::kNumJoints + 1) + "/position";
-    const auto interface_value = 1.0 + i;
+    const auto interface_idx = i % kNumInterfaces;
 
-    ASSERT_EQ(states[i].get_name(), interface_name);
-    ASSERT_EQ(states[i].get_value(), interface_value);
+    // check states names
+    const auto interface_name =
+      "gripper_" + kJoints[i / kNumInterfaces] + "_joint" + "/" + kInterfaces[interface_idx];
+
+    ASSERT_EQ(states[i].get_name(), interface_name) << "i:" << i;
+
+    // only position interfaces have values
+    if (interface_idx == 0) {
+      const auto interface_value = 1.0 + (i / kNumInterfaces);
+      ASSERT_EQ(states[i].get_value(), interface_value) << "i:" << i;
+    } else {
+      ASSERT_TRUE(std::isnan(states[i].get_value()));
+    }
   }
 }
 
@@ -198,8 +219,7 @@ void AllegroHandSystemTest::test_export_command_interfaces()
 
   for (auto i = 0u; i < commands.size(); ++i) {
     // check commands names too
-    const auto interface_name = kFingerNames[i / allegro_hand_driver::kNumJoints] + "_joint_" +
-      std::to_string(i % allegro_hand_driver::kNumJoints + 1) + "/effort";
+    const auto interface_name = "gripper_" + kJoints[i] + "_joint" + "/effort";
     ASSERT_EQ(commands[i].get_name(), interface_name);
 
     // set commands using the hardare interfaces
@@ -210,7 +230,7 @@ void AllegroHandSystemTest::test_export_command_interfaces()
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
     for (auto joint_idx = 0u; joint_idx < allegro_hand_driver::kNumJoints; ++joint_idx) {
       auto command_value = 1.0 + finger_idx * allegro_hand_driver::kNumJoints + joint_idx;
-      ASSERT_EQ(torque_commands[finger_idx][joint_idx].value(), command_value);
+      ASSERT_EQ(torque_commands[finger_idx][joint_idx], command_value);
     }
   }
 }

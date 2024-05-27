@@ -44,6 +44,11 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='True',
         description='Use simulation time')
 
+    pid_controllers: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='pid_controllers',
+        default_value='false',
+        choices=['true', 'false'])
+
 
 def rviz_setup(context, *args, **kwargs):
     rviz_launch = read_launch_argument('rviz', context)
@@ -84,7 +89,8 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         pkg_name='allegro_hand_simulation',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
-            "use_sim_time": launch_args.use_sim_time
+            "use_sim_time": launch_args.use_sim_time,
+            "pid_controllers": launch_args.pid_controllers
         })
     play_motion2 = include_scoped_launch_py_description(
         pkg_name='allegro_hand_simulation',

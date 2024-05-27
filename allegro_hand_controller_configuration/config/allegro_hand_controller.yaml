@@ -21,6 +21,7 @@ ${EE_SIDE_PREFIX}_controller:
       - ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint
       - ${EE_SIDE_PREFIX}_finger_3_flexor_2_joint
       - ${EE_SIDE_PREFIX}_finger_3_flexor_3_joint
+
     command_interfaces:
       - position
     state_interfaces:

@@ -184,12 +184,11 @@ void AllegroHandDriver::init_joint_data()
     });
 
   // invalidate all finger torque joints commands
-  /// @todo initialize to zero instead?
   std::for_each(
     hand_torque_commands_.begin(), hand_torque_commands_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
-          joint.reset();
+          joint = 0.0;
         });
     });
 
@@ -199,7 +198,7 @@ void AllegroHandDriver::init_joint_data()
     hand_position_commands_.begin(), hand_position_commands_.end(), [](auto & finger) {
       std::for_each(
         finger.begin(), finger.end(), [](auto & joint) {
-          joint.reset();
+          joint = kNaN;
         });
     });
 }
@@ -425,16 +424,20 @@ void AllegroHandDriver::process_torque_commands()
   for (auto finger_index = 0u; finger_index < kNumFingers; ++finger_index) {
     const auto & finger = hand_torque_commands_[finger_index];
 
+    RCLCPP_INFO(
+      *logger_, "Torque commands for finger %i: %f, %f, %f, %f", finger_index,
+      finger[kJoint1], finger[kJoint2], finger[kJoint3], finger[kJoint4]);
+
+
     // check all joint commands values are valid
     if (std::all_of(
         finger.begin(), finger.end(), [](const auto & joint) {
-          return joint.has_value() && std::isfinite(joint.value());
+          return std::isfinite(joint);
         }))
     {
       protocol_->create_set_torque_finger_request(
         frame, device_id_, finger_index,
-        finger[kJoint1].value(), finger[kJoint2].value(),
-        finger[kJoint3].value(), finger[kJoint4].value());
+        finger[kJoint1], finger[kJoint2], finger[kJoint3], finger[kJoint4]);
       io_->write_frame(frame);
     }
   }
@@ -449,13 +452,12 @@ void AllegroHandDriver::process_position_commands()
     // check all joint commands values are valid
     if (std::all_of(
         finger.begin(), finger.end(), [](const auto & joint) {
-          return joint.has_value() && std::isfinite(joint.value());
+          return std::isfinite(joint);
         }))
     {
       protocol_->create_set_position_finger_request(
         frame, device_id_, finger_index,
-        finger[kJoint1].value(), finger[kJoint2].value(),
-        finger[kJoint3].value(), finger[kJoint4].value());
+        finger[kJoint1], finger[kJoint2], finger[kJoint3], finger[kJoint4]);
       io_->write_frame(frame);
     }
   }

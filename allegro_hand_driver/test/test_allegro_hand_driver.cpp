@@ -170,8 +170,8 @@ void AllegroHandDriverTest::test_hand_torque_commands()
   for (const auto & command : commands) {
     ASSERT_EQ(command.size(), allegro_hand_driver::kNumJoints);
     for (const auto & joint : command) {
-      // no value by default
-      ASSERT_FALSE(joint.has_value());
+      // default value
+      ASSERT_DOUBLE_EQ(joint, 0.0);
     }
   }
 }
@@ -184,8 +184,8 @@ void AllegroHandDriverTest::test_hand_position_commands()
   for (const auto & command : commands) {
     ASSERT_EQ(command.size(), allegro_hand_driver::kNumJoints);
     for (const auto & joint : command) {
-      // no value by default
-      ASSERT_FALSE(joint.has_value());
+      // default value
+      ASSERT_TRUE(std::isnan(joint));
     }
   }
 }
@@ -215,13 +215,13 @@ void AllegroHandDriverTest::test_init_joint_data()
 
   for (const auto & finger : driver_->hand_torque_commands_) {
     for (const auto & joint : finger) {
-      ASSERT_FALSE(joint.has_value());
+      ASSERT_DOUBLE_EQ(joint, 0.0);
     }
   }
 
   for (const auto & finger : driver_->hand_position_commands_) {
     for (const auto & joint : finger) {
-      ASSERT_FALSE(joint.has_value());
+      ASSERT_TRUE(std::isnan(joint));
     }
   }
 }

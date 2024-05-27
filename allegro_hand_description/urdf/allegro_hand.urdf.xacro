@@ -27,13 +27,13 @@
 
     <!--FINGERS-->
     <xacro:finger name="${name}" finger_num="1" parent= "${name}_palm_link">
-        <origin xyz="0 0.0435 -0.001542" rpy="-${5.0*deg_to_rad} 0 0"/>
+        <origin xyz="0 ${0.0435*reflect} -0.001542" rpy="${5.0*deg_to_rad*-reflect} 0 0"/>
     </xacro:finger>
     <xacro:finger name="${name}" finger_num="2" parent= "${name}_palm_link">
         <origin xyz="0 0 0.0007" rpy="0 0 0"/>
     </xacro:finger>
     <xacro:finger name="${name}" finger_num="3" parent= "${name}_palm_link">
-        <origin xyz="0 -0.0435 -0.001542" rpy="${5.0*deg_to_rad} 0 0"/>
+        <origin xyz="0 ${0.0435*-reflect} -0.001542" rpy="${5.0*deg_to_rad*reflect} 0 0"/>
     </xacro:finger>
     <!-- THUMB -->
     <xacro:thumb name="${name}" parent= "${name}_palm_link">
