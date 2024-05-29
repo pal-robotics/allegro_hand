@@ -503,6 +503,8 @@ void AllegroHandDriverTest::test_request_status()
 void AllegroHandDriverTest::test_process_servo_command_no_command()
 {
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(0);
+
+  driver_->servo_command_.reset();
   driver_->process_servo_command();
 }
 
@@ -513,6 +515,11 @@ void AllegroHandDriverTest::test_process_servo_command_servo_on()
 
   driver_->is_ready_ = true;
   ASSERT_TRUE(driver_->set_servo_on());
+  driver_->process_servo_command();
+
+  // force servo on while driver is not ready, no request is sent
+  driver_->is_ready_ = false;
+  driver_->servo_command_ = true;
   driver_->process_servo_command();
 }
 

@@ -74,7 +74,7 @@ public:
 class AllegroHandDriver : public AllegroHandDriverInterface
 {
 public:
-  explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);
+  explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on = true);
   virtual ~AllegroHandDriver();
 
   bool configure() override;

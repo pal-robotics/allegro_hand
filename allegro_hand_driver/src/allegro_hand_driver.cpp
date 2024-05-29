@@ -36,7 +36,8 @@ constexpr auto kCanInterfaceDefault = "can0";
 // at 100hz, this is 1 request per second
 constexpr auto kInformationCounter = 100u;
 
-AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
+AllegroHandDriver::AllegroHandDriver(
+  std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on)
 : logger_(logger),
   io_(nullptr),
   protocol_(nullptr),
@@ -53,9 +54,9 @@ AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
   hand_position_status_(),
   hand_torque_commands_(),
   hand_position_commands_(),
-  servo_command_(std::nullopt),
+  servo_command_(auto_servo_on),
   is_ready_(false),
-  information_counter_(0)
+  information_counter_(0u)
 {
   init_joint_data();
 }
@@ -406,15 +407,24 @@ void AllegroHandDriver::process_commands()
 void AllegroHandDriver::process_servo_command()
 {
   if (servo_command_.has_value()) {
-    if (servo_command_.value()) {
+    bool request_sent = false;
+    if (servo_command_.value() && is_ready()) {
       request_servo_on();
-    } else {
-      request_servo_off();
-    }
-    servo_command_.reset();
+      request_sent = true;
+      RCLCPP_INFO(*logger_, "Servo ON command sent.");
 
-    // reset the counter so we request servo status right away
-    information_counter_ = 0u;
+    } else if (!servo_command_.value()) {
+      request_servo_off();
+      request_sent = true;
+      RCLCPP_INFO(*logger_, "Servo OFF command sent.");
+    }
+
+    if (request_sent) {
+      servo_command_.reset();
+
+      // reset the counter so we request servo status right away
+      information_counter_ = 0u;
+    }
   }
 }
 
