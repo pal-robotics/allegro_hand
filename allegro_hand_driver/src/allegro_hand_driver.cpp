@@ -434,11 +434,6 @@ void AllegroHandDriver::process_torque_commands()
   for (auto finger_index = 0u; finger_index < kNumFingers; ++finger_index) {
     const auto & finger = hand_torque_commands_[finger_index];
 
-    RCLCPP_INFO(
-      *logger_, "Torque commands for finger %i: %f, %f, %f, %f", finger_index,
-      finger[kJoint1], finger[kJoint2], finger[kJoint3], finger[kJoint4]);
-
-
     // check all joint commands values are valid
     if (std::all_of(
         finger.begin(), finger.end(), [](const auto & joint) {
