@@ -1,0 +1,90 @@
+// Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#include "allegro_hand_diagnostics/allegro_hand_diagnostics.hpp"
+
+#include <mutex>
+#include <string>
+
+#include "diagnostic_updater/diagnostic_status_wrapper.hpp"
+#include "diagnostic_updater/diagnostic_updater.hpp"
+
+#include "rclcpp/node.hpp"
+
+namespace allegro_hand_diagnostics
+{
+
+AllegroHandDiagnostics::AllegroHandDiagnostics(rclcpp::Node::SharedPtr node)
+: node_(node),
+  diagnostics_(),
+  diagnostics_mutex_(),
+  diagnostics_updater_(),
+  hardware_id_("")
+{
+}
+
+std::string AllegroHandDiagnostics::hardware_id() const
+{
+  return hardware_id_;
+}
+
+void AllegroHandDiagnostics::set_hardware_id(const std::string & hardware_id)
+{
+  hardware_id_ = hardware_id;
+}
+
+bool AllegroHandDiagnostics::start()
+{
+  diagnostics_updater_ = std::make_unique<diagnostic_updater::Updater>(node_);
+
+  diagnostics_updater_->setHardwareID(hardware_id_);
+
+  diagnostics_updater_->add("Hand status", this, &AllegroHandDiagnostics::produce_diagnostics);
+
+  return true;
+}
+
+void AllegroHandDiagnostics::stop()
+{
+  diagnostics_updater_.reset();
+}
+
+bool AllegroHandDiagnostics::update_diagnostics(const Diagnostics & diagnostics)
+{
+  std::unique_lock lock(diagnostics_mutex_, std::try_to_lock);
+  if (lock.owns_lock()) {
+    diagnostics_ = diagnostics;
+    return true;
+  }
+  return false;
+}
+
+void AllegroHandDiagnostics::produce_diagnostics(
+  diagnostic_updater::DiagnosticStatusWrapper & diags)
+{
+  produce_information(diags);
+}
+
+void AllegroHandDiagnostics::produce_information(
+  diagnostic_updater::DiagnosticStatusWrapper & diags)
+{
+  std::unique_lock lock(diagnostics_mutex_);
+
+  diags.add("Hardware version", diagnostics_.hardware_version_);
+  diags.add("Firmware version", diagnostics_.firmware_version_);
+  diags.add("Hand side", diagnostics_.hand_side_);
+  diags.add("Temperature", std::to_string(diagnostics_.temperature_) + " ºC");
+}
+
+}  // namespace allegro_hand_diagnostics
