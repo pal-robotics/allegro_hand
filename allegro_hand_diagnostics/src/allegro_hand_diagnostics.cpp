@@ -25,8 +25,19 @@
 namespace allegro_hand_diagnostics
 {
 
-AllegroHandDiagnostics::AllegroHandDiagnostics(rclcpp::Node::SharedPtr node)
-: node_(node),
+AllegroHandDiagnostics::AllegroHandDiagnostics(
+  std::shared_ptr<rclcpp::node_interfaces::NodeBaseInterface> base_interface,
+  std::shared_ptr<rclcpp::node_interfaces::NodeClockInterface> clock_interface,
+  std::shared_ptr<rclcpp::node_interfaces::NodeLoggingInterface> logging_interface,
+  std::shared_ptr<rclcpp::node_interfaces::NodeParametersInterface> parameters_interface,
+  std::shared_ptr<rclcpp::node_interfaces::NodeTimersInterface> timers_interface,
+  std::shared_ptr<rclcpp::node_interfaces::NodeTopicsInterface> topics_interface)
+: base_interface_(base_interface),
+  clock_interface_(clock_interface),
+  logging_interface_(logging_interface),
+  parameters_interface_(parameters_interface),
+  timers_interface_(timers_interface),
+  topics_interface_(topics_interface),
   diagnostics_(),
   diagnostics_mutex_(),
   diagnostics_updater_(),
@@ -46,7 +57,9 @@ void AllegroHandDiagnostics::set_hardware_id(const std::string & hardware_id)
 
 bool AllegroHandDiagnostics::start()
 {
-  diagnostics_updater_ = std::make_unique<diagnostic_updater::Updater>(node_);
+  diagnostics_updater_ = std::make_unique<diagnostic_updater::Updater>(
+    base_interface_, clock_interface_, logging_interface_,
+    parameters_interface_, timers_interface_, topics_interface_);
 
   diagnostics_updater_->setHardwareID(hardware_id_);
 

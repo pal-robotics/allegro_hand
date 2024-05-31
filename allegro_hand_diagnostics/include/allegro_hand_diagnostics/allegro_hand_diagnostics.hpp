@@ -40,7 +40,25 @@ struct Diagnostics
 class AllegroHandDiagnostics
 {
 public:
-  explicit AllegroHandDiagnostics(rclcpp::Node::SharedPtr node);
+  template<class NodeT>
+  explicit AllegroHandDiagnostics(NodeT node)
+  : AllegroHandDiagnostics(
+      node->get_node_base_interface(),
+      node->get_node_clock_interface(),
+      node->get_node_logging_interface(),
+      node->get_node_parameters_interface(),
+      node->get_node_timers_interface(),
+      node->get_node_topics_interface())
+  {}
+
+  AllegroHandDiagnostics(
+    std::shared_ptr<rclcpp::node_interfaces::NodeBaseInterface> base_interface,
+    std::shared_ptr<rclcpp::node_interfaces::NodeClockInterface> clock_interface,
+    std::shared_ptr<rclcpp::node_interfaces::NodeLoggingInterface> logging_interface,
+    std::shared_ptr<rclcpp::node_interfaces::NodeParametersInterface> parameters_interface,
+    std::shared_ptr<rclcpp::node_interfaces::NodeTimersInterface> timers_interface,
+    std::shared_ptr<rclcpp::node_interfaces::NodeTopicsInterface> topics_interface);
+
 
   std::string hardware_id() const;
   void set_hardware_id(const std::string & hardware_id);
@@ -61,7 +79,12 @@ protected:
   void produce_information(diagnostic_updater::DiagnosticStatusWrapper & diags);
 
 protected:
-  rclcpp::Node::SharedPtr node_;
+  std::shared_ptr<rclcpp::node_interfaces::NodeBaseInterface> base_interface_;
+  std::shared_ptr<rclcpp::node_interfaces::NodeClockInterface> clock_interface_;
+  std::shared_ptr<rclcpp::node_interfaces::NodeLoggingInterface> logging_interface_;
+  std::shared_ptr<rclcpp::node_interfaces::NodeParametersInterface> parameters_interface_;
+  std::shared_ptr<rclcpp::node_interfaces::NodeTimersInterface> timers_interface_;
+  std::shared_ptr<rclcpp::node_interfaces::NodeTopicsInterface> topics_interface_;
 
   Diagnostics diagnostics_;
   std::mutex diagnostics_mutex_;
