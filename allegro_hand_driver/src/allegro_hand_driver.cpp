@@ -274,6 +274,10 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
     firmware_version_.c_str(), hand_side_.c_str(), temperature_,
     servo_status_ ? "ON" : "OFF");
 
+  if (hardware_version_ < "4.0") {
+    throw std::runtime_error("Unsupported hardware version.");
+  }
+
   if (is_fault_.value()) {
     if (status & kJointsTemperatureFault) {
       RCLCPP_ERROR(*logger_, "Joints temperature fault detected.");
@@ -364,13 +368,11 @@ void AllegroHandDriver::update_serial_number()
 void AllegroHandDriver::update_ready()
 {
   /// @note in order to be ready, the hand must meet the following conditions:
-  /// - support for hardware version 4.0 and above
   /// - fault status received and no faults reported
   /// - all joints must have a valid value
 
   // no need to check all finger joints, one joint per finger is enough
   is_ready_ =
-    hardware_version_ >= "4.0" &&
     is_fault_.has_value() && !is_fault_.value() &&
     !std::isnan(hand_position_status_[kFinger1][kJoint1]) &&
     !std::isnan(hand_position_status_[kFinger2][kJoint1]) &&
