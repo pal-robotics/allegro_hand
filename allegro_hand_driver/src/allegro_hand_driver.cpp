@@ -127,7 +127,8 @@ void AllegroHandDriver::set_can_interface_name(const std::string & name)
 
 bool AllegroHandDriver::set_servo_on()
 {
-  if (is_ready_) {
+  // only allow servo ON if the hand is ready or if the hand is in fault
+  if (is_ready_ || (is_fault_.has_value() && is_fault_.value())) {
     servo_command_ = true;
     return true;
   }
@@ -148,6 +149,11 @@ bool AllegroHandDriver::servo_status() const
 bool AllegroHandDriver::is_ready() const
 {
   return is_ready_;
+}
+
+bool AllegroHandDriver::is_fault() const
+{
+  return is_fault_.value_or(false);
 }
 
 void AllegroHandDriver::process_frames()
@@ -267,6 +273,24 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
     "%s hand, palm temperature %u ºC, servo is %s.", hardware_version_.c_str(),
     firmware_version_.c_str(), hand_side_.c_str(), temperature_,
     servo_status_ ? "ON" : "OFF");
+
+  if (is_fault_.value()) {
+    if (status & kJointsTemperatureFault) {
+      RCLCPP_ERROR(*logger_, "Joints temperature fault detected.");
+    }
+
+    if (status & kJointsTemperatureThrottle) {
+      RCLCPP_ERROR(*logger_, "Joints temperature throttle detected.");
+    }
+
+    if (status & kJointsCommunicationTimeout) {
+      RCLCPP_ERROR(*logger_, "Joints communication timeout detected.");
+    }
+
+    if (status & kPalmTemperatureFault) {
+      RCLCPP_ERROR(*logger_, "Palm temperature fault detected.");
+    }
+  }
 
   return true;
 }
@@ -406,24 +430,35 @@ void AllegroHandDriver::process_commands()
 
 void AllegroHandDriver::process_servo_command()
 {
+  /// @note wait for the servo command to be set before sending the request to
+  /// the hand. Notify faults are being cleared when the servo command is set to
+  /// ON and a fault is detected.
   if (servo_command_.has_value()) {
     bool request_sent = false;
     if (servo_command_.value() && is_ready()) {
       request_servo_on();
       request_sent = true;
-      RCLCPP_INFO(*logger_, "Servo ON command sent.");
+      RCLCPP_INFO(*logger_, "Servo ON.");
 
+    } else if (servo_command_.value() && !is_ready()) {
+      // take action only if we are in fault
+      if (is_fault_.has_value() && is_fault_.value()) {
+        request_servo_on();
+        request_sent = true;
+        RCLCPP_INFO(*logger_, "Clearing faults and servo ON.");
+      }
     } else if (!servo_command_.value()) {
       request_servo_off();
       request_sent = true;
-      RCLCPP_INFO(*logger_, "Servo OFF command sent.");
+      RCLCPP_INFO(*logger_, "Servo OFF.");
     }
 
     if (request_sent) {
       servo_command_.reset();
 
-      // reset the counter so we request servo status right away
-      information_counter_ = 0u;
+      // reset the counter so we give some time to the hand to process the
+      // command before querying the status
+      information_counter_ = kInformationCounter;
     }
   }
 }

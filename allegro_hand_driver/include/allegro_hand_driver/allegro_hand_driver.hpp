@@ -65,6 +65,8 @@ public:
 
   virtual bool is_ready() const = 0;
 
+  virtual bool is_fault() const = 0;
+
   virtual const HandStatus & hand_position_states() const = 0;
 
   virtual HandCommands & hand_torque_commands() = 0;
@@ -92,6 +94,8 @@ public:
   bool servo_status() const override;
 
   bool is_ready() const override;
+
+  bool is_fault() const override;
 
   const HandStatus & hand_position_states() const override;
 

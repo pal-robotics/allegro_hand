@@ -92,6 +92,7 @@ public:
 
   void test_process_servo_command_no_command();
   void test_process_servo_command_servo_on();
+  void test_process_servo_command_servo_on_clear_faults();
   void test_process_servo_command_servo_off();
 
 protected:
