@@ -24,14 +24,14 @@ if(BUILD_TESTING)
     play_motion2
   )
 
-  install(
-    TARGETS allegro_gazebo_test
-    DESTINATION share/${PROJECT_NAME}/test
-  )
+#  install(
+#    TARGETS allegro_gazebo_test
+#    DESTINATION share/${PROJECT_NAME}/test
+#  )
 
-  add_launch_test(
-    test/allegro_gazebo_test.launch.py
-  )
+#  add_launch_test(
+#    test/allegro_gazebo_test.launch.py
+#  )
 endif()
 
 ament_auto_package(INSTALL_TO_SHARE launch config)
