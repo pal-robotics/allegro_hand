@@ -16,6 +16,7 @@
 
 #include <cmath>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "gmock/gmock.h"
@@ -256,7 +257,8 @@ void AllegroHandDriverTest::test_process_frame()
   ASSERT_FALSE(driver_->process_frame(frame));
 
   frame.can_id = allegro_hand_driver::kInformation;
-  ASSERT_TRUE(driver_->process_frame(frame));
+  // throws since hardware version parsed is not supported
+  ASSERT_THROW(driver_->process_frame(frame), std::runtime_error);
 
   frame.can_id = allegro_hand_driver::kSerial;
   ASSERT_TRUE(driver_->process_frame(frame));
@@ -288,8 +290,8 @@ void AllegroHandDriverTest::test_process_information()
   WillOnce(Return(false)).
   WillOnce(
     DoAll(
-      SetArgReferee<1>(0x0102),
-      SetArgReferee<2>(0x0304),
+      SetArgReferee<1>(0x0405),
+      SetArgReferee<2>(0x0102),
       SetArgReferee<3>(1),
       SetArgReferee<4>(45u),
       SetArgReferee<5>(0xFF),
@@ -300,12 +302,33 @@ void AllegroHandDriverTest::test_process_information()
   ASSERT_TRUE(driver_->hardware_version_.empty());
 
   ASSERT_TRUE(driver_->process_information(frame));
-  ASSERT_EQ(driver_->hardware_version_, "1.2");
-  ASSERT_EQ(driver_->firmware_version_, "3.4");
+  ASSERT_EQ(driver_->hardware_version_, "4.5");
+  ASSERT_EQ(driver_->firmware_version_, "1.2");
   ASSERT_EQ(driver_->hand_side_, "left");
   ASSERT_EQ(driver_->temperature_, 45u);
   ASSERT_TRUE(driver_->servo_status_);
   ASSERT_TRUE(driver_->is_fault_);
+}
+
+void AllegroHandDriverTest::test_process_information_unsupported_version()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_information(_, _, _, _, _, _))
+  .Times(1).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>(0x0309),
+      SetArgReferee<2>(0x0102),
+      SetArgReferee<3>(1),
+      SetArgReferee<4>(45u),
+      SetArgReferee<5>(0xFF),
+      Return(true)));
+
+  // throws since hardware version parsed is not supported
+  ASSERT_THROW(driver_->process_information(frame), std::runtime_error);
 }
 
 void AllegroHandDriverTest::test_process_serial_number()
@@ -503,6 +526,8 @@ void AllegroHandDriverTest::test_request_status()
 void AllegroHandDriverTest::test_process_servo_command_no_command()
 {
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(0);
+
+  driver_->servo_command_.reset();
   driver_->process_servo_command();
 }
 
@@ -512,6 +537,17 @@ void AllegroHandDriverTest::test_process_servo_command_servo_on()
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(1);
 
   driver_->is_ready_ = true;
+  ASSERT_TRUE(driver_->set_servo_on());
+  driver_->process_servo_command();
+}
+
+void AllegroHandDriverTest::test_process_servo_command_servo_on_clear_faults()
+{
+  EXPECT_CALL(*protocol_mock_, create_servo_on_request(_, _)).Times(1);
+  EXPECT_CALL(*io_mock_, write_frame(_)).Times(1);
+
+  driver_->is_ready_ = false;
+  driver_->is_fault_ = true;
   ASSERT_TRUE(driver_->set_servo_on());
   driver_->process_servo_command();
 }
@@ -595,6 +631,11 @@ TEST_F(AllegroHandDriverTest, test_process_information)
   test_process_information();
 }
 
+TEST_F(AllegroHandDriverTest, test_process_information_unsupported_version)
+{
+  test_process_information_unsupported_version();
+}
+
 TEST_F(AllegroHandDriverTest, test_process_serial_number)
 {
   test_process_serial_number();
@@ -663,6 +704,11 @@ TEST_F(AllegroHandDriverTest, test_process_servo_command_no_command)
 TEST_F(AllegroHandDriverTest, test_process_servo_command_servo_on)
 {
   test_process_servo_command_servo_on();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_servo_command_servo_on_clear_faults)
+{
+  test_process_servo_command_servo_on_clear_faults();
 }
 
 TEST_F(AllegroHandDriverTest, test_process_servo_command_servo_off)

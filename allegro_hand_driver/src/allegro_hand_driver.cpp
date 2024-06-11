@@ -36,7 +36,8 @@ constexpr auto kCanInterfaceDefault = "can0";
 // at 100hz, this is 1 request per second
 constexpr auto kInformationCounter = 100u;
 
-AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
+AllegroHandDriver::AllegroHandDriver(
+  std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on)
 : logger_(logger),
   io_(nullptr),
   protocol_(nullptr),
@@ -53,9 +54,9 @@ AllegroHandDriver::AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
   hand_position_status_(),
   hand_torque_commands_(),
   hand_position_commands_(),
-  servo_command_(std::nullopt),
+  servo_command_(auto_servo_on),
   is_ready_(false),
-  information_counter_(0)
+  information_counter_(0u)
 {
   init_joint_data();
 }
@@ -126,7 +127,8 @@ void AllegroHandDriver::set_can_interface_name(const std::string & name)
 
 bool AllegroHandDriver::set_servo_on()
 {
-  if (is_ready_) {
+  // only allow servo ON if the hand is ready or if the hand is in fault
+  if (is_ready_ || (is_fault_.has_value() && is_fault_.value())) {
     servo_command_ = true;
     return true;
   }
@@ -147,6 +149,11 @@ bool AllegroHandDriver::servo_status() const
 bool AllegroHandDriver::is_ready() const
 {
   return is_ready_;
+}
+
+bool AllegroHandDriver::is_fault() const
+{
+  return is_fault_.value_or(false);
 }
 
 void AllegroHandDriver::process_frames()
@@ -267,6 +274,28 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
     firmware_version_.c_str(), hand_side_.c_str(), temperature_,
     servo_status_ ? "ON" : "OFF");
 
+  if (hardware_version_ < "4.0") {
+    throw std::runtime_error("Unsupported hardware version.");
+  }
+
+  if (is_fault_.value()) {
+    if (status & kJointsTemperatureFault) {
+      RCLCPP_ERROR(*logger_, "Joints temperature fault detected.");
+    }
+
+    if (status & kJointsTemperatureThrottle) {
+      RCLCPP_ERROR(*logger_, "Joints temperature throttle detected.");
+    }
+
+    if (status & kJointsCommunicationTimeout) {
+      RCLCPP_ERROR(*logger_, "Joints communication timeout detected.");
+    }
+
+    if (status & kPalmTemperatureFault) {
+      RCLCPP_ERROR(*logger_, "Palm temperature fault detected.");
+    }
+  }
+
   return true;
 }
 
@@ -339,13 +368,11 @@ void AllegroHandDriver::update_serial_number()
 void AllegroHandDriver::update_ready()
 {
   /// @note in order to be ready, the hand must meet the following conditions:
-  /// - support for hardware version 4.0 and above
   /// - fault status received and no faults reported
   /// - all joints must have a valid value
 
   // no need to check all finger joints, one joint per finger is enough
   is_ready_ =
-    hardware_version_ >= "4.0" &&
     is_fault_.has_value() && !is_fault_.value() &&
     !std::isnan(hand_position_status_[kFinger1][kJoint1]) &&
     !std::isnan(hand_position_status_[kFinger2][kJoint1]) &&
@@ -405,16 +432,36 @@ void AllegroHandDriver::process_commands()
 
 void AllegroHandDriver::process_servo_command()
 {
+  /// @note wait for the servo command to be set before sending the request to
+  /// the hand. Notify faults are being cleared when the servo command is set to
+  /// ON and a fault is detected.
   if (servo_command_.has_value()) {
-    if (servo_command_.value()) {
+    bool request_sent = false;
+    if (servo_command_.value() && is_ready()) {
       request_servo_on();
-    } else {
-      request_servo_off();
-    }
-    servo_command_.reset();
+      request_sent = true;
+      RCLCPP_INFO(*logger_, "Servo ON.");
 
-    // reset the counter so we request servo status right away
-    information_counter_ = 0u;
+    } else if (servo_command_.value() && !is_ready()) {
+      // take action only if we are in fault
+      if (is_fault_.has_value() && is_fault_.value()) {
+        request_servo_on();
+        request_sent = true;
+        RCLCPP_INFO(*logger_, "Clearing faults and servo ON.");
+      }
+    } else if (!servo_command_.value()) {
+      request_servo_off();
+      request_sent = true;
+      RCLCPP_INFO(*logger_, "Servo OFF.");
+    }
+
+    if (request_sent) {
+      servo_command_.reset();
+
+      // reset the counter so we give some time to the hand to process the
+      // command before querying the status
+      information_counter_ = kInformationCounter;
+    }
   }
 }
 
@@ -423,11 +470,6 @@ void AllegroHandDriver::process_torque_commands()
   can_frame frame;
   for (auto finger_index = 0u; finger_index < kNumFingers; ++finger_index) {
     const auto & finger = hand_torque_commands_[finger_index];
-
-    RCLCPP_INFO(
-      *logger_, "Torque commands for finger %i: %f, %f, %f, %f", finger_index,
-      finger[kJoint1], finger[kJoint2], finger[kJoint3], finger[kJoint4]);
-
 
     // check all joint commands values are valid
     if (std::all_of(

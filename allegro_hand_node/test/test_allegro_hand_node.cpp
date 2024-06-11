@@ -51,6 +51,8 @@ public:
 
   MOCK_METHOD(bool, is_ready, (), (const, override));
 
+  MOCK_METHOD(bool, is_fault, (), (const, override));
+
   MOCK_METHOD(const HandStatus &, hand_position_states, (), (const, override));
 
   MOCK_METHOD(HandCommands &, hand_torque_commands, (), (override));

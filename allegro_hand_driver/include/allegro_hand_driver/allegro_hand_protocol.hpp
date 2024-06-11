@@ -112,6 +112,14 @@ enum StatusBits : uint8_t
   kFaultMask = 0x1E
 };
 
+enum Faults : uint8_t
+{
+  kJointsTemperatureFault = 0x02,
+  kJointsTemperatureThrottle = 0x04,
+  kJointsCommunicationTimeout = 0x08,
+  kPalmTemperatureFault = 0x10
+};
+
 class AllegroHandProtocolInterface
 {
 public:

@@ -65,6 +65,8 @@ public:
 
   virtual bool is_ready() const = 0;
 
+  virtual bool is_fault() const = 0;
+
   virtual const HandStatus & hand_position_states() const = 0;
 
   virtual HandCommands & hand_torque_commands() = 0;
@@ -74,7 +76,7 @@ public:
 class AllegroHandDriver : public AllegroHandDriverInterface
 {
 public:
-  explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger);
+  explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on = true);
   virtual ~AllegroHandDriver();
 
   bool configure() override;
@@ -92,6 +94,8 @@ public:
   bool servo_status() const override;
 
   bool is_ready() const override;
+
+  bool is_fault() const override;
 
   const HandStatus & hand_position_states() const override;
 
