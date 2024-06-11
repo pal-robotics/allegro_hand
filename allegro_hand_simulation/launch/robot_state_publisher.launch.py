@@ -23,7 +23,7 @@ from launch.substitutions import LaunchConfiguration
 from launch import LaunchDescription
 from launch_pal.arg_utils import read_launch_argument, CommonArgs
 
-
+from launch_ros.parameter_descriptions import ParameterValue
 from pathlib import Path
 from launch_param_builder import load_xacro
 from launch_ros.actions import Node
@@ -42,20 +42,22 @@ class LaunchArguments(LaunchArgumentsBase):
 
 def launch_setup(context, *args, **kwargs):
 
-    robot_description = {'robot_description': load_xacro(
+    robot_description_content = load_xacro(
         Path(os.path.join(
             get_package_share_directory('allegro_hand_description'), 'robots',
             'palm_hand_test.urdf.xacro')),
         {'use_sim_time': read_launch_argument('use_sim_time', context),
          'pid_controllers': read_launch_argument('pid_controllers', context)}
-    )}
+    )
+    robot_description = ParameterValue(robot_description_content, value_type=None)
+    # which parses the param as YAML instead of string
 
     rsp = Node(package='robot_state_publisher',
                executable='robot_state_publisher',
                output='both',
                parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time'),
-                            'pid_controllers': LaunchConfiguration('pid_controllers')},
-                           robot_description])
+                            'pid_controllers': LaunchConfiguration('pid_controllers'),
+                            'robot_description': robot_description}])
     return [rsp]
 
 
