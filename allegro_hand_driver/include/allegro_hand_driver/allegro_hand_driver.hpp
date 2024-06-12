@@ -16,6 +16,7 @@
 #define ALLEGRO_HAND_DRIVER__ALLEGRO_HAND_DRIVER_HPP_
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -58,6 +59,8 @@ public:
   virtual std::string can_interface_name() const = 0;
   virtual void set_can_interface_name(const std::string & name) = 0;
 
+  virtual std::chrono::steady_clock::time_point heartbeat() const = 0;
+
   virtual bool set_servo_on() = 0;
   virtual bool set_servo_off() = 0;
 
@@ -86,6 +89,8 @@ public:
 
   std::string can_interface_name() const override;
   void set_can_interface_name(const std::string & name) override;
+
+  std::chrono::steady_clock::time_point heartbeat() const override;
 
   bool set_servo_on() override;
   bool set_servo_off() override;
@@ -135,6 +140,9 @@ protected:
   std::shared_ptr<AllegroHandProtocolInterface> protocol_;
 
   std::string can_interface_name_;
+
+  std::chrono::steady_clock::time_point heartbeat_;
+
   uint8_t device_id_;
 
   bool periodic_data_set_;

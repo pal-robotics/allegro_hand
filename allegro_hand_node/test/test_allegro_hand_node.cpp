@@ -44,6 +44,8 @@ public:
   MOCK_METHOD(std::string, can_interface_name, (), (const, override));
   MOCK_METHOD(void, set_can_interface_name, (const std::string & name), (override));
 
+  MOCK_METHOD(std::chrono::steady_clock::time_point, heartbeat, (), (const, override));
+
   MOCK_METHOD(bool, set_servo_on, (), (override));
   MOCK_METHOD(bool, set_servo_off, (), (override));
 

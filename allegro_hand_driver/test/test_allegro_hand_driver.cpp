@@ -297,6 +297,10 @@ void AllegroHandDriverTest::test_process_information()
       SetArgReferee<5>(0xFF),
       Return(true)));
 
+  ASSERT_EQ(driver_->heartbeat(), std::chrono::steady_clock::time_point());
+
+  const auto before_frame = std::chrono::steady_clock::now();
+
   ASSERT_TRUE(driver_->hardware_version_.empty());
   ASSERT_FALSE(driver_->process_information(frame));
   ASSERT_TRUE(driver_->hardware_version_.empty());
@@ -308,6 +312,8 @@ void AllegroHandDriverTest::test_process_information()
   ASSERT_EQ(driver_->temperature_, 45u);
   ASSERT_TRUE(driver_->servo_status_);
   ASSERT_TRUE(driver_->is_fault_);
+
+  ASSERT_GE(driver_->heartbeat(), before_frame);
 }
 
 void AllegroHandDriverTest::test_process_information_unsupported_version()
