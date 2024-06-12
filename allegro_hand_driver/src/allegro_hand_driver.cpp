@@ -42,6 +42,7 @@ AllegroHandDriver::AllegroHandDriver(
   io_(nullptr),
   protocol_(nullptr),
   can_interface_name_(kCanInterfaceDefault),
+  heartbeat_(),
   device_id_(0),
   periodic_data_set_(false),
   hardware_version_(""),
@@ -123,6 +124,11 @@ std::string AllegroHandDriver::can_interface_name() const
 void AllegroHandDriver::set_can_interface_name(const std::string & name)
 {
   can_interface_name_ = name;
+}
+
+std::chrono::steady_clock::time_point AllegroHandDriver::heartbeat() const
+{
+  return heartbeat_;
 }
 
 bool AllegroHandDriver::set_servo_on()
@@ -259,6 +265,8 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
   {
     return false;
   }
+
+  heartbeat_ = std::chrono::steady_clock::now();
 
   hardware_version_ = to_version(hardware_version);
   firmware_version_ = to_version(firmware_version);
