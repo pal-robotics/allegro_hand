@@ -4,40 +4,27 @@ allegro_hand_controller:
     default_value: [],
     description: "Joint names to control and listen to",
     read_only: true,
-    validation: {
-      unique<>: null,
-    }
+
   }
   command_joints: {
     type: string_array,
     default_value: [],
     description: "Joint names to control. This parameters is used if JTC is used in a controller chain where command and state interfaces don't have same names.",
     read_only: true,
-    validation: {
-      unique<>: null,
-    }
+
   }
   command_interfaces: {
     type: string_array,
     default_value: [],
     description: "Command interfaces provided by the hardware interface for all joints",
     read_only: true,
-    validation: {
-      unique<>: null,
-      subset_of<>: [["position", "velocity", "acceleration", "effort",]],
-      "joint_trajectory_controller::command_interface_type_combinations": null,
-    }
+
   }
   state_interfaces: {
     type: string_array,
     default_value: [],
     description: "State interfaces provided by the hardware for all joints.",
     read_only: true,
-    validation: {
-      unique<>: null,
-      subset_of<>: [["position", "velocity", "acceleration",]],
-      "joint_trajectory_controller::state_interface_type_combinations": null,
-    }
   }
 
   gains:
@@ -92,9 +79,6 @@ allegro_hand_controller:
       default_value: 0.0,
       description: "Time tolerance for achieving trajectory goal before or after commanded time.
         If set to zero, the controller will wait a potentially infinite amount of time.",
-      validation: {
-        gt_eq: [0.0],
-      }
     }
     __map_joints:
       trajectory: {

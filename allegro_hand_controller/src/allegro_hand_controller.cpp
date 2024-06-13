@@ -22,8 +22,7 @@ AllegroHandController::AllegroHandController()
 : controller_interface::ControllerInterface()
 {}
 
-controller_interface::CallbackReturn AllegroHandController::on_init(
-  const std::string & controller_name)
+controller_interface::CallbackReturn AllegroHandController::on_init()
 {
   try {
     param_listener_ = std::make_shared<ParamListener>(get_node());
@@ -61,7 +60,9 @@ const
   };
 }
 
-controller_interface::return_type AllegroHandController::update()
+controller_interface::return_type AllegroHandController::update(
+  const rclcpp::Time & time,
+  const rclcpp::Duration & period)
 {
   // Implement the control logic here
   for (size_t i = 0; i < command_interfaces_.size(); ++i) {
