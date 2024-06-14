@@ -31,13 +31,28 @@ struct Diagnostics
 {
   Diagnostics() = default;
 
+  std::chrono::steady_clock::time_point heartbeat_;
   std::string hardware_version_;
   std::string firmware_version_;
   std::string hand_side_;
   uint8_t temperature_;
 };
 
-class AllegroHandDiagnostics
+class AllegroHandDiagnosticsInterface
+{
+public:
+  virtual ~AllegroHandDiagnosticsInterface() = default;
+
+  virtual std::string hardware_id() const = 0;
+  virtual void set_hardware_id(const std::string & hardware_id) = 0;
+
+  virtual bool start() = 0;
+  virtual void stop() = 0;
+
+  virtual bool update_diagnostics(const Diagnostics & diagnostics) = 0;
+};
+
+class AllegroHandDiagnostics : public AllegroHandDiagnosticsInterface
 {
 public:
   template<class NodeT>
@@ -60,18 +75,18 @@ public:
     std::shared_ptr<rclcpp::node_interfaces::NodeTopicsInterface> topics_interface);
 
 
-  std::string hardware_id() const;
-  void set_hardware_id(const std::string & hardware_id);
+  std::string hardware_id() const override;
+  void set_hardware_id(const std::string & hardware_id) override;
 
-  bool start();
-  void stop();
+  bool start() override;
+  void stop() override;
 
   /// Update the diagnostics.
   /// \param diagnostics The new diagnostics.
   /// \return True if the diagnostics were updated.
   /// \return False if the diagnostics are being accessed by another thread and cannot be updated.
   /// \note This method is thread-safe and real-time safe.
-  bool update_diagnostics(const Diagnostics & diagnostics);
+  bool update_diagnostics(const Diagnostics & diagnostics) override;
 
 protected:
   void produce_diagnostics(diagnostic_updater::DiagnosticStatusWrapper & diags);
