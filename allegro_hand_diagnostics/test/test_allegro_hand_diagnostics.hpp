@@ -33,6 +33,7 @@ public:
   : allegro_hand_diagnostics::AllegroHandDiagnostics(node) {}
 
   FRIEND_TEST(AllegroHandDiagnosticsTest, UpdateDiagnosticsTest);
+  FRIEND_TEST(AllegroHandDiagnosticsTest, ProduceHeartbeatTest);
   FRIEND_TEST(AllegroHandDiagnosticsTest, ProduceInformationTest);
   FRIEND_TEST(AllegroHandDiagnosticsTest, DiagnosticsPublishingTest);
 };

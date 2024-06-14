@@ -15,6 +15,7 @@
 #ifndef ALLEGRO_HAND_DIAGNOSTICS__ALLEGRO_HAND_DIAGNOSTICS_HPP_
 #define ALLEGRO_HAND_DIAGNOSTICS__ALLEGRO_HAND_DIAGNOSTICS_HPP_
 
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -91,6 +92,7 @@ public:
 protected:
   void produce_diagnostics(diagnostic_updater::DiagnosticStatusWrapper & diags);
 
+  void produce_heartbeat(diagnostic_updater::DiagnosticStatusWrapper & diags);
   void produce_information(diagnostic_updater::DiagnosticStatusWrapper & diags);
 
 protected:
