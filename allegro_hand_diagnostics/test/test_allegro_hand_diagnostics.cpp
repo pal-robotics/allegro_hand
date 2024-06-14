@@ -50,13 +50,13 @@ void AllegroHandDiagnosticsTest::TearDown()
 
 TEST_F(AllegroHandDiagnosticsTest, UpdateDiagnosticsTest)
 {
-  const auto kHeartbeat = std::chrono::steady_clock::now();
+  const auto kHeartbeat = allegro_hand_driver::clock::now();
   constexpr auto kHwVersion = "1.2.3";
   constexpr auto kFwVersion = "4.5.6";
   constexpr auto kHandSide = "left";
   constexpr auto kTemperature = 42u;
 
-  ASSERT_EQ(diag_->diagnostics_.heartbeat_, std::chrono::steady_clock::time_point());
+  ASSERT_EQ(diag_->diagnostics_.heartbeat_, allegro_hand_driver::clock::time_point());
   ASSERT_TRUE(diag_->diagnostics_.hardware_version_.empty());
   ASSERT_TRUE(diag_->diagnostics_.firmware_version_.empty());
   ASSERT_TRUE(diag_->diagnostics_.hand_side_.empty());
@@ -81,7 +81,7 @@ TEST_F(AllegroHandDiagnosticsTest, ProduceHeartbeatTest)
 {
   diagnostic_updater::DiagnosticStatusWrapper diags;
 
-  diag_->diagnostics_.heartbeat_ = std::chrono::steady_clock::now();
+  diag_->diagnostics_.heartbeat_ = allegro_hand_driver::clock::now();
   diag_->produce_heartbeat(diags);
 
   ASSERT_EQ(diags.level, diagnostic_msgs::msg::DiagnosticStatus::OK);
@@ -90,7 +90,7 @@ TEST_F(AllegroHandDiagnosticsTest, ProduceHeartbeatTest)
 
   diags.clear();
 
-  diag_->diagnostics_.heartbeat_ = std::chrono::steady_clock::time_point();
+  diag_->diagnostics_.heartbeat_ = allegro_hand_driver::clock::time_point();
   diag_->produce_heartbeat(diags);
 
   ASSERT_EQ(diags.level, diagnostic_msgs::msg::DiagnosticStatus::ERROR);

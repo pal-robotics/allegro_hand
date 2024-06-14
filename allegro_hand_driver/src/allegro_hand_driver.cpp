@@ -146,7 +146,7 @@ void AllegroHandDriver::set_can_interface_name(const std::string & name)
   can_interface_name_ = name;
 }
 
-std::chrono::steady_clock::time_point AllegroHandDriver::heartbeat() const
+time_point AllegroHandDriver::heartbeat() const
 {
   return heartbeat_;
 }
@@ -286,7 +286,7 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
     return false;
   }
 
-  heartbeat_ = std::chrono::steady_clock::now();
+  heartbeat_ = clock::now();
 
   hardware_version_ = to_version(hardware_version);
   firmware_version_ = to_version(firmware_version);

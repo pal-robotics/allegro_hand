@@ -297,9 +297,9 @@ void AllegroHandDriverTest::test_process_information()
       SetArgReferee<5>(0xFF),
       Return(true)));
 
-  ASSERT_EQ(driver_->heartbeat(), std::chrono::steady_clock::time_point());
+  ASSERT_EQ(driver_->heartbeat(), allegro_hand_driver::time_point());
 
-  const auto before_frame = std::chrono::steady_clock::now();
+  const auto before_frame = allegro_hand_driver::clock::now();
 
   ASSERT_TRUE(driver_->hardware_version_.empty());
   ASSERT_FALSE(driver_->process_information(frame));

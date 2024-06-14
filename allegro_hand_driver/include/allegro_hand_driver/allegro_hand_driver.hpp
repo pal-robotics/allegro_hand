@@ -39,6 +39,9 @@ namespace allegro_hand_driver
 class CanSocketInterface;
 class AllegroHandProtocolInterface;
 
+using clock = std::chrono::steady_clock;
+using time_point = clock::time_point;
+
 class AllegroHandDriverInterface
 {
 public:
@@ -64,7 +67,7 @@ public:
   virtual std::string can_interface_name() const = 0;
   virtual void set_can_interface_name(const std::string & name) = 0;
 
-  virtual std::chrono::steady_clock::time_point heartbeat() const = 0;
+  virtual time_point heartbeat() const = 0;
 
   virtual bool set_servo_on() = 0;
   virtual bool set_servo_off() = 0;
@@ -100,7 +103,7 @@ public:
   std::string can_interface_name() const override;
   void set_can_interface_name(const std::string & name) override;
 
-  std::chrono::steady_clock::time_point heartbeat() const override;
+  time_point heartbeat() const override;
 
   bool set_servo_on() override;
   bool set_servo_off() override;
@@ -151,7 +154,7 @@ protected:
 
   std::string can_interface_name_;
 
-  std::chrono::steady_clock::time_point heartbeat_;
+  time_point heartbeat_;
 
   uint8_t device_id_;
 
