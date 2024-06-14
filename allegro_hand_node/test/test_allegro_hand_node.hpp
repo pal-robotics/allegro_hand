@@ -25,6 +25,7 @@
 
 // forward declarations
 class AllegroHandDriverMock;
+class AllegroHandDiagnosticsMock;
 
 class FriendAllegroHandNode : public allegro_hand_node::AllegroHandNode
 {
@@ -56,6 +57,7 @@ protected:
   rclcpp::NodeOptions options_;
   std::unique_ptr<FriendAllegroHandNode> node_;
   std::shared_ptr<AllegroHandDriverMock> driver_mock_;
+  std::shared_ptr<AllegroHandDiagnosticsMock> diagnostics_mock_;
 };
 
 #endif  // TEST_ALLEGRO_HAND_NODE_HPP_

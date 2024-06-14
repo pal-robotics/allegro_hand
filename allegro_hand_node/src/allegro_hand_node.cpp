@@ -19,6 +19,8 @@
 #include <vector>
 #include <string>
 
+#include "allegro_hand_diagnostics/allegro_hand_diagnostics.hpp"
+
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
 #include "realtime_tools/realtime_publisher.h"
@@ -35,10 +37,12 @@ constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 constexpr auto kCanDeviceName = "can_device";
 constexpr auto kPeriodName = "period";
 constexpr auto kPriorityName = "priority";
+constexpr auto kSideName = "side";
 
 constexpr auto kCanDevice = "can0";
 constexpr auto kDefaultPeriod = 0.01;  // seconds
 constexpr auto kDefaultPriority = 50;
+constexpr auto kDefaultSide = "right";
 
 static const std::vector<std::string> kJointNames = {
   "index_joint_1", "index_joint_2", "index_joint_3", "index_joint_4",
@@ -57,7 +61,9 @@ AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
   commands_msg_(),
   commands_msg_mutex_(),
   runner_thread_(),
-  do_run_(false)
+  do_run_(false),
+  diagnostics_(),
+  diagnostics_data_()
 {
   if (!has_parameter(kCanDeviceName)) {
     declare_parameter(kCanDeviceName, kCanDevice);
@@ -69,6 +75,10 @@ AllegroHandNode::AllegroHandNode(const rclcpp::NodeOptions & options)
 
   if (!has_parameter(kPriorityName)) {
     declare_parameter(kPriorityName, kDefaultPriority);
+  }
+
+  if (!has_parameter(kSideName)) {
+    declare_parameter(kSideName, kDefaultSide);
   }
 }
 
@@ -97,6 +107,16 @@ CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*p
   prepare_states_publisher();
   prepare_commands_subscriber();
 
+  /// @note this allows for mock injection when testing
+  if (!diagnostics_) {
+    diagnostics_ = std::make_unique<allegro_hand_diagnostics::AllegroHandDiagnostics>(
+      get_node_base_interface(), get_node_clock_interface(), get_node_logging_interface(),
+      get_node_parameters_interface(), get_node_timers_interface(), get_node_topics_interface());
+  }
+
+  const auto hand_id = get_parameter(kSideName).as_string() + " hand";
+  diagnostics_->set_hardware_id(hand_id);
+
   return CallbackReturn::SUCCESS;
 }
 
@@ -104,6 +124,7 @@ CallbackReturn AllegroHandNode::on_cleanup(const rclcpp_lifecycle::State & /*pre
 {
   driver_->cleanup();
 
+  diagnostics_.reset();
   driver_.reset();
 
   return CallbackReturn::SUCCESS;
@@ -134,6 +155,14 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
         driver_->update();
         update_states();
 
+        diagnostics_data_.heartbeat_ = driver_->heartbeat();
+        diagnostics_data_.hardware_version_ = driver_->hardware_version();
+        diagnostics_data_.firmware_version_ = driver_->firmware_version();
+        diagnostics_data_.hand_side_ = driver_->hand_side();
+        diagnostics_data_.temperature_ = driver_->temperature();
+
+        diagnostics_->update_diagnostics(diagnostics_data_);
+
         std::this_thread::sleep_until(wake_up);
         wake_up = wake_up + period_duration;
       }
@@ -142,11 +171,15 @@ CallbackReturn AllegroHandNode::on_activate(const rclcpp_lifecycle::State & /*pr
   do_run_ = true;
   runner_thread_ = std::thread(runner);
 
+  diagnostics_->start();
+
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandNode::on_deactivate(const rclcpp_lifecycle::State & /*previous_state*/)
 {
+  diagnostics_->stop();
+
   do_run_ = false;
   if (runner_thread_.joinable()) {
     runner_thread_.join();

@@ -70,11 +70,26 @@ public:
   MOCK_METHOD(HandCommands &, hand_position_commands, (), (override));
 };
 
+class AllegroHandDiagnosticsMock : public allegro_hand_diagnostics::AllegroHandDiagnosticsInterface
+{
+public:
+  MOCK_METHOD(std::string, hardware_id, (), (const, override));
+  MOCK_METHOD(void, set_hardware_id, (const std::string & hardware_id), (override));
+
+  MOCK_METHOD(bool, start, (), (override));
+  MOCK_METHOD(void, stop, (), (override));
+
+  MOCK_METHOD(
+    bool, update_diagnostics, (const allegro_hand_diagnostics::Diagnostics & diagnostics),
+    (override));
+};
+
 using ::testing::Return;
 using ::testing::ReturnRef;
 using ::testing::_;
 
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
+using rclcpp_lifecycle::State;
 
 constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
@@ -102,10 +117,12 @@ void AllegroHandSystemTest::TearDownTestCase()
 void AllegroHandSystemTest::SetUp()
 {
   driver_mock_ = std::make_shared<AllegroHandDriverMock>();
+  diagnostics_mock_ = std::make_shared<AllegroHandDiagnosticsMock>();
 
   system_ = std::make_unique<FriendAllegroHandSystem>();
 
   system_->driver_ = driver_mock_;
+  system_->diagnostics_ = diagnostics_mock_;
 }
 
 void AllegroHandSystemTest::TearDown()
@@ -132,9 +149,6 @@ void AllegroHandSystemTest::test_on_init()
 
 void AllegroHandSystemTest::test_on_configure()
 {
-  hardware_interface::HardwareInfo info;
-  rclcpp_lifecycle::State state;
-
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(2);
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can1")).Times(1);
   EXPECT_CALL(*driver_mock_, configure())
@@ -142,37 +156,39 @@ void AllegroHandSystemTest::test_on_configure()
   .WillOnce(Return(false))
   .WillRepeatedly(Return(true));
 
-  info.name = "allegro_hand";
-  ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
+  EXPECT_CALL(*diagnostics_mock_, set_hardware_id("right hand")).Times(1);
+  EXPECT_CALL(*diagnostics_mock_, set_hardware_id("left hand")).Times(1);
 
-  ASSERT_EQ(system_->on_configure(state), CallbackReturn::FAILURE);
-  ASSERT_EQ(system_->on_configure(state), CallbackReturn::SUCCESS);
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::FAILURE);
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
 
   system_->can_device_ = "can1";
-  ASSERT_EQ(system_->on_configure(state), CallbackReturn::SUCCESS);
+  system_->side_ = "left";
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
 }
 
 void AllegroHandSystemTest::test_on_cleanup()
 {
-  rclcpp_lifecycle::State state;
-
   EXPECT_CALL(*driver_mock_, cleanup()).Times(1);
 
-  ASSERT_EQ(system_->on_cleanup(state), CallbackReturn::SUCCESS);
+  ASSERT_EQ(system_->on_cleanup(State()), CallbackReturn::SUCCESS);
+
+  ASSERT_EQ(system_->driver_, nullptr);
+  ASSERT_EQ(system_->diagnostics_, nullptr);
 }
 
 void AllegroHandSystemTest::test_on_activate()
 {
-  rclcpp_lifecycle::State state;
+  EXPECT_CALL(*diagnostics_mock_, start()).Times(1u);
 
-  ASSERT_EQ(system_->on_activate(state), CallbackReturn::SUCCESS);
+  ASSERT_EQ(system_->on_activate(State()), CallbackReturn::SUCCESS);
 }
 
 void AllegroHandSystemTest::test_on_deactivate()
 {
-  rclcpp_lifecycle::State state;
+  EXPECT_CALL(*diagnostics_mock_, stop()).Times(1u);
 
-  ASSERT_EQ(system_->on_deactivate(state), CallbackReturn::SUCCESS);
+  ASSERT_EQ(system_->on_deactivate(State()), CallbackReturn::SUCCESS);
 }
 
 void AllegroHandSystemTest::test_export_state_interfaces()
@@ -249,7 +265,17 @@ void AllegroHandSystemTest::test_read()
   rclcpp::Time time;
   rclcpp::Duration duration{std::chrono::seconds(1)};
 
+  const auto kHeartbeat = std::chrono::steady_clock::now();
+
   EXPECT_CALL(*driver_mock_, update()).Times(1);
+
+  EXPECT_CALL(*driver_mock_, heartbeat()).Times(1).WillOnce(Return(kHeartbeat));
+  EXPECT_CALL(*driver_mock_, hardware_version()).Times(1).WillRepeatedly(Return("1.2"));
+  EXPECT_CALL(*driver_mock_, firmware_version()).Times(1).WillRepeatedly(Return("3.4"));
+  EXPECT_CALL(*driver_mock_, hand_side()).Times(1).WillRepeatedly(Return("left"));
+  EXPECT_CALL(*driver_mock_, temperature()).Times(1).WillRepeatedly(Return(42));
+
+  EXPECT_CALL(*diagnostics_mock_, update_diagnostics(_)).Times(1);
 
   ASSERT_EQ(system_->read(time, duration), hardware_interface::return_type::OK);
 }
