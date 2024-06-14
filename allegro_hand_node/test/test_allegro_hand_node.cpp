@@ -39,6 +39,11 @@ public:
   MOCK_METHOD(bool, configure, (), (override));
   MOCK_METHOD(void, cleanup, (), (override));
 
+  MOCK_METHOD(std::string, hardware_version, (), (const, override));
+  MOCK_METHOD(std::string, firmware_version, (), (const, override));
+  MOCK_METHOD(std::string, hand_side, (), (const, override));
+  MOCK_METHOD(uint8_t, temperature, (), (const, override));
+
   MOCK_METHOD(void, update, (), (override));
 
   MOCK_METHOD(std::string, can_interface_name, (), (const, override));

@@ -51,6 +51,11 @@ public:
 public:
   virtual ~AllegroHandDriverInterface() = default;
 
+  virtual std::string hardware_version() const = 0;
+  virtual std::string firmware_version() const = 0;
+  virtual std::string hand_side() const = 0;
+  virtual uint8_t temperature() const = 0;
+
   virtual bool configure() = 0;
   virtual void cleanup() = 0;
 
@@ -81,6 +86,11 @@ class AllegroHandDriver : public AllegroHandDriverInterface
 public:
   explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on = true);
   virtual ~AllegroHandDriver();
+
+  std::string hardware_version() const override;
+  std::string firmware_version() const override;
+  std::string hand_side() const override;
+  uint8_t temperature() const override;
 
   bool configure() override;
   void cleanup() override;
