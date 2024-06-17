@@ -23,9 +23,10 @@
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
+// forward declarations
 namespace rclcpp
 {
-// forward declaration
+class Clock;
 class Logger;
 }  // namespace rclcpp
 
@@ -39,8 +40,10 @@ class FriendAllegroHandDriver : public allegro_hand_driver::AllegroHandDriver
   friend class AllegroHandDriverTest;
 
 public:
-  explicit FriendAllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger)
-  : allegro_hand_driver::AllegroHandDriver(logger)
+  explicit FriendAllegroHandDriver(
+    std::shared_ptr<rclcpp::Logger> logger,
+    std::shared_ptr<rclcpp::Clock> clock)
+  : allegro_hand_driver::AllegroHandDriver(logger, clock)
   {}
   ~FriendAllegroHandDriver() = default;
 };

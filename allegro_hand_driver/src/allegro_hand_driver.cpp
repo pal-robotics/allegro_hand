@@ -23,6 +23,7 @@
 #include "allegro_hand_driver/allegro_hand_protocol.hpp"
 #include "allegro_hand_driver/can_socket.hpp"
 
+#include "rclcpp/clock.hpp"
 #include "rclcpp/logger.hpp"
 #include "rclcpp/logging.hpp"
 
@@ -37,8 +38,11 @@ constexpr auto kCanInterfaceDefault = "can0";
 constexpr auto kInformationCounter = 100u;
 
 AllegroHandDriver::AllegroHandDriver(
-  std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on)
-: logger_(logger),
+  std::shared_ptr<rclcpp::Logger> shared_logger,
+  std::shared_ptr<rclcpp::Clock> shared_clock,
+  bool auto_servo_on)
+: logger_(shared_logger),
+  clock_(shared_clock),
   io_(nullptr),
   protocol_(nullptr),
   can_interface_name_(kCanInterfaceDefault),

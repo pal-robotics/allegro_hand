@@ -27,9 +27,10 @@
 // forward declaration
 class can_frame;
 
+// forward declarations
 namespace rclcpp
 {
-// forward declaration
+class Clock;
 class Logger;
 }  // namespace rclcpp
 
@@ -87,7 +88,10 @@ public:
 class AllegroHandDriver : public AllegroHandDriverInterface
 {
 public:
-  explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on = true);
+  explicit AllegroHandDriver(
+    std::shared_ptr<rclcpp::Logger> shared_logger,
+    std::shared_ptr<rclcpp::Clock> shared_clock,
+    bool auto_servo_on = true);
   virtual ~AllegroHandDriver();
 
   std::string hardware_version() const override;
@@ -149,6 +153,7 @@ protected:
 
 protected:
   std::shared_ptr<rclcpp::Logger> logger_;
+  std::shared_ptr<rclcpp::Clock> clock_;
   std::shared_ptr<CanSocketInterface> io_;
   std::shared_ptr<AllegroHandProtocolInterface> protocol_;
 

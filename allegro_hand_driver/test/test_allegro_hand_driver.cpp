@@ -27,6 +27,7 @@
 #include "allegro_hand_driver/allegro_hand_protocol.hpp"
 #include "allegro_hand_driver/can_socket.hpp"
 
+#include "rclcpp/clock.hpp"
 #include "rclcpp/logger.hpp"
 #include "rclcpp/utilities.hpp"
 
@@ -87,7 +88,8 @@ void AllegroHandDriverTest::SetUp()
   protocol_mock_ = std::make_shared<AllegroHandProtocolMock>();
 
   auto logger = std::make_shared<rclcpp::Logger>(rclcpp::get_logger("AllegroHandDriverTest"));
-  driver_ = std::make_unique<FriendAllegroHandDriver>(logger);
+  auto clock = std::make_shared<rclcpp::Clock>();
+  driver_ = std::make_unique<FriendAllegroHandDriver>(logger, clock);
 
   driver_->io_ = io_mock_;
   driver_->protocol_ = protocol_mock_;
