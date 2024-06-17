@@ -303,11 +303,15 @@ void AllegroHandDriverTest::test_process_information()
 
   const auto before_frame = allegro_hand_driver::clock::now();
 
+  driver_->waiting_for_response_ = true;
+
   ASSERT_TRUE(driver_->hardware_version_.empty());
   ASSERT_FALSE(driver_->process_information(frame));
+  ASSERT_TRUE(driver_->waiting_for_response_);
   ASSERT_TRUE(driver_->hardware_version_.empty());
 
   ASSERT_TRUE(driver_->process_information(frame));
+  ASSERT_FALSE(driver_->waiting_for_response_);
   ASSERT_EQ(driver_->hardware_version_, "4.5");
   ASSERT_EQ(driver_->firmware_version_, "1.2");
   ASSERT_EQ(driver_->hand_side_, "left");
@@ -504,7 +508,10 @@ void AllegroHandDriverTest::test_request_information()
   EXPECT_CALL(*protocol_mock_, create_information_request(_, _)).Times(1);
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(1);
 
+  driver_->waiting_for_response_ = false;
+
   driver_->request_information();
+  ASSERT_TRUE(driver_->waiting_for_response_);
 }
 
 void AllegroHandDriverTest::test_request_serial_number()
@@ -537,6 +544,10 @@ void AllegroHandDriverTest::test_process_servo_command_no_command()
 
   driver_->servo_command_.reset();
   driver_->process_servo_command();
+
+  // not even after device is responsive
+  driver_->is_responsive_ = true;
+  driver_->process_servo_command();
 }
 
 void AllegroHandDriverTest::test_process_servo_command_servo_on()
@@ -544,7 +555,9 @@ void AllegroHandDriverTest::test_process_servo_command_servo_on()
   EXPECT_CALL(*protocol_mock_, create_servo_on_request(_, _)).Times(1);
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(1);
 
+  driver_->is_responsive_ = true;
   driver_->is_ready_ = true;
+
   ASSERT_TRUE(driver_->set_servo_on());
   driver_->process_servo_command();
 }
@@ -554,8 +567,10 @@ void AllegroHandDriverTest::test_process_servo_command_servo_on_clear_faults()
   EXPECT_CALL(*protocol_mock_, create_servo_on_request(_, _)).Times(1);
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(1);
 
+  driver_->is_responsive_ = true;
   driver_->is_ready_ = false;
   driver_->is_fault_ = true;
+
   ASSERT_TRUE(driver_->set_servo_on());
   driver_->process_servo_command();
 }
@@ -565,8 +580,79 @@ void AllegroHandDriverTest::test_process_servo_command_servo_off()
   EXPECT_CALL(*protocol_mock_, create_servo_off_request(_, _)).Times(1);
   EXPECT_CALL(*io_mock_, write_frame(_)).Times(1);
 
+  driver_->is_responsive_ = true;
+
   ASSERT_TRUE(driver_->set_servo_off());
   driver_->process_servo_command();
+}
+
+void AllegroHandDriverTest::test_check_response_no_response_yet()
+{
+  // no changes while we wait for response
+  ASSERT_FALSE(driver_->is_responsive_.has_value());
+  driver_->check_response();
+  ASSERT_FALSE(driver_->is_responsive_.has_value());
+}
+
+void AllegroHandDriverTest::test_check_response_no_heartbeat()
+{
+  driver_->waiting_for_response_ = true;
+  driver_->check_response();
+
+  // heartbeat not set yet, device is then unresponsive
+  ASSERT_TRUE(driver_->is_responsive_.has_value());
+  ASSERT_FALSE(driver_->is_responsive_.value());
+}
+
+void AllegroHandDriverTest::test_check_response_heartbeat()
+{
+  driver_->servo_command_.reset();
+
+  driver_->waiting_for_response_ = true;
+  driver_->heartbeat_ = allegro_hand_driver::clock::now();
+  driver_->check_response();
+
+  // heartbeat set, device is responsive
+  ASSERT_TRUE(driver_->is_responsive_.has_value());
+  ASSERT_TRUE(driver_->is_responsive_.value());
+
+  // no servo on request
+  ASSERT_FALSE(driver_->servo_command_.has_value());
+}
+
+void AllegroHandDriverTest::test_check_response_old_heartbeat()
+{
+  driver_->waiting_for_response_ = true;
+  driver_->heartbeat_ = allegro_hand_driver::clock::now() - std::chrono::seconds(60);
+  driver_->check_response();
+
+  // heartbeat set, but old, device is then unresponsive
+  ASSERT_TRUE(driver_->is_responsive_.has_value());
+  ASSERT_FALSE(driver_->is_responsive_.value());
+}
+
+void AllegroHandDriverTest::test_check_response_recover_after_no_responose()
+{
+  driver_->servo_command_.reset();
+
+  driver_->waiting_for_response_ = true;
+  driver_->heartbeat_ = allegro_hand_driver::clock::now() - std::chrono::seconds(60);
+  driver_->check_response();
+
+  // heartbeat set, but old, device is then unresponsive
+  ASSERT_TRUE(driver_->is_responsive_.has_value());
+  ASSERT_FALSE(driver_->is_responsive_.value());
+
+  driver_->heartbeat_ = allegro_hand_driver::clock::now();
+  driver_->check_response();
+
+  // new hearbeat received, device is now responsive
+  ASSERT_TRUE(driver_->is_responsive_.has_value());
+  ASSERT_TRUE(driver_->is_responsive_.value());
+
+  // servo on request
+  ASSERT_TRUE(driver_->servo_command_.has_value());
+  ASSERT_TRUE(driver_->servo_command_.value());
 }
 
 TEST_F(AllegroHandDriverTest, test_configure)
@@ -722,4 +808,29 @@ TEST_F(AllegroHandDriverTest, test_process_servo_command_servo_on_clear_faults)
 TEST_F(AllegroHandDriverTest, test_process_servo_command_servo_off)
 {
   test_process_servo_command_servo_off();
+}
+
+TEST_F(AllegroHandDriverTest, test_check_response_no_response_yet)
+{
+  test_check_response_no_response_yet();
+}
+
+TEST_F(AllegroHandDriverTest, test_check_response_no_heartbeat)
+{
+  test_check_response_no_heartbeat();
+}
+
+TEST_F(AllegroHandDriverTest, test_check_response_heartbeat)
+{
+  test_check_response_heartbeat();
+}
+
+TEST_F(AllegroHandDriverTest, test_check_response_old_heartbeat)
+{
+  test_check_response_old_heartbeat();
+}
+
+TEST_F(AllegroHandDriverTest, test_check_response_recover_after_no_responose)
+{
+  test_check_response_recover_after_no_responose();
 }

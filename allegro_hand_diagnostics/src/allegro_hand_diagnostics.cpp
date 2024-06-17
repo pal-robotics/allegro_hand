@@ -102,7 +102,7 @@ void AllegroHandDiagnostics::produce_heartbeat(diagnostic_updater::DiagnosticSta
       return diff_ms;
     };
 
-  auto since_heartbeat = heartbeat_diff(diagnostics_.heartbeat_);
+  const auto since_heartbeat = heartbeat_diff(diagnostics_.heartbeat_);
 
   if (since_heartbeat < std::chrono::milliseconds(5000)) {
     diags.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "Device is responding");

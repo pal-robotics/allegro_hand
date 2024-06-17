@@ -99,6 +99,12 @@ public:
   void test_process_servo_command_servo_on_clear_faults();
   void test_process_servo_command_servo_off();
 
+  void test_check_response_no_response_yet();
+  void test_check_response_no_heartbeat();
+  void test_check_response_heartbeat();
+  void test_check_response_old_heartbeat();
+  void test_check_response_recover_after_no_responose();
+
 protected:
   std::unique_ptr<FriendAllegroHandDriver> driver_;
   std::shared_ptr<CanSocketMock> io_mock_;

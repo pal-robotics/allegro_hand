@@ -37,6 +37,8 @@ constexpr auto kCanInterfaceDefault = "can0";
 // at 100hz, this is 1 request per second
 constexpr auto kInformationCounter = 100u;
 
+constexpr auto kResponseTimeout = std::chrono::seconds(2);
+
 AllegroHandDriver::AllegroHandDriver(
   std::shared_ptr<rclcpp::Logger> shared_logger,
   std::shared_ptr<rclcpp::Clock> shared_clock,
@@ -61,7 +63,9 @@ AllegroHandDriver::AllegroHandDriver(
   hand_position_commands_(),
   servo_command_(auto_servo_on),
   is_ready_(false),
-  information_counter_(0u)
+  information_counter_(0u),
+  waiting_for_response_(false),
+  is_responsive_()
 {
   init_joint_data();
 }
@@ -126,6 +130,10 @@ void AllegroHandDriver::cleanup()
 
 void AllegroHandDriver::update()
 {
+  /// @bug Current implementation produces a false unresponsive state after the
+  /// first information is requested but before any frame could be processed.
+  check_response();
+
   process_frames();
 
   update_ready();
@@ -152,7 +160,7 @@ void AllegroHandDriver::set_can_interface_name(const std::string & name)
 
 time_point AllegroHandDriver::heartbeat() const
 {
-  return heartbeat_;
+  return heartbeat_.value_or(time_point());
 }
 
 bool AllegroHandDriver::set_servo_on()
@@ -290,7 +298,9 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
     return false;
   }
 
+  // using the information frame as a heartbeat
   heartbeat_ = clock::now();
+  waiting_for_response_ = false;
 
   hardware_version_ = to_version(hardware_version);
   firmware_version_ = to_version(firmware_version);
@@ -431,6 +441,9 @@ void AllegroHandDriver::request_information()
   can_frame frame;
   protocol_->create_information_request(frame, device_id_);
   io_->write_frame(frame);
+
+  // using the information request as a heartbeat
+  waiting_for_response_ = true;
 }
 
 void AllegroHandDriver::request_serial_number()
@@ -464,6 +477,11 @@ void AllegroHandDriver::process_commands()
 
 void AllegroHandDriver::process_servo_command()
 {
+  // wait for device to be responsive before sending the next servo command
+  if (!is_responsive_.has_value() || !is_responsive_.value()) {
+    return;
+  }
+
   /// @note wait for the servo command to be set before sending the request to
   /// the hand. Notify faults are being cleared when the servo command is set to
   /// ON and a fault is detected.
@@ -534,6 +552,40 @@ void AllegroHandDriver::process_position_commands()
         finger[kJoint1], finger[kJoint2], finger[kJoint3], finger[kJoint4]);
       io_->write_frame(frame);
     }
+  }
+}
+
+void AllegroHandDriver::check_response()
+{
+  // skip the response check while we are not actively waiting for a response
+  if (!waiting_for_response_) {
+    return;
+  }
+
+  // at this point we are waiting for a response but no heartbeat has been received at all
+  if (!heartbeat_.has_value()) {
+    RCLCPP_ERROR_ONCE(*logger_, "Device is unresponsive. No heartbeat received.");
+    is_responsive_ = false;
+    return;
+  }
+
+  // check if the device is not responding
+  const auto since_heartbeat = clock::now() - heartbeat_.value();
+  if (since_heartbeat > kResponseTimeout) {
+    RCLCPP_ERROR_THROTTLE(
+      *logger_, *clock_, 5000,
+      "Device is unresponsive. Last heartbeat received %f seconds ago.",
+      std::chrono::duration<double>(since_heartbeat).count());
+    is_responsive_ = false;
+    return;
+  } else {
+    // at this point check if device was unresponsive, then recover by sending a new servo on
+    if (is_responsive_.has_value() && !is_responsive_.value()) {
+      RCLCPP_INFO(*logger_, "Device is responsive again. Resending servo command.");
+      servo_command_ = true;
+    }
+
+    is_responsive_ = true;
   }
 }
 

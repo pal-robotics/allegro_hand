@@ -151,6 +151,8 @@ protected:
   void process_torque_commands();
   void process_position_commands();
 
+  void check_response();
+
 protected:
   std::shared_ptr<rclcpp::Logger> logger_;
   std::shared_ptr<rclcpp::Clock> clock_;
@@ -159,7 +161,7 @@ protected:
 
   std::string can_interface_name_;
 
-  time_point heartbeat_;
+  std::optional<time_point> heartbeat_;
 
   uint8_t device_id_;
 
@@ -184,6 +186,9 @@ protected:
 
   bool is_ready_;
   unsigned int information_counter_;
+
+  bool waiting_for_response_;
+  std::optional<bool> is_responsive_;
 };
 
 }  // namespace allegro_hand_driver
