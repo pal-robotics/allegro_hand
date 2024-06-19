@@ -249,12 +249,24 @@ void AllegroHandDriverTest::test_process_frame()
 {
   can_frame frame{};
 
-  EXPECT_CALL(*protocol_mock_, parse_information(_, _, _, _, _, _)).Times(1).WillOnce(Return(true));
-  EXPECT_CALL(*protocol_mock_, parse_serial_number(_, _)).Times(1).WillOnce(Return(true));
-  EXPECT_CALL(
-    *protocol_mock_,
-    parse_finger_position(_, _, _, _, _)).Times(4).WillRepeatedly(Return(true));
-  EXPECT_CALL(*protocol_mock_, parse_status(_, _)).Times(1).WillOnce(Return(true));
+  EXPECT_CALL(*protocol_mock_, parse_information(_, _, _, _, _, _)).Times(1).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>(0x0309),
+      SetArgReferee<2>(0x0102),
+      SetArgReferee<3>(1),
+      SetArgReferee<4>(45u),
+      SetArgReferee<5>(0xFF),
+      Return(true)));
+
+  EXPECT_CALL(*protocol_mock_, parse_serial_number(_, _))
+  .Times(1).WillOnce(Return(true));
+
+  EXPECT_CALL(*protocol_mock_, parse_finger_position(_, _, _, _, _))
+  .Times(4).WillRepeatedly(Return(true));
+
+  EXPECT_CALL(*protocol_mock_, parse_status(_, _))
+  .Times(1).WillOnce(Return(true));
 
   ASSERT_FALSE(driver_->process_frame(frame));
 
