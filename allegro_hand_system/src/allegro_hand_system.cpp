@@ -39,7 +39,10 @@ using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface
 constexpr auto kNaN = std::numeric_limits<double>::quiet_NaN();
 
 constexpr auto kCanDeviceName = "can_device";
+constexpr auto kSideName = "side";
+
 constexpr auto kCanDevice = "can0";
+constexpr auto kSide = "right";
 
 static const std::vector<std::string> kFingers = {"finger_1", "finger_2", "finger_3", "thumb"};
 static const std::vector<std::string> kJoints = {"rotatory", "flexor_1", "flexor_2", "flexor_3"};
@@ -48,9 +51,12 @@ AllegroHandSystem::AllegroHandSystem()
 : node_(nullptr),
   driver_(nullptr),
   can_device_(kCanDevice),
+  side_(kSide),
   joint_prefix_("gripper_"),
   velocity_placeholder_(kNaN),
-  effort_placeholder_(kNaN)
+  effort_placeholder_(kNaN),
+  diagnostics_(),
+  diagnostics_data_()
 {
 }
 
@@ -60,17 +66,33 @@ AllegroHandSystem::~AllegroHandSystem()
 
 CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & info)
 {
-  node_ = std::make_shared<rclcpp::Node>(info.name);
+  /// @note this allows for mock injection when testing
+  if (!node_) {
+    node_ = std::make_shared<rclcpp::Node>(info.name);
+  }
 
   const auto can_device = info.hardware_parameters.find(kCanDeviceName);
   if (can_device != info.hardware_parameters.end()) {
     can_device_ = can_device->second;
   }
 
+  const auto side = info.hardware_parameters.find(kSideName);
+  if (side != info.hardware_parameters.end()) {
+    side_ = side->second;
+  }
+
   /// @note this allows for mock injection when testing
   if (!driver_) {
     auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
     driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger);
+  }
+
+  /// @note this allows for mock injection when testing
+  if (!diagnostics_) {
+    diagnostics_ = std::make_unique<allegro_hand_diagnostics::AllegroHandDiagnostics>(
+      node_->get_node_base_interface(), node_->get_node_clock_interface(),
+      node_->get_node_logging_interface(), node_->get_node_parameters_interface(),
+      node_->get_node_timers_interface(), node_->get_node_topics_interface());
   }
 
   return CallbackReturn::SUCCESS;
@@ -83,24 +105,33 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
   if (!driver_->configure()) {
     return CallbackReturn::FAILURE;
   }
+
+  diagnostics_->set_hardware_id(side_ + " hand");
+
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*state*/)
 {
   driver_->cleanup();
+
   driver_.reset();
+  diagnostics_.reset();
 
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandSystem::on_activate(const rclcpp_lifecycle::State & /*state*/)
 {
+  diagnostics_->start();
+
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandSystem::on_deactivate(const rclcpp_lifecycle::State & /*state*/)
 {
+  diagnostics_->stop();
+
   return CallbackReturn::SUCCESS;
 }
 
@@ -163,6 +194,15 @@ hardware_interface::return_type AllegroHandSystem::read(
   const rclcpp::Duration & /*period*/)
 {
   driver_->update();
+
+  diagnostics_data_.heartbeat_ = driver_->heartbeat();
+  diagnostics_data_.hardware_version_ = driver_->hardware_version();
+  diagnostics_data_.firmware_version_ = driver_->firmware_version();
+  diagnostics_data_.hand_side_ = driver_->hand_side();
+  diagnostics_data_.temperature_ = driver_->temperature();
+
+  diagnostics_->update_diagnostics(diagnostics_data_);
+
   return hardware_interface::return_type::OK;
 }
 

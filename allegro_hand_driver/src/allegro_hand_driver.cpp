@@ -66,6 +66,26 @@ AllegroHandDriver::~AllegroHandDriver()
 {
 }
 
+std::string AllegroHandDriver::hardware_version() const
+{
+  return hardware_version_;
+}
+
+std::string AllegroHandDriver::firmware_version() const
+{
+  return firmware_version_;
+}
+
+std::string AllegroHandDriver::hand_side() const
+{
+  return hand_side_;
+}
+
+uint8_t AllegroHandDriver::temperature() const
+{
+  return temperature_;
+}
+
 bool AllegroHandDriver::configure()
 {
   /// @note this allows for mock injection when testing

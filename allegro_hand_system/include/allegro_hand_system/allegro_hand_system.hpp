@@ -19,6 +19,8 @@
 #include <string>
 #include <vector>
 
+#include "allegro_hand_diagnostics/allegro_hand_diagnostics.hpp"
+
 #include "hardware_interface/handle.hpp"
 #include "hardware_interface/hardware_info.hpp"
 #include "hardware_interface/system_interface.hpp"
@@ -70,10 +72,14 @@ protected:
   std::shared_ptr<allegro_hand_driver::AllegroHandDriverInterface> driver_;
 
   std::string can_device_;
+  std::string side_;
   std::string joint_prefix_;
 
   double velocity_placeholder_;
   double effort_placeholder_;
+
+  std::shared_ptr<allegro_hand_diagnostics::AllegroHandDiagnosticsInterface> diagnostics_;
+  allegro_hand_diagnostics::Diagnostics diagnostics_data_;
 };
 
 }  // namespace allegro_hand_system

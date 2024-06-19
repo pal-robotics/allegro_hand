@@ -23,6 +23,7 @@
 
 // forward declarations
 class AllegroHandDriverMock;
+class AllegroHandDiagnosticsMock;
 
 class FriendAllegroHandSystem : public allegro_hand_system::AllegroHandSystem
 {
@@ -54,6 +55,7 @@ public:
 protected:
   std::unique_ptr<FriendAllegroHandSystem> system_;
   std::shared_ptr<AllegroHandDriverMock> driver_mock_;
+  std::shared_ptr<AllegroHandDiagnosticsMock> diagnostics_mock_;
 };
 
 #endif  // TEST_ALLEGRO_HAND_SYSTEM_HPP_
