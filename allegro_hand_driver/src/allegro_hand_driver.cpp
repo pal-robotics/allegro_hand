@@ -566,6 +566,9 @@ void AllegroHandDriver::check_response()
   if (!heartbeat_.has_value()) {
     RCLCPP_ERROR_ONCE(*logger_, "Device is unresponsive. No heartbeat received.");
     is_responsive_ = false;
+
+    // probably redundant, but just in case
+    periodic_data_set_ = false;
     return;
   }
 
@@ -577,6 +580,9 @@ void AllegroHandDriver::check_response()
       "Device is unresponsive. Last heartbeat received %f seconds ago.",
       std::chrono::duration<double>(since_heartbeat).count());
     is_responsive_ = false;
+
+    // make sure we request periodic reads again
+    periodic_data_set_ = false;
     return;
   } else {
     // at this point check if device was unresponsive, then recover by sending a new servo on

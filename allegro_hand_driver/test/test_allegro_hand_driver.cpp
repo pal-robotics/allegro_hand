@@ -597,11 +597,13 @@ void AllegroHandDriverTest::test_check_response_no_response_yet()
 void AllegroHandDriverTest::test_check_response_no_heartbeat()
 {
   driver_->waiting_for_response_ = true;
+  driver_->periodic_data_set_ = true;
   driver_->check_response();
 
   // heartbeat not set yet, device is then unresponsive
   ASSERT_TRUE(driver_->is_responsive_.has_value());
   ASSERT_FALSE(driver_->is_responsive_.value());
+  ASSERT_FALSE(driver_->periodic_data_set_);
 }
 
 void AllegroHandDriverTest::test_check_response_heartbeat()
@@ -624,11 +626,13 @@ void AllegroHandDriverTest::test_check_response_old_heartbeat()
 {
   driver_->waiting_for_response_ = true;
   driver_->heartbeat_ = allegro_hand_driver::clock::now() - std::chrono::seconds(60);
+  driver_->periodic_data_set_ = true;
   driver_->check_response();
 
   // heartbeat set, but old, device is then unresponsive
   ASSERT_TRUE(driver_->is_responsive_.has_value());
   ASSERT_FALSE(driver_->is_responsive_.value());
+  ASSERT_FALSE(driver_->periodic_data_set_);
 }
 
 void AllegroHandDriverTest::test_check_response_recover_after_no_responose()
