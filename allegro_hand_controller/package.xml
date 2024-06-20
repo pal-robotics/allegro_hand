@@ -7,12 +7,13 @@
   <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
+  <build_depend>rbdl_vendor</build_depend>
+
 
   <depend>controller_interface</depend>
   <depend>control_msgs</depend>
   <depend>rcl_interfaces</depend>
   <depend>generate_parameter_library</depend>
-  <build_depend>rbdl_vendor</build_depend>
 
 
   <test_depend>ament_lint_auto</test_depend>
