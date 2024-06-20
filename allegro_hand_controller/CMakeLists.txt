@@ -14,11 +14,15 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-generate_parameter_library(allegro_hand_controller_parameters
+generate_parameter_library(${PROJECT_NAME}_parameters
   src/allegro_hand_controller_parameters.yaml
 )
 
-target_link_libraries(allegro_hand_controller ${rbdl_vendor_LIBRARIES} allegro_hand_controller_parameters)
+target_link_libraries(${PROJECT_NAME} ${PROJECT_NAME}_parameters)
 
+install(TARGETS
+  ${PROJECT_NAME}
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 ament_auto_package()

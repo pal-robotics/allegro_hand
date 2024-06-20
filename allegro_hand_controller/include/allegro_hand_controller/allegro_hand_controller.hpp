@@ -49,7 +49,6 @@ private:
 protected:
   std::shared_ptr<ParamListener> param_listener_;
   Params params_;
-
 };
 
 }  // namespace allegro_hand_controller

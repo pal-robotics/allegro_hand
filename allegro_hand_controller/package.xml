@@ -7,7 +7,6 @@
   <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
-  <build_depend>rbdl_vendor</build_depend>
 
 
   <depend>controller_interface</depend>

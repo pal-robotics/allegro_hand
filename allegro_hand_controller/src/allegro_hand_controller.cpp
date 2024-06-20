@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "rclcpp/node_options.hpp"
 
 #include "allegro_hand_controller/allegro_hand_controller.hpp"
 
@@ -31,7 +32,6 @@ controller_interface::CallbackReturn AllegroHandController::on_init()
     fprintf(stderr, "Exception thrown during init stage with message: %s \n", e.what());
     return CallbackReturn::ERROR;
   }
-
   return CallbackReturn::SUCCESS;
 }
 
