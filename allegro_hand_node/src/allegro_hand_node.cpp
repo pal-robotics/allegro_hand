@@ -26,6 +26,8 @@
 #include "realtime_tools/realtime_publisher.h"
 #include "realtime_tools/thread_priority.hpp"
 
+#include "rclcpp/clock.hpp"
+#include "rclcpp/logger.hpp"
 #include "rclcpp/node_options.hpp"
 #include "rclcpp_components/register_node_macro.hpp"
 
@@ -95,7 +97,8 @@ CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*p
   /// @note this allows for mock injection when testing
   if (!driver_) {
     auto logger = std::make_shared<rclcpp::Logger>(get_logger().get_child("driver"));
-    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger);
+    auto clock = get_clock();
+    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger, clock);
   }
 
   driver_->set_can_interface_name(get_parameter(kCanDeviceName).as_string());

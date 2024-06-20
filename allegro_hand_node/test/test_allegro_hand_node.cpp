@@ -49,7 +49,7 @@ public:
   MOCK_METHOD(std::string, can_interface_name, (), (const, override));
   MOCK_METHOD(void, set_can_interface_name, (const std::string & name), (override));
 
-  MOCK_METHOD(std::chrono::steady_clock::time_point, heartbeat, (), (const, override));
+  MOCK_METHOD(allegro_hand_driver::clock::time_point, heartbeat, (), (const, override));
 
   MOCK_METHOD(bool, set_servo_on, (), (override));
   MOCK_METHOD(bool, set_servo_off, (), (override));
@@ -161,7 +161,7 @@ void AllegroHandNodeTest::test_on_cleanup()
 
 void AllegroHandNodeTest::test_on_activate()
 {
-  const auto kHeartbeat = std::chrono::steady_clock::now();
+  const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(1));
 
@@ -185,7 +185,7 @@ void AllegroHandNodeTest::test_on_activate()
 
 void AllegroHandNodeTest::test_on_deactivate()
 {
-  const auto kHeartbeat = std::chrono::steady_clock::now();
+  const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(0));
 
@@ -214,7 +214,7 @@ void AllegroHandNodeTest::test_on_deactivate()
 
 void AllegroHandNodeTest::test_joint_states()
 {
-  const auto kHeartbeat = std::chrono::steady_clock::now();
+  const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
   EXPECT_CALL(*driver_mock_, configure()).Times(1).WillOnce(Return(true));
@@ -278,7 +278,7 @@ void AllegroHandNodeTest::test_joint_states()
 
 void AllegroHandNodeTest::test_joint_commands()
 {
-  const auto kHeartbeat = std::chrono::steady_clock::now();
+  const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
   EXPECT_CALL(*driver_mock_, configure()).Times(1).WillOnce(Return(true));

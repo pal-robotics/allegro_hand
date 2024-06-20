@@ -25,7 +25,9 @@
 #include "hardware_interface/system_interface.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
 
+#include "rclcpp/clock.hpp"
 #include "rclcpp/duration.hpp"
+#include "rclcpp/logger.hpp"
 #include "rclcpp/time.hpp"
 
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
@@ -84,7 +86,8 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
   /// @note this allows for mock injection when testing
   if (!driver_) {
     auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
-    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger);
+    auto clock = node_->get_clock();
+    driver_ = std::make_shared<allegro_hand_driver::AllegroHandDriver>(logger, clock);
   }
 
   /// @note this allows for mock injection when testing

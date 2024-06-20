@@ -53,7 +53,7 @@ public:
   MOCK_METHOD(std::string, can_interface_name, (), (const, override));
   MOCK_METHOD(void, set_can_interface_name, (const std::string & name), (override));
 
-  MOCK_METHOD(std::chrono::steady_clock::time_point, heartbeat, (), (const, override));
+  MOCK_METHOD(allegro_hand_driver::clock::time_point, heartbeat, (), (const, override));
 
   MOCK_METHOD(bool, set_servo_on, (), (override));
   MOCK_METHOD(bool, set_servo_off, (), (override));
@@ -265,7 +265,7 @@ void AllegroHandSystemTest::test_read()
   rclcpp::Time time;
   rclcpp::Duration duration{std::chrono::seconds(1)};
 
-  const auto kHeartbeat = std::chrono::steady_clock::now();
+  const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   EXPECT_CALL(*driver_mock_, update()).Times(1);
 

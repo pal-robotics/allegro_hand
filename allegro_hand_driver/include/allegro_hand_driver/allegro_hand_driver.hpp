@@ -27,9 +27,10 @@
 // forward declaration
 class can_frame;
 
+// forward declarations
 namespace rclcpp
 {
-// forward declaration
+class Clock;
 class Logger;
 }  // namespace rclcpp
 
@@ -38,6 +39,9 @@ namespace allegro_hand_driver
 // forward declarations
 class CanSocketInterface;
 class AllegroHandProtocolInterface;
+
+using clock = std::chrono::steady_clock;
+using time_point = clock::time_point;
 
 class AllegroHandDriverInterface
 {
@@ -64,7 +68,7 @@ public:
   virtual std::string can_interface_name() const = 0;
   virtual void set_can_interface_name(const std::string & name) = 0;
 
-  virtual std::chrono::steady_clock::time_point heartbeat() const = 0;
+  virtual time_point heartbeat() const = 0;
 
   virtual bool set_servo_on() = 0;
   virtual bool set_servo_off() = 0;
@@ -84,7 +88,10 @@ public:
 class AllegroHandDriver : public AllegroHandDriverInterface
 {
 public:
-  explicit AllegroHandDriver(std::shared_ptr<rclcpp::Logger> logger, bool auto_servo_on = true);
+  explicit AllegroHandDriver(
+    std::shared_ptr<rclcpp::Logger> shared_logger,
+    std::shared_ptr<rclcpp::Clock> shared_clock,
+    bool auto_servo_on = true);
   virtual ~AllegroHandDriver();
 
   std::string hardware_version() const override;
@@ -100,7 +107,7 @@ public:
   std::string can_interface_name() const override;
   void set_can_interface_name(const std::string & name) override;
 
-  std::chrono::steady_clock::time_point heartbeat() const override;
+  time_point heartbeat() const override;
 
   bool set_servo_on() override;
   bool set_servo_off() override;
@@ -144,14 +151,17 @@ protected:
   void process_torque_commands();
   void process_position_commands();
 
+  void check_response();
+
 protected:
   std::shared_ptr<rclcpp::Logger> logger_;
+  std::shared_ptr<rclcpp::Clock> clock_;
   std::shared_ptr<CanSocketInterface> io_;
   std::shared_ptr<AllegroHandProtocolInterface> protocol_;
 
   std::string can_interface_name_;
 
-  std::chrono::steady_clock::time_point heartbeat_;
+  std::optional<time_point> heartbeat_;
 
   uint8_t device_id_;
 
@@ -176,6 +186,9 @@ protected:
 
   bool is_ready_;
   unsigned int information_counter_;
+
+  bool waiting_for_response_;
+  std::optional<bool> is_responsive_;
 };
 
 }  // namespace allegro_hand_driver

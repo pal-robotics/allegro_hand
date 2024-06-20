@@ -94,15 +94,15 @@ void AllegroHandDiagnostics::produce_heartbeat(diagnostic_updater::DiagnosticSta
 {
   std::unique_lock lock(diagnostics_mutex_);
 
-  auto heartbeat_diff = [](std::chrono::steady_clock::time_point heartbeat)
+  auto heartbeat_diff = [](allegro_hand_driver::time_point heartbeat)
     {
-      const auto now = std::chrono::steady_clock::now();
+      const auto now = allegro_hand_driver::clock::now();
       const auto diff = now - heartbeat;
       const auto diff_ms = std::chrono::duration_cast<std::chrono::milliseconds>(diff);
       return diff_ms;
     };
 
-  auto since_heartbeat = heartbeat_diff(diagnostics_.heartbeat_);
+  const auto since_heartbeat = heartbeat_diff(diagnostics_.heartbeat_);
 
   if (since_heartbeat < std::chrono::milliseconds(5000)) {
     diags.summary(diagnostic_msgs::msg::DiagnosticStatus::OK, "Device is responding");

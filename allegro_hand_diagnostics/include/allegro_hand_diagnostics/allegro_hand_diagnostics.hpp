@@ -20,6 +20,8 @@
 #include <mutex>
 #include <string>
 
+#include "allegro_hand_driver/allegro_hand_driver.hpp"
+
 #include "diagnostic_updater/diagnostic_status_wrapper.hpp"
 #include "diagnostic_updater/diagnostic_updater.hpp"
 
@@ -32,7 +34,7 @@ struct Diagnostics
 {
   Diagnostics() = default;
 
-  std::chrono::steady_clock::time_point heartbeat_;
+  allegro_hand_driver::time_point heartbeat_;
   std::string hardware_version_;
   std::string firmware_version_;
   std::string hand_side_;

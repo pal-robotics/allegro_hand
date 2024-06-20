@@ -101,8 +101,9 @@ bool CanSocket::read_frame(can_frame & frame) const
   ssize_t bytes_read = read(can_socket_, &frame, sizeof(frame));
 
   if (bytes_read == -1) {
+    // report all errors except EAGAIN and EWOULDBLOCK
     if (errno != EAGAIN && errno != EWOULDBLOCK) {
-      RCLCPP_ERROR(*logger_, "Read error.");
+      RCLCPP_ERROR(*logger_, "Read error: %s", strerror(errno));
     }
     return false;
   } else if (bytes_read == 0) {
@@ -110,7 +111,7 @@ bool CanSocket::read_frame(can_frame & frame) const
     return false;
   }
 
-  RCLCPP_DEBUG(*logger_, "Received frame: %s", this->to_string(frame).c_str());
+  RCLCPP_DEBUG(*logger_, "Received frame: %s", to_string(frame).c_str());
 
   return true;
 }
@@ -118,11 +119,14 @@ bool CanSocket::read_frame(can_frame & frame) const
 bool CanSocket::write_frame(can_frame & frame)
 {
   if (write(can_socket_, &frame, sizeof(frame)) == -1) {
-    RCLCPP_ERROR(*logger_, "Write error.");
+    // report all errors except ENOBUFS
+    if (errno != ENOBUFS) {
+      RCLCPP_ERROR(*logger_, "Write error: %s", strerror(errno));
+    }
     return false;
   }
 
-  // RCLCPP_DEBUG(*logger_, "Sending frame: %s", to_string(frame).c_str());
+  RCLCPP_DEBUG(*logger_, "Sending frame: %s", to_string(frame).c_str());
 
   return true;
 }
