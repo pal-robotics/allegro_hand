@@ -47,8 +47,12 @@ private:
   std::vector<hardware_interface::LoanedStateInterface> state_interfaces_;
 
 protected:
+  int dof_;
+  std::vector<std::string> command_joint_names_;
   std::shared_ptr<ParamListener> param_listener_;
   Params params_;
+  rclcpp::Time previous_update_timestamp_{0};
+
 };
 
 }  // namespace allegro_hand_controller

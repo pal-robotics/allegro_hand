@@ -28,6 +28,8 @@ controller_interface::CallbackReturn AllegroHandController::on_init()
   try {
     param_listener_ = std::make_shared<ParamListener>(get_node());
     params_ = param_listener_->get_params();
+    dof_ = params_.joints.size();
+
   } catch (const std::exception & e) {
     fprintf(stderr, "Exception thrown during init stage with message: %s \n", e.what());
     return CallbackReturn::ERROR;
@@ -41,34 +43,44 @@ const
 {
   controller_interface::InterfaceConfiguration conf;
   conf.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-
-  return controller_interface::InterfaceConfiguration{
-    controller_interface::interface_configuration_type::INDIVIDUAL,
-    {"joint1/position", "joint2/position",
-      "joint3/position", "joint4/position"}  // Example joint names
-  };
+  if (dof_ == 0) {
+    fprintf(
+      stderr,
+      "During ros2_control interface configuration, degrees of freedom is not valid;"
+      " it should be positive. Actual DOF is %u\n",
+      dof_);
+    std::exit(EXIT_FAILURE);
+  }
+  conf.names.reserve(dof_ * params_.command_interfaces.size());
+  for (const auto & joint_name : command_joint_names_) {
+    for (const auto & interface_type : params_.command_interfaces) {
+      conf.names.push_back(joint_name + "/" + interface_type);
+    }
+  }
+  return conf;
 }
 
 controller_interface::InterfaceConfiguration AllegroHandController::state_interface_configuration()
 const
 {
-  // Configure the state interfaces
-  return controller_interface::InterfaceConfiguration{
-    controller_interface::interface_configuration_type::INDIVIDUAL,
-    {"joint1/position", "joint2/position",
-      "joint3/position", "joint4/position"}  // Example joint names
-  };
+  controller_interface::InterfaceConfiguration conf;
+  conf.type = controller_interface::interface_configuration_type::INDIVIDUAL;
+  conf.names.reserve(dof_ * params_.state_interfaces.size());
+  for (const auto & joint_name : params_.joints) {
+    for (const auto & interface_type : params_.state_interfaces) {
+      conf.names.push_back(joint_name + "/" + interface_type);
+    }
+  }
+  return conf;
 }
 
 controller_interface::return_type AllegroHandController::update(
   const rclcpp::Time & time,
   const rclcpp::Duration & period)
 {
-  // Implement the control logic here
-  for (size_t i = 0; i < command_interfaces_.size(); ++i) {
-    double command = state_interfaces_[i].get_value() * 1.0;  // Example control logic
-    command_interfaces_[i].set_value(command);
-  }
+  rclcpp::Duration prev_period = period;
+  previous_update_timestamp_ = time;
+
   return controller_interface::return_type::OK;
 }
 
