@@ -1,4 +1,4 @@
-allegro_hand_controller:
+allegro_hand_controller_parameters:
   joints: {
     type: string_array,
     default_value: [],
