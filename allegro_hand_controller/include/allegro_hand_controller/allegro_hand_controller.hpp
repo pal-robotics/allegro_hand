@@ -69,7 +69,7 @@ private:
   std::vector<hardware_interface::LoanedStateInterface> state_interfaces_;
 
 protected:
-  // int dof_;
+  virtual void updateParams();
   std::vector<std::string> command_joint_names_;
   std::shared_ptr<allegro_hand_controller_parameters::ParamListener> param_listener_;
   std::vector<std::string> state_interface_names_;

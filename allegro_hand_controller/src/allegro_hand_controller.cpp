@@ -88,12 +88,17 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     return controller_interface::CallbackReturn::ERROR;
   }
 
-  joint_names_ = params_.joints;
-
   Interfaces pos_iface = Interfaces::position;
   Interfaces vel_iface = Interfaces::velocity;
   Interfaces eff_iface = Interfaces::effort;
 
+  joint_names_ = params_.joints;
+
+  for (size_t i = 0; i < joint_names_.size(); ++i) {
+    state_interface_names_[pos_iface] = joint_names_[i] + "/position";
+    state_interface_names_[vel_iface] = joint_names_[i] + "/velocity";
+    state_interface_names_[eff_iface] = joint_names_[i] + "/effort";
+  }
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -120,7 +125,7 @@ controller_interface::CallbackReturn AllegroHandController::on_deactivate(
   const rclcpp_lifecycle::State &)
 {
   for (size_t i = 0; i < command_interfaces_.size(); ++i) {
-    command_interfaces_[i].set_value(0.0);  // Set effort to 0 to deactivate
+    command_interfaces_[i].set_value(0.0);   // Set effort to 0 to deactivate
   }
 
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>>(nullptr);
@@ -128,24 +133,12 @@ controller_interface::CallbackReturn AllegroHandController::on_deactivate(
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-// void AllegroHandController::updateParams()
-// {
-//   if (params_listener->is_old(params_)) {
-//     params_ = params_listener->get_params();
-//   }
-
-// }
-
-
-// controller_interface::return_type AllegroHandController::update(
-//   const rclcpp::Time & time,
-//   const rclcpp::Duration & period)
-// {
-//   rclcpp::Duration prev_period = period;
-//   previous_update_timestamp_ = time;
-
-//   return controller_interface::return_type::OK;
-// }
+void AllegroHandController::updateParams()
+{
+  if (param_listener_->is_old(params_)) {
+    params_ = param_listener_->get_params();
+  }
+}
 
 }  // namespace allegro_hand_controller
 
