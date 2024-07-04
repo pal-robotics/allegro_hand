@@ -61,10 +61,10 @@ const
 {
   controller_interface::InterfaceConfiguration conf;
   conf.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-  conf.names.reserve(3 * params_.state_interfaces.size());
+  conf.names.reserve(3 * params_.joints.size());
   for (const auto & joint_name : params_.joints) {
-    for (const auto & interface_type : params_.state_interfaces) {
-      conf.names.push_back(joint_name + "/" + interface_type);
+    for (int i = 0; i < 3; i++) {
+      conf.names.push_back(state_interface_names_[joint_id_.at(joint_name)][i]);
     }
   }
   return conf;
@@ -73,8 +73,6 @@ const
 controller_interface::CallbackReturn AllegroHandController::on_configure(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  command_interfaces_.reserve(1);
-  state_interfaces_.reserve(3);
   if (!param_listener_) {
     RCLCPP_ERROR(rclcpp::get_logger("node"), "Error encountered during init");
     return controller_interface::CallbackReturn::ERROR;
@@ -83,10 +81,14 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
   if (params_.joints.empty()) {
     RCLCPP_ERROR(rclcpp::get_logger("node"), "Joint name cannot be empty");
     return controller_interface::CallbackReturn::ERROR;
-  } else if (params_.joints.size() != 2) {
-    RCLCPP_ERROR(rclcpp::get_logger("node"), "This controller should have 2 joints");
+  } else if (params_.joints.size() != 16) {
+    RCLCPP_ERROR(rclcpp::get_logger("node"), "This controller should have 16 joints");
     return controller_interface::CallbackReturn::ERROR;
   }
+
+  command_interfaces_.reserve(params_.joints.size());
+  joint_state_interfaces_.resize(params_.joints.size());
+
 
   Interfaces pos_iface = Interfaces::position;
   Interfaces vel_iface = Interfaces::velocity;
@@ -95,10 +97,15 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
   joint_names_ = params_.joints;
 
   for (size_t i = 0; i < joint_names_.size(); ++i) {
-    state_interface_names_[pos_iface] = joint_names_[i] + "/position";
-    state_interface_names_[vel_iface] = joint_names_[i] + "/velocity";
-    state_interface_names_[eff_iface] = joint_names_[i] + "/effort";
+    joint_id_.insert(std::make_pair(joint_names_[i], i));
+
+    state_interface_names_[i].resize(3);
+
+    state_interface_names_[i][pos_iface] = joint_names_[i] + "/position";
+    state_interface_names_[i][vel_iface] = joint_names_[i] + "/velocity";
+    state_interface_names_[i][eff_iface] = joint_names_[i] + "/effort";
   }
+
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -107,15 +114,17 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
 {
   std::vector<std::reference_wrapper<hardware_interface::LoanedStateInterface>>
   ordered_state_interfaces;
-
-  if (
-    !controller_interface::get_ordered_interfaces(
-      state_interfaces_, state_interface_names_, std::string(""), ordered_state_interfaces) )
-  {
-    RCLCPP_ERROR(
-      this->get_node()->get_logger(), "Expected %zu state interfaces, got %zu",
-      state_interface_names_.size(), ordered_state_interfaces.size());
-    return controller_interface::CallbackReturn::ERROR;
+  for (const auto & joint : params_.joints) {
+    if (
+      !controller_interface::get_ordered_interfaces(
+        state_interfaces_, state_interface_names_[joint_id_[joint]], std::string(""),
+        joint_state_interfaces_[joint_id_[joint]]))
+    {
+      RCLCPP_ERROR(
+        this->get_node()->get_logger(), "Expected %zu state interfaces, got %zu",
+        state_interface_names_.size(), ordered_state_interfaces.size());
+      return controller_interface::CallbackReturn::ERROR;
+    }
   }
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>>(nullptr);
   return controller_interface::CallbackReturn::SUCCESS;

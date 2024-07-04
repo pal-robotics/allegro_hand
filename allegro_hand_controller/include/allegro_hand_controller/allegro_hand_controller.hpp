@@ -72,7 +72,7 @@ protected:
   virtual void updateParams();
   std::vector<std::string> command_joint_names_;
   std::shared_ptr<allegro_hand_controller_parameters::ParamListener> param_listener_;
-  std::vector<std::string> state_interface_names_;
+  std::vector<std::vector<std::string>> state_interface_names_;
   template<typename T>
   using InterfaceReferences = std::vector<std::vector<std::reference_wrapper<T>>>;
 
@@ -81,10 +81,10 @@ protected:
   realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>> rt_buffer_ptr_;
 
   std::map<std::string, int> joint_id_;
+  InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
 
 
   allegro_hand_controller_parameters::Params params_;
-  // rclcpp::Time previous_update_timestamp_{0};
 };
 
 }  // namespace allegro_hand_controller
