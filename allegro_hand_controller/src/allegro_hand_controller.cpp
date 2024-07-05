@@ -16,6 +16,7 @@
 #include "controller_interface/helpers.hpp"
 
 #include "allegro_hand_controller/allegro_hand_controller.hpp"
+#include "allegro_bhand/BHand.h"
 
 namespace allegro_hand_controller
 {
@@ -147,6 +148,25 @@ void AllegroHandController::updateParams()
   if (param_listener_->is_old(params_)) {
     params_ = param_listener_->get_params();
   }
+}
+
+void AllegroHandController::update()
+{
+  updateParams();
+
+}
+
+void AllegroHandController::initController(const std::string & whichHand)
+{
+  if (whichHand == "left") {
+    pBHand = new BHand(eHandType_Left);
+
+  } else {
+    pBHand = new BHand(eHandType_Right);
+  }
+  pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
+  pBHand->SetMotionType(eMotionType_NONE);
+
 }
 
 }  // namespace allegro_hand_controller
