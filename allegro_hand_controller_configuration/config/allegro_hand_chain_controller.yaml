@@ -28,25 +28,25 @@ ${EE_SIDE_PREFIX}_controller_pids:
 
     gains:
 
-      ${EE_SIDE_PREFIX}_thumb_rotatory_joint: {p: 1000.0, i: 0.001, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_thumb_flexor_1_joint: {p: 1000.0, i: 0.001, d: 20.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_thumb_flexor_2_joint: {p: 1000.0, i: 0.001, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_thumb_flexor_3_joint: {p: 600.0, i: 0.001, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
+      ${EE_SIDE_PREFIX}_thumb_rotatory_joint: {p: 2.5, i: 6.2, d: 0.005, i_clamp_max: 2.0, i_clamp_min: -2.0}
+      ${EE_SIDE_PREFIX}_thumb_flexor_1_joint: {p: 2.3, i: 5.65, d: 0.0175, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_thumb_flexor_2_joint: {p: 2.0, i: 5.65, d: 0.012, i_clamp_max: 2.0, i_clamp_min: -2.0}
+      ${EE_SIDE_PREFIX}_thumb_flexor_3_joint: {p: 2.0, i: 5.0, d: 0.01, i_clamp_max: 1.5, i_clamp_min: -1.5}
 
-      ${EE_SIDE_PREFIX}_finger_1_rotatory_joint: {p: 600.0, i: 0.0, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_1_flexor_1_joint: {p: 600.0, i: 0.0, d: 20.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_1_flexor_2_joint: {p: 600.0, i: 0.0, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_1_flexor_3_joint: {p: 1000.0, i: 0.0, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
+      ${EE_SIDE_PREFIX}_finger_1_rotatory_joint: {p: 2.5, i: 4.2, d: 0.005, i_clamp_max: 2.0, i_clamp_min: -2.0}
+      ${EE_SIDE_PREFIX}_finger_1_flexor_1_joint: {p: 2.8, i: 6.65, d: 0.0175, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_finger_1_flexor_2_joint: {p: 2.35, i: 3.65, d: 0.012, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_finger_1_flexor_3_joint: {p: 2.3, i: 3.7, d: 0.01, i_clamp_max: 1.5, i_clamp_min: -1.5}
 
-      ${EE_SIDE_PREFIX}_finger_2_rotatory_joint: {p: 600.0, i: 0.0, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_2_flexor_1_joint: {p: 600.0, i: 0.0, d: 20.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_2_flexor_2_joint: {p: 600.0, i: 0.0, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_2_flexor_3_joint: {p: 1000.0, i: 0.0, d: 15.0, i_clamp_max: 5.0, i_clamp_min: -5.0}
+      ${EE_SIDE_PREFIX}_finger_2_rotatory_joint: {p: 2.5, i: 4.2, d: 0.005, i_clamp_max: 2.0, i_clamp_min: -2.0}
+      ${EE_SIDE_PREFIX}_finger_2_flexor_1_joint: {p: 2.8, i: 6.65, d: 0.0175, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_finger_2_flexor_2_joint: {p: 2.35, i: 3.65, d: 0.012, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_finger_2_flexor_3_joint: {p: 2.3, i: 3.7, d: 0.01, i_clamp_max: 1.5, i_clamp_min: -1.5}
 
-      ${EE_SIDE_PREFIX}_finger_3_rotatory_joint: {p: 1.0, i: 0.0, d: 0.05, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint: {p: 1.0, i: 0.0, d: 0.05, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_3_flexor_2_joint: {p: 1.0, i: 0.0, d: 0.05, i_clamp_max: 5.0, i_clamp_min: -5.0}
-      ${EE_SIDE_PREFIX}_finger_3_flexor_3_joint: {p: 1.7, i: 0.0, d: 0.05, i_clamp_max: 5.0, i_clamp_min: -5.0}
+      ${EE_SIDE_PREFIX}_finger_3_rotatory_joint: {p: 2.5, i: 4.2, d: 0.005, i_clamp_max: 2.0, i_clamp_min: -2.0}
+      ${EE_SIDE_PREFIX}_finger_3_flexor_1_joint: {p: 2.8, i: 6.65, d: 0.0175, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_finger_3_flexor_2_joint: {p: 2.35, i: 3.65, d: 0.012, i_clamp_max: 1.5, i_clamp_min: -1.5}
+      ${EE_SIDE_PREFIX}_finger_3_flexor_3_joint: {p: 2.3, i: 3.7, d: 0.01, i_clamp_max: 1.5, i_clamp_min: -1.5}
 
 
 
