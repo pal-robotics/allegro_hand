@@ -13,7 +13,11 @@
     <exec_depend>pal_gazebo_plugins</exec_depend>
     <exec_depend>gazebo_plugins</exec_depend>
     <exec_depend>ros2_controllers</exec_depend>
+    <exec_depend>play_motion2_msgs</exec_depend>
+    <exec_depend>play_motion2</exec_depend>
 
+    <test_depend>play_motion2_msgs</test_depend>
+    <test_depend>play_motion2</test_depend>
     <test_depend>ament_lint_auto</test_depend>
     <test_depend>ament_lint_common</test_depend>
     <export>

@@ -93,7 +93,7 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
             "pid_controllers": launch_args.pid_controllers
         })
     play_motion2 = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
+        pkg_name='allegro_hand_description',
         paths=['launch', 'play_motion2.launch.py'],
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time
