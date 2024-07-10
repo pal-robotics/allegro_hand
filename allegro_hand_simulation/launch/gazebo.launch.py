@@ -86,7 +86,7 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     model_path = '/usr/share/gazebo-11/models'
 
     robot_state_publisher = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
+        pkg_name='allegro_hand_description',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time,

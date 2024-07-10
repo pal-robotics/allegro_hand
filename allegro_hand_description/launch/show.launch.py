@@ -21,7 +21,7 @@ from launch_ros.substitutions import FindPackageShare
 
 def declare_actions(launch_description: LaunchDescription):
     robot_state_publisher = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
+        pkg_name='allegro_hand_description',
         paths=['launch', 'robot_state_publisher.launch.py'])
     launch_description.add_action(robot_state_publisher)
 
@@ -33,7 +33,7 @@ def declare_actions(launch_description: LaunchDescription):
     launch_description.add_action(start_joint_pub_gui)
 
     rviz_config_file = PathJoinSubstitution(
-        [FindPackageShare('allegro_hand_simulation'), 'config', 'allegro_hand.rviz'])
+        [FindPackageShare('allegro_hand_description'), 'config', 'allegro_hand.rviz'])
 
     start_rviz_cmd = Node(
         package='rviz2',

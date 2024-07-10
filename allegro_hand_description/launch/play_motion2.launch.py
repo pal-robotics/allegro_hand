@@ -30,11 +30,11 @@ class LaunchArguments(LaunchArgumentsBase):
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     motions_file_path = os.path.join(
-        get_package_share_directory('allegro_hand_simulation'),
-        'config', "allegro_motion.yaml")
+        get_package_share_directory('allegro_hand_description'),
+        'config', "allegro_motion_realhand.yaml")
 
     motion_planner_config = os.path.join(
-        get_package_share_directory('allegro_hand_simulation'),
+        get_package_share_directory('allegro_hand_description'),
         'config', "allegro_motion_planner.yaml")
 
     play_motion2 = include_scoped_launch_py_description(
