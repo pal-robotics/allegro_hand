@@ -8,7 +8,7 @@
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
 
-
+  <depend>allegro_bhand</depend>
   <depend>controller_interface</depend>
   <depend>control_msgs</depend>
   <depend>rcl_interfaces</depend>
@@ -16,12 +16,15 @@
   <depend>hardware_interface</depend>
   <depend>realtime_tools</depend>
   <depend>rclcpp</depend>
-  <depend>allegro_bhand</depend>
 
-
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_index_cpp</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
-  <exec_depend>controller_manager</exec_depend>
+
+  <test_depend>controller_manager</test_depend>
+  <test_depend>hardware_interface</test_depend>
+
   <export>
     <build_type>ament_cmake</build_type>
   </export>

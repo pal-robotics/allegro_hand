@@ -23,7 +23,10 @@ namespace allegro_hand_controller
 
 AllegroHandController::AllegroHandController()
 : controller_interface::ControllerInterface()
-{}
+{
+  state_interface_names_.resize(16);
+  command_joint_names_.resize(16);
+}
 
 controller_interface::CallbackReturn AllegroHandController::on_init()
 {
@@ -47,11 +50,8 @@ const
 
   controller_interface::InterfaceConfiguration conf;
   conf.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-
-  for (const auto & joint_name : command_joint_names_) {
-    for (const auto & interface_type : params_.command_interfaces) {
-      conf.names.push_back(joint_name + "/" + interface_type);
-    }
+  for (const auto & joint_name : joint_names_) {
+    conf.names.push_back(joint_name + "/effort");
   }
   return conf;
 }
@@ -78,7 +78,6 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     RCLCPP_ERROR(rclcpp::get_logger("node"), "Error encountered during init");
     return controller_interface::CallbackReturn::ERROR;
   }
-
   if (params_.joints.empty()) {
     RCLCPP_ERROR(rclcpp::get_logger("node"), "Joint name cannot be empty");
     return controller_interface::CallbackReturn::ERROR;
@@ -86,7 +85,6 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     RCLCPP_ERROR(rclcpp::get_logger("node"), "This controller should have 16 joints");
     return controller_interface::CallbackReturn::ERROR;
   }
-
   command_interfaces_.reserve(params_.joints.size());
   joint_state_interfaces_.resize(params_.joints.size());
 
@@ -99,7 +97,6 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
 
   for (size_t i = 0; i < joint_names_.size(); ++i) {
     joint_id_.insert(std::make_pair(joint_names_[i], i));
-
     state_interface_names_[i].resize(3);
 
     state_interface_names_[i][pos_iface] = joint_names_[i] + "/position";
@@ -113,20 +110,27 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
 controller_interface::CallbackReturn AllegroHandController::on_activate(
   const rclcpp_lifecycle::State &)
 {
-  std::vector<std::reference_wrapper<hardware_interface::LoanedStateInterface>>
-  ordered_state_interfaces;
+
   for (const auto & joint : params_.joints) {
+    RCLCPP_WARN(
+      this->get_node()->get_logger(), "%ld joint which stops\n",
+      joint_state_interfaces_[joint_id_[joint]].size());
     if (
       !controller_interface::get_ordered_interfaces(
         state_interfaces_, state_interface_names_[joint_id_[joint]], std::string(""),
         joint_state_interfaces_[joint_id_[joint]]))
     {
+      RCLCPP_WARN(
+        this->get_node()->get_logger(), "%s joint which stops\n",
+        joint.c_str());
       RCLCPP_ERROR(
         this->get_node()->get_logger(), "Expected %zu state interfaces, got %zu",
-        state_interface_names_.size(), ordered_state_interfaces.size());
+        state_interface_names_[joint_id_[joint]].size(),
+        joint_state_interfaces_[joint_id_[joint]].size());
       return controller_interface::CallbackReturn::ERROR;
     }
   }
+
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>>(nullptr);
   return controller_interface::CallbackReturn::SUCCESS;
 }
@@ -150,24 +154,26 @@ void AllegroHandController::updateParams()
   }
 }
 
-void AllegroHandController::update()
+controller_interface::return_type AllegroHandController::update(
+  const rclcpp::Time & /*time*/,
+  const rclcpp::Duration & /*period*/)
 {
   updateParams();
-
+  return controller_interface::return_type::OK;
 }
 
-void AllegroHandController::initController(const std::string & whichHand)
-{
-  if (whichHand == "left") {
-    pBHand = new BHand(eHandType_Left);
+// void AllegroHandController::initController(const std::string & whichHand)
+// {
+//   if (whichHand == "left") {
+//     pBHand = new BHand(eHandType_Left);
 
-  } else {
-    pBHand = new BHand(eHandType_Right);
-  }
-  pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
-  pBHand->SetMotionType(eMotionType_NONE);
+//   } else {
+//     pBHand = new BHand(eHandType_Right);
+//   }
+//   pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
+//   pBHand->SetMotionType(eMotionType_NONE);
 
-}
+// }
 
 }  // namespace allegro_hand_controller
 

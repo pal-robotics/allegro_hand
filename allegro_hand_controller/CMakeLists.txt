@@ -12,6 +12,17 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
   ament_lint_auto_find_test_dependencies()
+
+  # allegro_hand test
+  ament_auto_add_gtest(allegro_hand_controller_test
+    test/allegro_hand_controller_test.cpp
+  )
+  ament_target_dependencies(allegro_hand_controller_test
+  rclcpp
+  rclcpp_action
+)
+
+
 endif()
 
 generate_parameter_library(${PROJECT_NAME}_parameters
