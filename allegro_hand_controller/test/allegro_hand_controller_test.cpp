@@ -144,42 +144,230 @@ TEST_F(TestAllegroHandController, ConfigureSuccess)
 
 TEST_F(TestAllegroHandController, ActivateSuccess)
 {
-  this->joints = {
-    "joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
+  this->joints =
+  {"joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
     "joint_9", "joint_10", "joint_11", "joint_12", "joint_13", "joint_14", "joint_15",
-    "joint_16"
-  };
+    "joint_16"};
+
+
   this->SetUpController();
+// Declaración de las interfaces de estado y comando para las 16 articulaciones
 
+  hardware_interface::StateInterface joint_1_pos_state_{this->joints[0],
+    hardware_interface::HW_IF_POSITION, &joint_states_[0]};
+  hardware_interface::StateInterface joint_1_vel_state_{this->joints[0],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[1]};
+  hardware_interface::StateInterface joint_1_eff_state_{this->joints[0],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[2]};
+  hardware_interface::CommandInterface joint_1_cmd_{this->joints[0],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[0]};
+
+  hardware_interface::StateInterface joint_2_pos_state_{this->joints[1],
+    hardware_interface::HW_IF_POSITION, &joint_states_[3]};
+  hardware_interface::StateInterface joint_2_vel_state_{this->joints[1],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[4]};
+  hardware_interface::StateInterface joint_2_eff_state_{this->joints[1],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[5]};
+  hardware_interface::CommandInterface joint_2_cmd_{this->joints[1],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[1]};
+
+  hardware_interface::StateInterface joint_3_pos_state_{this->joints[2],
+    hardware_interface::HW_IF_POSITION, &joint_states_[6]};
+  hardware_interface::StateInterface joint_3_vel_state_{this->joints[2],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[7]};
+  hardware_interface::StateInterface joint_3_eff_state_{this->joints[2],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[8]};
+  hardware_interface::CommandInterface joint_3_cmd_{this->joints[2],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[2]};
+
+  hardware_interface::StateInterface joint_4_pos_state_{this->joints[3],
+    hardware_interface::HW_IF_POSITION, &joint_states_[9]};
+  hardware_interface::StateInterface joint_4_vel_state_{this->joints[3],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[10]};
+  hardware_interface::StateInterface joint_4_eff_state_{this->joints[3],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[11]};
+  hardware_interface::CommandInterface joint_4_cmd_{this->joints[3],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[3]};
+
+  hardware_interface::StateInterface joint_5_pos_state_{this->joints[4],
+    hardware_interface::HW_IF_POSITION, &joint_states_[12]};
+  hardware_interface::StateInterface joint_5_vel_state_{this->joints[4],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[13]};
+  hardware_interface::StateInterface joint_5_eff_state_{this->joints[4],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[14]};
+  hardware_interface::CommandInterface joint_5_cmd_{this->joints[4],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[4]};
+
+  hardware_interface::StateInterface joint_6_pos_state_{this->joints[5],
+    hardware_interface::HW_IF_POSITION, &joint_states_[15]};
+  hardware_interface::StateInterface joint_6_vel_state_{this->joints[5],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[16]};
+  hardware_interface::StateInterface joint_6_eff_state_{this->joints[5],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[17]};
+  hardware_interface::CommandInterface joint_6_cmd_{this->joints[5],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[5]};
+
+  hardware_interface::StateInterface joint_7_pos_state_{this->joints[6],
+    hardware_interface::HW_IF_POSITION, &joint_states_[18]};
+  hardware_interface::StateInterface joint_7_vel_state_{this->joints[6],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[19]};
+  hardware_interface::StateInterface joint_7_eff_state_{this->joints[6],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[20]};
+  hardware_interface::CommandInterface joint_7_cmd_{this->joints[6],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[6]};
+
+  hardware_interface::StateInterface joint_8_pos_state_{this->joints[7],
+    hardware_interface::HW_IF_POSITION, &joint_states_[21]};
+  hardware_interface::StateInterface joint_8_vel_state_{this->joints[7],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[22]};
+  hardware_interface::StateInterface joint_8_eff_state_{this->joints[7],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[23]};
+  hardware_interface::CommandInterface joint_8_cmd_{this->joints[7],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[7]};
+
+  hardware_interface::StateInterface joint_9_pos_state_{this->joints[8],
+    hardware_interface::HW_IF_POSITION, &joint_states_[24]};
+  hardware_interface::StateInterface joint_9_vel_state_{this->joints[8],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[25]};
+  hardware_interface::StateInterface joint_9_eff_state_{this->joints[8],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[26]};
+  hardware_interface::CommandInterface joint_9_cmd_{this->joints[8],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[8]};
+
+  hardware_interface::StateInterface joint_10_pos_state_{this->joints[9],
+    hardware_interface::HW_IF_POSITION, &joint_states_[27]};
+  hardware_interface::StateInterface joint_10_vel_state_{this->joints[9],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[28]};
+  hardware_interface::StateInterface joint_10_eff_state_{this->joints[9],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[29]};
+  hardware_interface::CommandInterface joint_10_cmd_{this->joints[9],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[9]};
+
+  hardware_interface::StateInterface joint_11_pos_state_{this->joints[10],
+    hardware_interface::HW_IF_POSITION, &joint_states_[30]};
+  hardware_interface::StateInterface joint_11_vel_state_{this->joints[10],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[31]};
+  hardware_interface::StateInterface joint_11_eff_state_{this->joints[10],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[32]};
+  hardware_interface::CommandInterface joint_11_cmd_{this->joints[10],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[10]};
+
+  hardware_interface::StateInterface joint_12_pos_state_{this->joints[11],
+    hardware_interface::HW_IF_POSITION, &joint_states_[33]};
+  hardware_interface::StateInterface joint_12_vel_state_{this->joints[11],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[34]};
+  hardware_interface::StateInterface joint_12_eff_state_{this->joints[11],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[35]};
+  hardware_interface::CommandInterface joint_12_cmd_{this->joints[11],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[11]};
+
+  hardware_interface::StateInterface joint_13_pos_state_{this->joints[12],
+    hardware_interface::HW_IF_POSITION, &joint_states_[36]};
+  hardware_interface::StateInterface joint_13_vel_state_{this->joints[12],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[37]};
+  hardware_interface::StateInterface joint_13_eff_state_{this->joints[12],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[38]};
+  hardware_interface::CommandInterface joint_13_cmd_{this->joints[12],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[12]};
+
+  hardware_interface::StateInterface joint_14_pos_state_{this->joints[13],
+    hardware_interface::HW_IF_POSITION, &joint_states_[39]};
+  hardware_interface::StateInterface joint_14_vel_state_{this->joints[13],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[40]};
+  hardware_interface::StateInterface joint_14_eff_state_{this->joints[13],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[41]};
+  hardware_interface::CommandInterface joint_14_cmd_{this->joints[13],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[13]};
+
+  hardware_interface::StateInterface joint_15_pos_state_{this->joints[14],
+    hardware_interface::HW_IF_POSITION, &joint_states_[42]};
+  hardware_interface::StateInterface joint_15_vel_state_{this->joints[14],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[43]};
+  hardware_interface::StateInterface joint_15_eff_state_{this->joints[14],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[44]};
+  hardware_interface::CommandInterface joint_15_cmd_{this->joints[14],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[14]};
+
+  hardware_interface::StateInterface joint_16_pos_state_{this->joints[15],
+    hardware_interface::HW_IF_POSITION, &joint_states_[45]};
+  hardware_interface::StateInterface joint_16_vel_state_{this->joints[15],
+    hardware_interface::HW_IF_VELOCITY, &joint_states_[46]};
+  hardware_interface::StateInterface joint_16_eff_state_{this->joints[15],
+    hardware_interface::HW_IF_EFFORT, &joint_states_[47]};
+  hardware_interface::CommandInterface joint_16_cmd_{this->joints[15],
+    hardware_interface::HW_IF_EFFORT, &joint_commands_[15]};
+
+// Añadir las interfaces de comando a command_ifs
   std::vector<hardware_interface::LoanedCommandInterface> command_ifs;
+  command_ifs.emplace_back(joint_1_cmd_);
+  command_ifs.emplace_back(joint_2_cmd_);
+  command_ifs.emplace_back(joint_3_cmd_);
+  command_ifs.emplace_back(joint_4_cmd_);
+  command_ifs.emplace_back(joint_5_cmd_);
+  command_ifs.emplace_back(joint_6_cmd_);
+  command_ifs.emplace_back(joint_7_cmd_);
+  command_ifs.emplace_back(joint_8_cmd_);
+  command_ifs.emplace_back(joint_9_cmd_);
+  command_ifs.emplace_back(joint_10_cmd_);
+  command_ifs.emplace_back(joint_11_cmd_);
+  command_ifs.emplace_back(joint_12_cmd_);
+  command_ifs.emplace_back(joint_13_cmd_);
+  command_ifs.emplace_back(joint_14_cmd_);
+  command_ifs.emplace_back(joint_15_cmd_);
+  command_ifs.emplace_back(joint_16_cmd_);
 
+// Añadir las interfaces de estado a state_ifs
   std::vector<hardware_interface::LoanedStateInterface> state_ifs;
+  state_ifs.emplace_back(joint_1_pos_state_);
+  state_ifs.emplace_back(joint_1_vel_state_);
+  state_ifs.emplace_back(joint_1_eff_state_);
+  state_ifs.emplace_back(joint_2_pos_state_);
+  state_ifs.emplace_back(joint_2_vel_state_);
+  state_ifs.emplace_back(joint_2_eff_state_);
+  state_ifs.emplace_back(joint_3_pos_state_);
+  state_ifs.emplace_back(joint_3_vel_state_);
+  state_ifs.emplace_back(joint_3_eff_state_);
+  state_ifs.emplace_back(joint_4_pos_state_);
+  state_ifs.emplace_back(joint_4_vel_state_);
+  state_ifs.emplace_back(joint_4_eff_state_);
+  state_ifs.emplace_back(joint_5_pos_state_);
+  state_ifs.emplace_back(joint_5_vel_state_);
+  state_ifs.emplace_back(joint_5_eff_state_);
+  state_ifs.emplace_back(joint_6_pos_state_);
+  state_ifs.emplace_back(joint_6_vel_state_);
+  state_ifs.emplace_back(joint_6_eff_state_);
+  state_ifs.emplace_back(joint_7_pos_state_);
+  state_ifs.emplace_back(joint_7_vel_state_);
+  state_ifs.emplace_back(joint_7_eff_state_);
+  state_ifs.emplace_back(joint_8_pos_state_);
+  state_ifs.emplace_back(joint_8_vel_state_);
+  state_ifs.emplace_back(joint_8_eff_state_);
+  state_ifs.emplace_back(joint_9_pos_state_);
+  state_ifs.emplace_back(joint_9_vel_state_);
+  state_ifs.emplace_back(joint_9_eff_state_);
+  state_ifs.emplace_back(joint_10_pos_state_);
+  state_ifs.emplace_back(joint_10_vel_state_);
+  state_ifs.emplace_back(joint_10_eff_state_);
+  state_ifs.emplace_back(joint_11_pos_state_);
+  state_ifs.emplace_back(joint_11_vel_state_);
+  state_ifs.emplace_back(joint_11_eff_state_);
+  state_ifs.emplace_back(joint_12_pos_state_);
+  state_ifs.emplace_back(joint_12_vel_state_);
+  state_ifs.emplace_back(joint_12_eff_state_);
+  state_ifs.emplace_back(joint_13_pos_state_);
+  state_ifs.emplace_back(joint_13_vel_state_);
+  state_ifs.emplace_back(joint_13_eff_state_);
+  state_ifs.emplace_back(joint_14_pos_state_);
+  state_ifs.emplace_back(joint_14_vel_state_);
+  state_ifs.emplace_back(joint_14_eff_state_);
+  state_ifs.emplace_back(joint_15_pos_state_);
+  state_ifs.emplace_back(joint_15_vel_state_);
+  state_ifs.emplace_back(joint_15_eff_state_);
+  state_ifs.emplace_back(joint_16_pos_state_);
+  state_ifs.emplace_back(joint_16_vel_state_);
+  state_ifs.emplace_back(joint_16_eff_state_);
 
-
-  for (size_t i = 0; i < this->joints.size(); ++i) {
-    hardware_interface::StateInterface joint_pos_state{
-      this->joints[i], hardware_interface::HW_IF_POSITION, &joint_states_[3 * i]};
-    hardware_interface::StateInterface joint_vel_state{
-      this->joints[i], hardware_interface::HW_IF_VELOCITY, &joint_states_[3 * i + 1]};
-    hardware_interface::StateInterface joint_eff_state{
-      this->joints[i], hardware_interface::HW_IF_EFFORT, &joint_states_[3 * i + 2]};
-    hardware_interface::CommandInterface joint_cmd{
-      this->joints[i], hardware_interface::HW_IF_EFFORT, &joint_commands_[i]};
-    state_ifs.emplace_back(joint_pos_state);
-    state_ifs.emplace_back(joint_vel_state);
-    state_ifs.emplace_back(joint_eff_state);
-    command_ifs.emplace_back(joint_cmd);
-    RCLCPP_WARN(
-      rclcpp::get_logger("node"), "state %s", state_ifs[i * 3].get_name().c_str());
-    RCLCPP_WARN(
-      rclcpp::get_logger("node"), "state %s", state_ifs[i * 3 + 1].get_name().c_str());
-    RCLCPP_WARN(
-      rclcpp::get_logger("node"), "state %s", state_ifs[i * 3 + 2].get_name().c_str());
-    RCLCPP_WARN(
-      rclcpp::get_logger("node"), "state %s", command_ifs[i].get_name().c_str());
-  }
-
-  this->controller_->assign_interfaces(std::move(command_ifs), std::move(state_ifs));
+  controller_->assign_interfaces(std::move(command_ifs), std::move(state_ifs));
 
   ASSERT_EQ(
     controller_->configure().id(),

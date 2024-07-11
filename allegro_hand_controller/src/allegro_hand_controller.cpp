@@ -110,19 +110,12 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
 controller_interface::CallbackReturn AllegroHandController::on_activate(
   const rclcpp_lifecycle::State &)
 {
-
   for (const auto & joint : params_.joints) {
-    RCLCPP_WARN(
-      this->get_node()->get_logger(), "%ld joint which stops\n",
-      joint_state_interfaces_[joint_id_[joint]].size());
     if (
       !controller_interface::get_ordered_interfaces(
         state_interfaces_, state_interface_names_[joint_id_[joint]], std::string(""),
         joint_state_interfaces_[joint_id_[joint]]))
     {
-      RCLCPP_WARN(
-        this->get_node()->get_logger(), "%s joint which stops\n",
-        joint.c_str());
       RCLCPP_ERROR(
         this->get_node()->get_logger(), "Expected %zu state interfaces, got %zu",
         state_interface_names_[joint_id_[joint]].size(),
