@@ -14,16 +14,24 @@
 
 #include "rclcpp/node_options.hpp"
 #include "controller_interface/helpers.hpp"
+#include "rclcpp/node.hpp"
+
 
 #include "allegro_hand_controller/allegro_hand_controller.hpp"
-#include "allegro_bhand/BHand.h"
-
 namespace allegro_hand_controller
 {
+using std::placeholders::_1;
+
 
 AllegroHandController::AllegroHandController()
 : controller_interface::ControllerInterface()
 {
+  auto node_allegro = std::make_shared<rclcpp::Node>("allegro_hand_controller_node");
+  joint_cmd_sub =
+    node_allegro->create_subscription<sensor_msgs::msg::JointState>(
+    "allegroHand/joint_cmd", 1,
+    std::bind(&AllegroHandController::setJointCallback, this, _1));
+
   state_interface_names_.resize(16);
   command_joint_names_.resize(16);
 }
@@ -75,14 +83,14 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
   if (!param_listener_) {
-    RCLCPP_ERROR(rclcpp::get_logger("node"), "Error encountered during init");
+    RCLCPP_ERROR(rclcpp::get_logger("node "), "Error encountered during init");
     return controller_interface::CallbackReturn::ERROR;
   }
   if (params_.joints.empty()) {
-    RCLCPP_ERROR(rclcpp::get_logger("node"), "Joint name cannot be empty");
+    RCLCPP_ERROR(rclcpp::get_logger("node "), "Joint name cannot be empty");
     return controller_interface::CallbackReturn::ERROR;
   } else if (params_.joints.size() != 16) {
-    RCLCPP_ERROR(rclcpp::get_logger("node"), "This controller should have 16 joints");
+    RCLCPP_ERROR(rclcpp::get_logger("node "), "This controller should have 16 joints");
     return controller_interface::CallbackReturn::ERROR;
   }
   command_interfaces_.reserve(params_.joints.size());
@@ -155,21 +163,37 @@ controller_interface::return_type AllegroHandController::update(
   return controller_interface::return_type::OK;
 }
 
-// void AllegroHandController::initController(const std::string & whichHand)
-// {
-//   if (whichHand == "left") {
-//     pBHand = new BHand(eHandType_Left);
+void AllegroHandController::initController(const std::striposing & whichHand)
+{
+  if (whichHand == "left") {
+    pBHand = new BHand(eHandType_Left);
+  } else {
+    pBHand = new BHand(eHandType_Right);
+  }
+  pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
+  pBHand->SetMotionType(eMotionType_NONE);
 
-//   } else {
-//     pBHand = new BHand(eHandType_Right);
-//   }
-//   pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
-//   pBHand->SetMotionType(eMotionType_NONE);
+  for (size_t i = 0; i < 16; i++) {
+    desired_position[i] = current_position[i];
+  }
+  pBHand->SetJointDesiredPosition(desired_position);
+  pBHand->SetMotionType(eMotionType_JOINT_PD);
 
-// }
+}
+
+// Called when a desired joint position message is received
+void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg)
+{
+  for (int i = 0; i < 16; i++) {
+    desired_position[i] = msg->position[i];
+  }
+
+  pBHand->SetJointDesiredPosition(desired_position);
+  pBHand->SetMotionType(eMotionType_JOINT_PD);
+}
+
 
 }  // namespace allegro_hand_controller
-
 #include "pluginlib/class_list_macros.hpp"
 
 PLUGINLIB_EXPORT_CLASS(
