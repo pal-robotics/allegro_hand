@@ -79,13 +79,14 @@ protected:
   double current_position[16] = {0.0};
   double previous_position[16] = {0.0};
   double desired_position[16] = {0.0};
-
+  double desired_torque[16] = {0.0};
   std::vector<std::string> joint_names_;
   realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>> rt_buffer_ptr_;
 
   std::map<std::string, int> joint_id_;
   InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
   BHand * pBHand = NULL;
+  int frame = 0;
 
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub;
 

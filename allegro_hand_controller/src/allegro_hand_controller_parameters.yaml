@@ -1,4 +1,10 @@
 allegro_hand_controller_parameters:
+  which_hand: {
+    type: string,
+    default_value: "right",
+    description: "Hand side",
+    read_only: true,
+  }
   joints: {
     type: string_array,
     default_value: [],

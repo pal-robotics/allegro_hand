@@ -27,11 +27,13 @@ AllegroHandController::AllegroHandController()
 : controller_interface::ControllerInterface()
 {
   auto node_allegro = std::make_shared<rclcpp::Node>("allegro_hand_controller_node");
+
+  // callback to set desire joint position
   joint_cmd_sub =
     node_allegro->create_subscription<sensor_msgs::msg::JointState>(
     "allegroHand/joint_cmd", 1,
     std::bind(&AllegroHandController::setJointCallback, this, _1));
-
+  initController(params_.which_hand.c_str());
   state_interface_names_.resize(16);
   command_joint_names_.resize(16);
 }
@@ -160,10 +162,15 @@ controller_interface::return_type AllegroHandController::update(
   const rclcpp::Duration & /*period*/)
 {
   updateParams();
+  pBHand->SetJointPosition(current_position);
+  pBHand->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
+  pBHand->GetJointTorque(desired_torque);
+  frame++;
+
   return controller_interface::return_type::OK;
 }
 
-void AllegroHandController::initController(const std::striposing & whichHand)
+void AllegroHandController::initController(const std::string & whichHand)
 {
   if (whichHand == "left") {
     pBHand = new BHand(eHandType_Left);
@@ -178,7 +185,6 @@ void AllegroHandController::initController(const std::striposing & whichHand)
   }
   pBHand->SetJointDesiredPosition(desired_position);
   pBHand->SetMotionType(eMotionType_JOINT_PD);
-
 }
 
 // Called when a desired joint position message is received
@@ -186,6 +192,7 @@ void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::Const
 {
   for (int i = 0; i < 16; i++) {
     desired_position[i] = msg->position[i];
+    desired_torque[i] = msg->effort[i];
   }
 
   pBHand->SetJointDesiredPosition(desired_position);
