@@ -1,7 +1,7 @@
 allegro_hand_controller_parameters:
   which_hand: {
     type: string,
-    default_value: "right",
+    default_value: "",
     description: "Hand side",
     read_only: true,
   }
@@ -73,27 +73,4 @@ allegro_hand_controller_parameters:
         If true, the position error :math:`e = normalize(s_d - s)` is normalized between :math:`-\pi, \pi`.
         Otherwise  :math:`e = s_d - s` is used, with the desired position :math:`s_d` and the measured
         position :math:`s` from the state interface.'
-      }
-  constraints:
-    stopped_velocity_tolerance: {
-      type: double,
-      default_value: 0.01,
-      description: "Velocity tolerance for at the end of the trajectory that indicates that controlled system is stopped.",
-    }
-    goal_time: {
-      type: double,
-      default_value: 0.0,
-      description: "Time tolerance for achieving trajectory goal before or after commanded time.
-        If set to zero, the controller will wait a potentially infinite amount of time.",
-    }
-    __map_joints:
-      trajectory: {
-        type: double,
-        default_value: 0.0,
-        description: "Per-joint trajectory offset tolerance during movement.",
-      }
-      goal: {
-        type: double,
-        default_value: 0.0,
-        description: "Per-joint trajectory offset tolerance at the goal position.",
       }
