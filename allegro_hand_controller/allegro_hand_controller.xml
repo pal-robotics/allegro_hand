@@ -1,0 +1,13 @@
+<library path="allegro_hand_controller">
+  <class name="allegro_hand_controller/AllegroHandController"
+         type="allegro_hand_controller::AllegroHandController" 
+         base_class_type="controller_interface::ControllerInterface">
+  <description>
+    AllegroHandController ros2_control controller.
+  </description>
+  </class>
+</library>
+
+
+
+

@@ -35,5 +35,6 @@ install(TARGETS
   ${PROJECT_NAME}
   DESTINATION lib/${PROJECT_NAME}
 )
+pluginlib_export_plugin_description_file(controller_interface allegro_hand_controller.xml)
 
 ament_auto_package()
