@@ -90,7 +90,8 @@ void AllegroHandDiagnostics::produce_diagnostics(
   produce_heartbeat(diags);
 }
 
-void AllegroHandDiagnostics::produce_heartbeat(diagnostic_updater::DiagnosticStatusWrapper & diags)
+void AllegroHandDiagnostics::produce_heartbeat(
+  diagnostic_updater::DiagnosticStatusWrapper & diags)
 {
   std::unique_lock lock(diagnostics_mutex_);
 

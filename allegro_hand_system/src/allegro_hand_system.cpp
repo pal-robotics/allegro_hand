@@ -97,7 +97,14 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
       node_->get_node_logging_interface(), node_->get_node_parameters_interface(),
       node_->get_node_timers_interface(), node_->get_node_topics_interface());
   }
+  executor_ = std::make_shared<rclcpp::executors::MultiThreadedExecutor>();
 
+  executor_->add_node(node_);
+
+  executor_thread_ = std::thread(
+    [this]() {
+      executor_->spin();
+    });
   return CallbackReturn::SUCCESS;
 }
 
@@ -117,7 +124,13 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
 CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*state*/)
 {
   driver_->cleanup();
-
+  if (executor_) {
+    executor_->cancel();
+    if (executor_thread_.joinable()) {
+      executor_thread_.join();
+    }
+    executor_.reset();
+  }
   driver_.reset();
   diagnostics_.reset();
 
@@ -133,6 +146,14 @@ CallbackReturn AllegroHandSystem::on_activate(const rclcpp_lifecycle::State & /*
 
 CallbackReturn AllegroHandSystem::on_deactivate(const rclcpp_lifecycle::State & /*state*/)
 {
+  if (executor_) {
+    // Cancelar el spin del executor y unirse al hilo
+    executor_->cancel();
+    if (executor_thread_.joinable()) {
+      executor_thread_.join();
+    }
+    executor_.reset();
+  }
   diagnostics_->stop();
 
   return CallbackReturn::SUCCESS;
