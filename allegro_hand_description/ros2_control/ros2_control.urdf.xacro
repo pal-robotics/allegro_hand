@@ -23,15 +23,6 @@
     <xacro:property name="can_device_name" value="can_device" />
     <xacro:property name="can_device" value="can1" />
     
-    <xacro:unless value="$(arg use_sim_time)">
-      <ros2_control name="ros2_control_xela_sensor" type="sensor">
-        <hardware>
-          <plugin>xela_uskin_sensor/XelaUskinSensor</plugin>
-          <param name="${can_device_name}">${can_device}</param>
-        </hardware>
-      </ros2_control>
-    </xacro:unless>
-
     <ros2_control name="ros2_control_allegro_hand_system" type="system">
       <hardware>
         <xacro:if value="$(arg use_sim_time)">

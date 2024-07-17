@@ -26,9 +26,6 @@ using std::placeholders::_1;
 AllegroHandController::AllegroHandController()
 : controller_interface::ControllerInterface()
 {
-  // auto node_allegro = std::make_shared<rclcpp::Node>("allegro_hand_controller_node");
-
-
   initController(params_.which_hand.c_str());
   state_interface_names_.resize(16);
   command_joint_names_.resize(16);
