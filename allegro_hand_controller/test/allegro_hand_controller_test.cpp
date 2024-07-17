@@ -17,10 +17,8 @@
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 #include "lifecycle_msgs/msg/state.hpp"
+#include "controller_interface/controller_interface.hpp"
 
-
-using namespace allegro_hand_controller;
-using namespace controller_interface;
 
 class TestAllegroHandController : public ::testing::Test
 {
