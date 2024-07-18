@@ -9,6 +9,11 @@ find_library(BHAND_LIB
   PATHS lib
 )
 
+find_library(BHAND_LIB64
+  NAMES BHand
+  PATHS libBHand_64/lib
+)
+
 #############
 ## Install ##
 #############
@@ -22,6 +27,11 @@ install(
 install(
   FILES ${BHAND_LIB}
   DESTINATION lib
+)
+
+install(
+  FILES ${BHAND_LIB64}
+  DESTINATION libBHand_64/lib
 )
 
 ament_export_include_directories(
