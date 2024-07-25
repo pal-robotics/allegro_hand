@@ -23,19 +23,29 @@
     <xacro:property name="can_device_name" value="can_device" />
     <xacro:property name="can_device" value="can1" />
     
-    <ros2_control name="ros2_control_allegro_hand_system" type="system">
-      <hardware>
-        <xacro:if value="$(arg use_sim_time)">
-          <plugin>gazebo_ros2_control/GazeboSystem</plugin>
-        </xacro:if>
-        <xacro:unless value="$(arg use_sim_time)">
+    <xacro:unless value="$(arg use_sim_time)">
+      <ros2_control name="ros2_control_allegro_hand_system" type="system">
+        <hardware>
           <plugin>allegro_hand_system/AllegroHandSystem</plugin> 
-        </xacro:unless>
-      </hardware>
+        </hardware>
+        <xacro:ros2_control_allegro_hand name="gripper" pid_controllers="$(arg pid_controllers)" reduction="1.0" />
+      </ros2_control>
+      <ros2_control name="ros2_control_xela_sensor" type="sensor">
+        <hardware>
+          <plugin>xela_uskin_sensor/XelaUskinSensor</plugin>
+          <param name="${can_device_name}">${can_device}</param>
+        </hardware>
+      </ros2_control>
+    </xacro:unless>
 
-      <!-- allegro-hand -->
-      <xacro:ros2_control_allegro_hand name="gripper" pid_controllers="$(arg pid_controllers)" reduction="1.0" />
-    </ros2_control>
+    <xacro:if value="$(arg use_sim_time)">
+      <ros2_control name="ros2_control_allegro_hand_system" type="system">
+        <hardware>
+          <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+        </hardware>
+        <xacro:ros2_control_allegro_hand name="gripper" pid_controllers="$(arg pid_controllers)" reduction="1.0" />
+      </ros2_control>
+    </xacro:if>
 
   </xacro:macro>
 </robot>
