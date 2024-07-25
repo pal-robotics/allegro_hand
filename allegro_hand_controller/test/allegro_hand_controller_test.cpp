@@ -43,12 +43,12 @@ public:
 
   void SetUpController()
   {
-    auto node_options = rclcpp::NodeOptions();
+    auto node_options = controller_->define_custom_node_options();
     std::vector<rclcpp::Parameter> parameter_overrides;
     parameter_overrides.push_back(rclcpp::Parameter("joints", joints));
-
     node_options.parameter_overrides(parameter_overrides);
-    const auto result = controller_->init("allegro_hand_controller", "", node_options);
+    const auto result = controller_->init(
+      "allegro_hand_controller", "", 100.0, "", node_options);
     ASSERT_EQ(result, controller_interface::return_type::OK);
     controller_->get_node()->set_parameter(rclcpp::Parameter("update_rate", 2000));
   }
@@ -95,13 +95,11 @@ TEST_F(TestAllegroHandController, JointSize)
   this->joints.resize(16);
 
   // Initialize joints vector
-  this->joints = {
-    "joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
+  this->joints =
+  {"joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
     "joint_9", "joint_10", "joint_11", "joint_12", "joint_13", "joint_14", "joint_15",
-    "joint_16"
-  };
+    "joint_16"};
   this->SetUpController();
-  // joint configure correct
   ASSERT_EQ(
     this->controller_->on_configure(rclcpp_lifecycle::State()),
     controller_interface::CallbackReturn::SUCCESS);
@@ -113,8 +111,7 @@ TEST_F(TestAllegroHandController, ConfigureSuccess)
   this->joints = {
     "joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
     "joint_9", "joint_10", "joint_11", "joint_12", "joint_13", "joint_14", "joint_15",
-    "joint_16"
-  };
+    "joint_16"};
 
   this->SetUpController();
   // configure successful
