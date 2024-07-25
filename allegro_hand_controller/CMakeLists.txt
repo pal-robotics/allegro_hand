@@ -9,6 +9,11 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
   src/allegro_hand_controller.cpp
 )
 
+
+ament_auto_add_executable(allegro_hand_publisher
+  src/allegro_hand_publisher.cpp
+)
+
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
   ament_lint_auto_find_test_dependencies()
