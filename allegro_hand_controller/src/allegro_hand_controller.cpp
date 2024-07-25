@@ -26,7 +26,7 @@ using std::placeholders::_1;
 AllegroHandController::AllegroHandController()
 : controller_interface::ControllerInterface()
 {
-  initController(params_.which_hand.c_str());
+  mutex = new std::mutex();
   state_interface_names_.resize(16);
   command_joint_names_.resize(16);
 }
@@ -131,6 +131,7 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
       return controller_interface::CallbackReturn::ERROR;
     }
   }
+  initController(params_.which_hand.c_str());
 
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>>(nullptr);
   return controller_interface::CallbackReturn::SUCCESS;
@@ -160,6 +161,7 @@ controller_interface::return_type AllegroHandController::update(
   const rclcpp::Duration & /*period*/)
 {
   updateParams();
+  pBHand->SetJointDesiredPosition(desired_position);
 
   for (const auto & joint : params_.joints) {
     current_position[joint_id_[joint]] =
@@ -190,18 +192,28 @@ void AllegroHandController::initController(const std::string & whichHand)
     current_position[joint_id_[joint]] =
       joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
   }
-  pBHand->SetJointPosition(current_position);
+  for (int i = 0; i < 16; i++) {
+    desired_position[i] = current_position[i];
+  }
+  pBHand->SetMotionType(eMotionType_JOINT_PD);
+  double * Kp = new double[16];
+  double * Kd = new double[16];
+  for (const auto & joint : params_.joints) {
+    const auto & gains = params_.gains.joints_map.at(joint);
+
+    Kp[joint_id_[joint]] = gains.p;
+    Kd[joint_id_[joint]] = gains.d;
+  }
+  pBHand->SetGainsEx(Kp, Kd);
 }
 // Called when a desired joint position message is received
 void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg)
 {
-  RCLCPP_WARN(this->get_node()->get_logger(), "Received joint command");
+  mutex->lock();
   for (int i = 0; i < 16; i++) {
     desired_position[i] = msg->position[i];
   }
-
-  pBHand->SetJointDesiredPosition(desired_position);
-  pBHand->SetMotionType(eMotionType_JOINT_PD);
+  mutex->unlock();
 }
 
 
