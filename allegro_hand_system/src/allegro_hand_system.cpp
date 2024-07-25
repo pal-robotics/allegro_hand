@@ -58,12 +58,18 @@ AllegroHandSystem::AllegroHandSystem()
   velocity_placeholder_(kNaN),
   effort_placeholder_(kNaN),
   diagnostics_(),
-  diagnostics_data_()
+  diagnostics_data_(),
+  do_run_(false),
+  runner_thread_()
 {
 }
 
 AllegroHandSystem::~AllegroHandSystem()
 {
+  do_run_ = false;
+  if (runner_thread_.joinable()) {
+    runner_thread_.join();
+  }
 }
 
 CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & info)
@@ -97,14 +103,6 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
       node_->get_node_logging_interface(), node_->get_node_parameters_interface(),
       node_->get_node_timers_interface(), node_->get_node_topics_interface());
   }
-  executor_ = std::make_shared<rclcpp::executors::MultiThreadedExecutor>();
-
-  executor_->add_node(node_);
-
-  executor_thread_ = std::thread(
-    [this]() {
-      executor_->spin();
-    });
   return CallbackReturn::SUCCESS;
 }
 
@@ -124,13 +122,7 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
 CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*state*/)
 {
   driver_->cleanup();
-  if (executor_) {
-    executor_->cancel();
-    if (executor_thread_.joinable()) {
-      executor_thread_.join();
-    }
-    executor_.reset();
-  }
+
   driver_.reset();
   diagnostics_.reset();
 
@@ -139,21 +131,32 @@ CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*s
 
 CallbackReturn AllegroHandSystem::on_activate(const rclcpp_lifecycle::State & /*state*/)
 {
-  diagnostics_->start();
+  auto runner = [&]() {
+      const auto period = 0.01;
 
+      const auto period_duration = std::chrono::duration<double>(period);
+      auto wake_up = std::chrono::high_resolution_clock::now() + period_duration;
+
+      while (do_run_ && rclcpp::ok()) {
+        std::this_thread::sleep_until(wake_up);
+        wake_up = wake_up + period_duration;
+        rclcpp::spin_some(node_);
+      }
+    };
+
+  do_run_ = true;
+  runner_thread_ = std::thread(runner);
+  diagnostics_->start();
   return CallbackReturn::SUCCESS;
 }
 
 CallbackReturn AllegroHandSystem::on_deactivate(const rclcpp_lifecycle::State & /*state*/)
 {
-  if (executor_) {
-    // Cancelar el spin del executor y unirse al hilo
-    executor_->cancel();
-    if (executor_thread_.joinable()) {
-      executor_thread_.join();
-    }
-    executor_.reset();
+  do_run_ = false;
+  if (runner_thread_.joinable()) {
+    runner_thread_.join();
   }
+
   diagnostics_->stop();
 
   return CallbackReturn::SUCCESS;
@@ -172,7 +175,8 @@ std::vector<hardware_interface::StateInterface> AllegroHandSystem::export_state_
       /// @note unfortunately, the StateInterface constructor does not allow for a const pointer
       auto * joint_state = const_cast<double *>(&hand_states[finger_idx][joint_idx]);
 
-      auto position_state = hardware_interface::StateInterface(joint_name, "position", joint_state);
+      auto position_state =
+        hardware_interface::StateInterface(joint_name, "position", joint_state);
 
       /// @note allegro does not provide velocity or effort feedback, but we make up the interfaces
       /// anyways since these are pretty standard and a lot of controllers expect them

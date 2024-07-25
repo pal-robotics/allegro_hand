@@ -81,8 +81,8 @@ protected:
   std::shared_ptr<allegro_hand_diagnostics::AllegroHandDiagnosticsInterface> diagnostics_;
   allegro_hand_diagnostics::Diagnostics diagnostics_data_;
 
-  std::shared_ptr<rclcpp::executors::MultiThreadedExecutor> executor_;
-  std::thread executor_thread_;
+  std::atomic_bool do_run_;
+  std::thread runner_thread_;
 };
 
 }  // namespace allegro_hand_system
