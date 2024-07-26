@@ -80,6 +80,9 @@ protected:
 
   std::shared_ptr<allegro_hand_diagnostics::AllegroHandDiagnosticsInterface> diagnostics_;
   allegro_hand_diagnostics::Diagnostics diagnostics_data_;
+
+  std::atomic_bool do_run_;
+  std::thread runner_thread_;
 };
 
 }  // namespace allegro_hand_system
