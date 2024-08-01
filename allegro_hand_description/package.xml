@@ -15,7 +15,7 @@
     <exec_depend>ros2_controllers</exec_depend>
     <exec_depend>play_motion2_msgs</exec_depend>
     <exec_depend>play_motion2</exec_depend>
-    <exec_depend>xela_uskin_sensor</exec_depend>
+    <exec_depend condition="$PAL_DISTRO > 0">xela_uskin_sensor</exec_depend>
 
     <test_depend>play_motion2_msgs</test_depend>
     <test_depend>play_motion2</test_depend>

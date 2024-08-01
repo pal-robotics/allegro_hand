@@ -39,6 +39,12 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='false',
         choices=['true', 'false'])
 
+    use_xela_sensor: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='use_xela_sensor',
+        default_value='False',
+        choices=['True', 'False'],
+        description='Active xela sensors')
+
 
 def launch_setup(context, *args, **kwargs):
 
@@ -47,7 +53,8 @@ def launch_setup(context, *args, **kwargs):
             get_package_share_directory('allegro_hand_description'), 'robots',
             'palm_hand_test.urdf.xacro')),
         {'use_sim_time': read_launch_argument('use_sim_time', context),
-         'pid_controllers': read_launch_argument('pid_controllers', context)}
+         'pid_controllers': read_launch_argument('pid_controllers', context),
+         'use_xela_sensor': read_launch_argument('use_xela_sensor', context)}
     )
     robot_description = ParameterValue(robot_description_content, value_type=None)
     # which parses the param as YAML instead of string
@@ -57,6 +64,7 @@ def launch_setup(context, *args, **kwargs):
                output='both',
                parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time'),
                             'pid_controllers': LaunchConfiguration('pid_controllers'),
+                            'use_xela_sensor': LaunchConfiguration('use_xela_sensor'),
                             'robot_description': robot_description}])
     return [rsp]
 

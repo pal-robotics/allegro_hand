@@ -38,6 +38,12 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='true',
         choices=['true', 'false'])
 
+    use_xela_sensor: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='use_xela_sensor',
+        default_value='False',
+        choices=['True', 'False'],
+        description='Active xela sensors')
+
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
 
@@ -46,7 +52,8 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time,
-            "pid_controllers": launch_args.pid_controllers
+            "pid_controllers": launch_args.pid_controllers,
+            "use_xela_sensor": launch_args.use_xela_sensor
         })
 
     joint_state_broadcaster_launch = include_launch_py_description(
