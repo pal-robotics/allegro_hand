@@ -1,0 +1,26 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package allegro_hand_diagnostics
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Forthcoming
+-----------
+* Merge branch 'fix/allegro_diagnostics' into 'main'
+  Fix spinning diagnostic node
+  See merge request device/allegro_hand!29
+* fix spinning diagnostic node
+* Merge branch 'feat/servo_on_recovery' into 'main'
+  Check responsiveness and servo on recovery
+  See merge request device/allegro_hand!23
+* Check for device heartbeat and update the responsiveness status
+  When recovering, trigger a new servo on
+* Use an alias for the clock and time_point
+* Merge branch 'feat/add_diagnostics' into 'main'
+  Add diagnostics
+  See merge request device/allegro_hand!21
+* Produce heartbeat diagnostic
+* Diagnostics class now has an interface
+* Using constructors based on node intefaces
+  This way diagnostics can work with nodes and lifecycle nodes
+* Adding allegro_hand_diagnostics package
+  Information diagnostics only for now
+* Contributors: Aina, Jordan Palacios

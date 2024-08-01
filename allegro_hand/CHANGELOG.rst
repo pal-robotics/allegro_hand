@@ -1,0 +1,17 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package allegro_hand
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Forthcoming
+-----------
+* Merge branch 'fix/package_version' into 'main'
+  update package version
+  See merge request device/allegro_hand!24
+* update package version
+* Merge branch 'ros2-allegro-simulation' into 'main'
+  Ros2 allegro hand description & simulation
+  See merge request device/allegro_hand!2
+* update allegro_hand metapackage
+* COLCON IGNORE in the packages that are not use for the moment
+* delete src folder
+* Contributors: Aina, Aina Irisarri, Jordan Palacios

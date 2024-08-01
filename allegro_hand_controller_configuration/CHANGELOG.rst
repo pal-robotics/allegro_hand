@@ -1,0 +1,47 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package allegro_hand_controller_configuration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Forthcoming
+-----------
+* Merge branch 'vmo/pids' into 'main'
+  Tuning pid gains for real hardware
+  See merge request device/allegro_hand!27
+* Tuning pid gains for real hardware
+* Merge branch 'fix/package_version' into 'main'
+  update package version
+  See merge request device/allegro_hand!24
+* update package version
+* Merge branch 'fix/mirror_left_hand' into 'main'
+  Interface names now match the ones in the urdf
+  See merge request device/allegro_hand!16
+* update config file
+* new pids & launch files fixes
+* add config controller file
+* real hand launch file & allegro hand pluging added
+* chain controller configuration
+* add chain controllers with its yamls
+* delete caster joints
+* git config for chained contrololers
+* modify pids
+* add pid controllers
+* Merge branch 'feat/controllers' into 'main'
+  Add controllers in gazebo simulation
+  See merge request device/allegro_hand!12
+* add tests && their dependencies
+* add test for simulation
+* update dependencies & linters
+* fix package
+* update names, add join_state_broadcaster & fix collision
+* Merge branch 'ros2-allegro-simulation' into 'main'
+  Ros2 allegro hand description & simulation
+  See merge request device/allegro_hand!2
+* change joint names in config file
+* update dependencies
+* update license & CMake
+* delete ros launch file & gazebo world
+* delete unnecessary packages
+* fix tabulations and add all the controllers
+* add ros2 control when applying the allegro-hand alone
+* add ros2_control & transmission + rename controllers package
+* Contributors: Aina, Aina Irisarri, Jordan Palacios, vivianamorlando

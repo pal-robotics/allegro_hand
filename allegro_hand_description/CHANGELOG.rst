@@ -1,0 +1,80 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package allegro_hand_description
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Forthcoming
+-----------
+* Merge branch 'feat/xela_plugin' into 'main'
+  Add xela sensor plugin
+  See merge request device/allegro_hand!28
+* Add xela sensor plugin
+* Merge branch 'fix/package_version' into 'main'
+  update package version
+  See merge request device/allegro_hand!24
+* update package version
+* Merge branch 'air/fix/robot_state_publisher' into 'main'
+  fix robot description bug
+  See merge request device/allegro_hand!20
+* fix robot description bug
+* Merge branch 'fix/mirror_left_hand' into 'main'
+  Interface names now match the ones in the urdf
+  See merge request device/allegro_hand!16
+* mirror fingers
+* all effort & vel same values
+* new pids & launch files fixes
+* add controller_manager
+* reallocate real hand launch file
+* real hand launch file & allegro hand pluging added
+* tmp
+* add pid_controllers arg
+* Merge branch 'feat/open_close_test' into 'main'
+  open close test
+  See merge request device/allegro_hand!13
+* remove tip pid
+* change rotate axes
+* Merge branch 'feat/controllers' into 'main'
+  Add controllers in gazebo simulation
+  See merge request device/allegro_hand!12
+* add tests && their dependencies
+* changing gazebo_ros to pal_gazebo_worlds
+* update names, add join_state_broadcaster & fix collision
+* launch controllers with the gazebo simulation
+* Merge branch 'simulation_package' into 'main'
+  create simulation package
+  See merge request device/allegro_hand!11
+* create simulation package & changing config and launch files and dependencies
+* Merge branch 'ros2-allegro-simulation' into 'main'
+  Ros2 allegro hand description & simulation
+  See merge request device/allegro_hand!2
+* launch gazebo_ros instead of pal_gazebo_worlds
+* add dependencies
+* change finger joint names
+* Delete build_desc.sh
+* restructure urdf
+* remove pdf
+* add parameter to specify launching rviz & delete the specific rviz launch file
+* delete unnecessary model_name argument
+* update dependencies
+* update license & params
+* add pids macro
+* update license and comments
+* update license & CMake
+* delete ros launch file & gazebo world
+* change use_sim_time variable
+* delete unnecessary comments
+* delete ros launch files
+* fix tabulations and add all the controllers
+* add ros2 control when applying the allegro-hand alone
+* change gazebo simulation structure
+* add ros2_control & transmission + rename controllers package
+* add prefix variable in urdfs
+* update urdf structure
+* fix diccionary issue with robot description param
+* create a rviz launch file without robot_state publisher
+* update urdf
+* update the origin coordinates
+* rviz visualization
+* rename .urdf.xacro files
+* adding gazebo package
+* delete src folder
+* Contributors: Aina, Aina Irisarri, Jordan Palacios
