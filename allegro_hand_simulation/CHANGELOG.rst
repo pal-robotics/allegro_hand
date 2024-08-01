@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_simulation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.0.0 (2024-08-01)
+------------------
 * Merge branch 'fix/launch_pal' into 'main'
   fix common args import
   See merge request device/allegro_hand!25

@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.0.0 (2024-08-01)
+------------------
 * Merge branch 'vmo/pids' into 'main'
   Tuning pid gains for real hardware
   See merge request device/allegro_hand!27

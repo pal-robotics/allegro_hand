@@ -2,8 +2,8 @@
 Changelog for package allegro_hand
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.0.0 (2024-08-01)
+------------------
 * Merge branch 'fix/package_version' into 'main'
   update package version
   See merge request device/allegro_hand!24

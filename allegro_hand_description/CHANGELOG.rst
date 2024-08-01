@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.0.0 (2024-08-01)
+------------------
 * Merge branch 'feat/xela_plugin' into 'main'
   Add xela sensor plugin
   See merge request device/allegro_hand!28
