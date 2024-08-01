@@ -28,12 +28,10 @@ AllegroHandController::AllegroHandController()
 {
   mutex = new std::mutex();
   state_interface_names_.resize(16);
-  command_joint_names_.resize(16);
 }
 
 controller_interface::CallbackReturn AllegroHandController::on_init()
 {
-  auto_declare<bool>("use_sim_time", false);
   try {
     param_listener_ =
       std::make_shared<allegro_hand_controller_parameters::ParamListener>(get_node());
@@ -107,6 +105,24 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     state_interface_names_[i][eff_iface] = joint_names_[i] + "/effort";
   }
 
+  if (params_.which_hand == "left") {
+    pBHand = new BHand(eHandType_Left);
+  } else {
+    pBHand = new BHand(eHandType_Right);
+  }
+  pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
+  pBHand->SetMotionType(eMotionType_NONE);
+  pBHand->SetMotionType(eMotionType_JOINT_PD);
+  double * Kp = new double[16];
+  double * Kd = new double[16];
+  for (const auto & joint : params_.joints) {
+    const auto & gains = params_.gains.joints_map.at(joint);
+
+    Kp[joint_id_[joint]] = gains.p;
+    Kd[joint_id_[joint]] = gains.d;
+  }
+  pBHand->SetGainsEx(Kp, Kd);
+
   // callback to set desire joint position
   joint_cmd_sub =
     get_node()->create_subscription<sensor_msgs::msg::JointState>(
@@ -131,9 +147,16 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
       return controller_interface::CallbackReturn::ERROR;
     }
   }
-  initController(params_.which_hand.c_str());
+  for (const auto & joint : params_.joints) {
+    current_position[joint_id_[joint]] =
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
 
-  rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>>(nullptr);
+    desired_position[joint_id_[joint]] = current_position[joint_id_[joint]];
+  }
+
+  rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
+    nullptr);
+
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
@@ -144,23 +167,16 @@ controller_interface::CallbackReturn AllegroHandController::on_deactivate(
     command_interfaces_[i].set_value(0.0);   // Set effort to 0 to deactivate
   }
 
-  rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>>(nullptr);
+  rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
+    nullptr);
 
   return controller_interface::CallbackReturn::SUCCESS;
-}
-
-void AllegroHandController::updateParams()
-{
-  if (param_listener_->is_old(params_)) {
-    params_ = param_listener_->get_params();
-  }
 }
 
 controller_interface::return_type AllegroHandController::update(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
-  updateParams();
   pBHand->SetJointDesiredPosition(desired_position);
 
   for (const auto & joint : params_.joints) {
@@ -170,42 +186,15 @@ controller_interface::return_type AllegroHandController::update(
   pBHand->SetJointPosition(current_position);
   pBHand->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
   pBHand->GetJointTorque(desired_torque);
-  for (size_t i = 0; i < command_interfaces_.size(); ++i) {
-    command_interfaces_[i].set_value(desired_torque[i]);
+  for (const auto & joint : params_.joints) {
+    command_interfaces_[joint_id_[joint]].set_value(desired_torque[joint_id_[joint]]);
   }
+
   frame++;
 
   return controller_interface::return_type::OK;
 }
 
-void AllegroHandController::initController(const std::string & whichHand)
-{
-  if (whichHand == "left") {
-    pBHand = new BHand(eHandType_Left);
-  } else {
-    pBHand = new BHand(eHandType_Right);
-  }
-  pBHand->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
-  pBHand->SetMotionType(eMotionType_NONE);
-
-  for (const auto & joint : params_.joints) {
-    current_position[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
-  }
-  for (int i = 0; i < 16; i++) {
-    desired_position[i] = current_position[i];
-  }
-  pBHand->SetMotionType(eMotionType_JOINT_PD);
-  double * Kp = new double[16];
-  double * Kd = new double[16];
-  for (const auto & joint : params_.joints) {
-    const auto & gains = params_.gains.joints_map.at(joint);
-
-    Kp[joint_id_[joint]] = gains.p;
-    Kd[joint_id_[joint]] = gains.d;
-  }
-  pBHand->SetGainsEx(Kp, Kd);
-}
 // Called when a desired joint position message is received
 void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg)
 {

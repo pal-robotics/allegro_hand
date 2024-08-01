@@ -66,11 +66,9 @@ public:
 
   controller_interface::CallbackReturn on_deactivate(
     const rclcpp_lifecycle::State & previous_state) override;
-  void initController(const std::string & whichHand);
   void setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg);
 
 protected:
-  virtual void updateParams();
   std::vector<std::string> command_joint_names_;
   std::shared_ptr<allegro_hand_controller_parameters::ParamListener> param_listener_;
   std::vector<std::vector<std::string>> state_interface_names_;
@@ -81,7 +79,7 @@ protected:
   double desired_position[16] = {0.0};
   double desired_torque[16] = {0.0};
   std::vector<std::string> joint_names_;
-  realtime_tools::RealtimeBuffer<std::shared_ptr<FloatType>> rt_buffer_ptr_;
+  realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>> rt_buffer_ptr_;
 
   std::map<std::string, int> joint_id_;
   InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
