@@ -38,8 +38,3 @@ allegro_hand_controller_parameters:
         default_value: 0.0,
         description: "Derivative gain :math:`k_d` for PID"
       }
-      i_clamp: {
-        type: double,
-        default_value: 0.0,
-        description: "Integral clamp. Symmetrical in both positive and negative direction."
-      }
