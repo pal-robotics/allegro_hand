@@ -45,13 +45,28 @@ enum Interfaces
   effort = 2,
   acceleration = 3
 };
-using FloatType = std_msgs::msg::Float64MultiArray;
 
+enum HandParameters : uint8_t
+{
+  kNumJoints = 4u,
+  kNumFingers = 4u,
+
+  kTotalDegreesOfFreedom = kNumJoints * kNumFingers,
+};
+
+
+using FloatType = std_msgs::msg::Float64MultiArray;
+using Array = std::array<double, HandParameters::kTotalDegreesOfFreedom>;
 
 class AllegroHandController : public controller_interface::ControllerInterface
 {
 public:
   AllegroHandController();
+
+  ~AllegroHandController()
+  {
+    delete bhand_;
+  }
 
   controller_interface::CallbackReturn on_init() override;
   controller_interface::InterfaceConfiguration command_interface_configuration() const override;
@@ -74,19 +89,17 @@ protected:
   std::vector<std::vector<std::string>> state_interface_names_;
   template<typename T>
   using InterfaceReferences = std::vector<std::vector<std::reference_wrapper<T>>>;
-  double current_position[16] = {0.0};
-  double previous_position[16] = {0.0};
-  double desired_position[16] = {0.0};
-  double desired_torque[16] = {0.0};
+  Array current_position;
+  Array desired_position;
+  Array desired_torque;
   std::vector<std::string> joint_names_;
   realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>> rt_buffer_ptr_;
 
   std::map<std::string, int> joint_id_;
   InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
-  BHand * pBHand = NULL;
+  BHand * bhand_;
   int frame = 0;
-  std::mutex * mutex;
-  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub;
+  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub_;
 
 
   allegro_hand_controller_parameters::Params params_;
