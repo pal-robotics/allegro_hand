@@ -1,5 +1,6 @@
 allegro_controller:
   ros__parameters:
+    type: allegro_hand_controller/AllegroHandController
     joints: 
     - gripper_thumb_rotatory_joint
     - gripper_thumb_flexor_1_joint
