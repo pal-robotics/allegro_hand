@@ -63,10 +63,7 @@ class AllegroHandController : public controller_interface::ControllerInterface
 public:
   AllegroHandController();
 
-  ~AllegroHandController()
-  {
-    delete bhand_;
-  }
+  ~AllegroHandController() {}
 
   controller_interface::CallbackReturn on_init() override;
   controller_interface::InterfaceConfiguration command_interface_configuration() const override;
@@ -97,7 +94,7 @@ protected:
 
   std::map<std::string, int> joint_id_;
   InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
-  BHand * bhand_;
+  std::shared_ptr<BHand> bhand_;
   int frame = 0;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub_;
 
