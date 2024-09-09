@@ -89,9 +89,9 @@ protected:
   std::vector<std::vector<std::string>> state_interface_names_;
   template<typename T>
   using InterfaceReferences = std::vector<std::vector<std::reference_wrapper<T>>>;
-  Array current_position;
-  Array desired_position;
-  Array desired_torque;
+  Array current_position_;
+  Array desired_position_;
+  Array desired_torque_;
   std::vector<std::string> joint_names_;
   realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>> rt_buffer_ptr_;
 

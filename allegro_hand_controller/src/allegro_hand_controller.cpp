@@ -104,9 +104,9 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     state_interface_names_[i][pos_iface] = joint_names_[i] + "/position";
     state_interface_names_[i][vel_iface] = joint_names_[i] + "/velocity";
     state_interface_names_[i][eff_iface] = joint_names_[i] + "/effort";
-    current_position[i] = 0.0;
-    desired_position[i] = 0.0;
-    desired_torque[i] = 0.0;
+    current_position_[i] = 0.0;
+    desired_position_[i] = 0.0;
+    desired_torque_[i] = 0.0;
   }
 
   if (params_.which_hand == "left") {
@@ -152,10 +152,10 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
     }
   }
   for (const auto & joint : params_.joints) {
-    current_position[joint_id_[joint]] =
+    current_position_[joint_id_[joint]] =
       joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
 
-    desired_position[joint_id_[joint]] = current_position[joint_id_[joint]];
+    desired_position_[joint_id_[joint]] = current_position_[joint_id_[joint]];
   }
 
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
@@ -181,17 +181,17 @@ controller_interface::return_type AllegroHandController::update(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
-  bhand_->SetJointDesiredPosition(desired_position.data());
+  bhand_->SetJointDesiredPosition(desired_position_.data());
 
   for (const auto & joint : params_.joints) {
-    current_position[joint_id_[joint]] =
+    current_position_[joint_id_[joint]] =
       joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
   }
-  bhand_->SetJointPosition(current_position.data());
+  bhand_->SetJointPosition(current_position_.data());
   bhand_->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
-  bhand_->GetJointTorque(desired_torque.data());
+  bhand_->GetJointTorque(desired_torque_.data());
   for (const auto & joint : params_.joints) {
-    command_interfaces_[joint_id_[joint]].set_value(desired_torque[joint_id_[joint]]);
+    command_interfaces_[joint_id_[joint]].set_value(desired_torque_[joint_id_[joint]]);
   }
 
   frame++;
@@ -203,7 +203,7 @@ controller_interface::return_type AllegroHandController::update(
 void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg)
 {
   for (int i = 0; i < kTotalDegreesOfFreedom; i++) {
-    desired_position[i] = msg->position[i];
+    desired_position_[i] = msg->position[i];
   }
 }
 
