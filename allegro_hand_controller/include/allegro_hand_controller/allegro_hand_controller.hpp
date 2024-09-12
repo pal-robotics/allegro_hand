@@ -94,7 +94,7 @@ protected:
 
   std::map<std::string, int> joint_id_;
   InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
-  std::shared_ptr<BHand> bhand_;
+  std::unique_ptr<BHand> bhand_;
   int frame = 0;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub_;
 

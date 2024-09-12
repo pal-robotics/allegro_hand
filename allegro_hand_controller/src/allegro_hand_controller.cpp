@@ -110,9 +110,9 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
   }
 
   if (params_.which_hand == "left") {
-    bhand_ = std::shared_ptr<BHand>(bhCreateLeftHand());
+    bhand_ = std::unique_ptr<BHand>(bhCreateLeftHand());
   } else {
-    bhand_ = std::shared_ptr<BHand>(bhCreateRightHand());
+    bhand_ = std::unique_ptr<BHand>(bhCreateRightHand());
   }
   bhand_->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
   bhand_->SetMotionType(eMotionType_NONE);
