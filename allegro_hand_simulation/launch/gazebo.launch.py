@@ -86,14 +86,14 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     model_path = '/usr/share/gazebo-11/models'
 
     robot_state_publisher = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
+        pkg_name='allegro_hand_description',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time,
             "pid_controllers": launch_args.pid_controllers
         })
     play_motion2 = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
+        pkg_name='allegro_hand_description',
         paths=['launch', 'play_motion2.launch.py'],
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time
@@ -119,11 +119,21 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     gazebo_model_path_env_var = SetEnvironmentVariable(
         'GAZEBO_MODEL_PATH', model_path)
 
+    # gazebo = include_scoped_launch_py_description(
+    #     pkg_name='gazebo_ros',
+    #     paths=['launch', 'gazebo.launch.py'],
+    #     env_vars=[gazebo_model_path_env_var],
+    #     launch_arguments={
+    #         "model_paths": packages,
+    #         "resource_paths": packages,
+    #     })
+
     gazebo = include_scoped_launch_py_description(
-        pkg_name='gazebo_ros',
-        paths=['launch', 'gazebo.launch.py'],
+        pkg_name='pal_gazebo_worlds',
+        paths=['launch', 'pal_gazebo.launch.py'],
         env_vars=[gazebo_model_path_env_var],
         launch_arguments={
+            "world_name":  'empty',
             "model_paths": packages,
             "resource_paths": packages,
         })

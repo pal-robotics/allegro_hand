@@ -1,5 +1,6 @@
 ${EE_SIDE_PREFIX}_controller_pids:
   ros__parameters:
+    type: pid_controller/PidController
     dof_names:
     - ${EE_SIDE_PREFIX}_thumb_rotatory_joint
     - ${EE_SIDE_PREFIX}_thumb_flexor_1_joint

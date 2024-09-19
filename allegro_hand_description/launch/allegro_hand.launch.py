@@ -38,15 +38,22 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='true',
         choices=['true', 'false'])
 
+    use_xela_sensor: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='use_xela_sensor',
+        default_value='False',
+        choices=['True', 'False'],
+        description='Active xela sensors')
+
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
 
     robot_state_publisher = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_simulation',
+        pkg_name='allegro_hand_description',
         paths=['launch', 'robot_state_publisher.launch.py'],
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time,
-            "pid_controllers": launch_args.pid_controllers
+            "pid_controllers": launch_args.pid_controllers,
+            "use_xela_sensor": launch_args.use_xela_sensor
         })
 
     joint_state_broadcaster_launch = include_launch_py_description(
@@ -74,11 +81,19 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         },
         remappings=[('~/robot_description', '/robot_description')]
     )
+    play_motion2 = include_scoped_launch_py_description(
+        pkg_name='allegro_hand_description',
+        paths=['launch', 'play_motion2.launch.py'],
+        launch_arguments={
+            "use_sim_time": launch_args.use_sim_time
+        }
+    )
 
     ld.add_action(robot_state_publisher)
     ld.add_action(allegro_hand_controllers)
     ld.add_action(control_node)
     ld.add_action(joint_state_broadcaster_launch)
+    ld.add_action(play_motion2)
 
 
 def generate_launch_description():

@@ -19,10 +19,11 @@
     <xacro:include filename="$(find allegro_hand_description)/gazebo/gazebo.urdf.xacro" />
     <xacro:arg name="use_sim_time" default="false"/>
     <xacro:arg name="pid_controllers" default="false"/>
+    <xacro:arg name="use_xela_sensor" default="false"/>
 
     <!-- ros2_control -->
     <xacro:include filename="$(find allegro_hand_description)/ros2_control/ros2_control.urdf.xacro" />
-    <xacro:allegro_hand_ros2_control use_sim_time="$(arg use_sim_time)" pid_controllers="$(arg pid_controllers)" />
+    <xacro:allegro_hand_ros2_control use_sim_time="$(arg use_sim_time)" pid_controllers="$(arg pid_controllers)" use_xela_sensor="$(arg use_xela_sensor)" />
     
     <link name="world"/>
     <joint name="world_fixed" type="fixed">
