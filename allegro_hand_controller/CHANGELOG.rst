@@ -1,0 +1,48 @@
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Changelog for package allegro_hand_controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Forthcoming
+-----------
+* Merge branch 'fix/wrong_versions' into 'main'
+  Fixed version of latest added packages
+  See merge request device/allegro_hand!33
+* Fixed version of latest added packages
+* Merge branch 'feat/bhand_controller' into 'main'
+  bhand controller
+  See merge request device/allegro_hand!19
+* change definition of bhand\_ type
+* use std pointers instead of raw pointers for BHand
+* rename current position, desired position and torque variables
+* apply changes from variables definition
+* change to proper definition of variables
+* remove i_clamp as it's no used
+* include the initController function into the on_config and on_active
+* delete unnecessary parameters
+* add trajectory demo
+* adapt init test for rolling
+* add libhand for controller
+* remove xela dependency from the controller
+* fix joint callback last '}'
+  linters
+* create plugin for allegro controller
+* update allegro hand parameters need
+* create a callback for topic msg to be able to send desired positions
+* update function for controller
+* update controller with callback for setting desire position
+* Update test with alll 16 joints set up
+* Add test of controller
+* init functino for bhand lib
+* review with vmo about on_controller function
+* update params fucntion
+* update from scratch
+* correct yaml parameter name
+* add on_configre on_active and on_deactive functions
+* state and command interface
+* install library with generate param
+* add dependencies
+* correct definition of on_init and update functions
+* on init function
+* auto generate params
+* add library and basic package for the controller
+* Contributors: Aina, Aina Irisarri, Jordan Palacios

@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_driver
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.0.0 (2024-08-01)
 ------------------
 * Merge branch 'feat/servo_on_recovery' into 'main'

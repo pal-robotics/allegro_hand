@@ -2,6 +2,17 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Merge branch 'feat/bhand_controller' into 'main'
+  bhand controller
+  See merge request device/allegro_hand!19
+* Use controller_type from the controllers config
+* update pids
+* add libhand for controller
+* create a launch file to use libhand controller
+* Contributors: Aina, Aina Irisarri, Noel Jimenez
+
 1.0.0 (2024-08-01)
 ------------------
 * Merge branch 'vmo/pids' into 'main'

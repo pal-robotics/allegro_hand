@@ -2,6 +2,20 @@
 Changelog for package allegro_hand_simulation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Merge branch 'feat/bhand_controller' into 'main'
+  bhand controller
+  See merge request device/allegro_hand!19
+* change rviz related files to the description package
+* change play_motion2 launch file from simulation pkg to description
+* add gazebo
+* Merge branch 'fix/add_slash_to_nodes' into 'main'
+  Add slash to node names on parameter files
+  See merge request device/allegro_hand!32
+* Add slash to node names on parameter files
+* Contributors: Aina, Aina Irisarri, Jordan Palacios, Noel Jimenez
+
 1.0.0 (2024-08-01)
 ------------------
 * Merge branch 'fix/launch_pal' into 'main'

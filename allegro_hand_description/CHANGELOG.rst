@@ -2,6 +2,22 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Merge branch 'feat/bhand_controller' into 'main'
+  bhand controller
+  See merge request device/allegro_hand!19
+* fix motion tabs
+* add condition and parameter for xela dependency
+* add xela sensor
+* remove xela dependency from the controller
+* create a launch file to use libhand controller
+* Add test of controller
+* change rviz related files to the description package
+* change play_motion2 launch file from simulation pkg to description
+* add gazebo
+* Contributors: Aina, Aina Irisarri
+
 1.0.0 (2024-08-01)
 ------------------
 * Merge branch 'feat/xela_plugin' into 'main'

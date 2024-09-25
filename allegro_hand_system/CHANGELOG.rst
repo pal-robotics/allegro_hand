@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_system
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.0.0 (2024-08-01)
 ------------------
 * Merge branch 'fix/allegro_diagnostics' into 'main'
