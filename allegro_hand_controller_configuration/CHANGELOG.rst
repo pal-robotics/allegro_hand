@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.1.0 (2024-09-25)
+------------------
 * Merge branch 'feat/bhand_controller' into 'main'
   bhand controller
   See merge request device/allegro_hand!19
