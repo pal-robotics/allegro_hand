@@ -30,7 +30,7 @@ class LaunchArguments(LaunchArgumentsBase):
     side: DeclareLaunchArgument = DeclareLaunchArgument(
         name='side',
         default_value='',
-        choices=['', 'left', 'right'],
+        choices=['', 'left', 'right', 'head'],
         description='side of the end effector')
 
 
