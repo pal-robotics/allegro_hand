@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_simulation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.1.0 (2024-09-25)
 ------------------
 * Merge branch 'feat/bhand_controller' into 'main'

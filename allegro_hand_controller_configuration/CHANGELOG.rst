@@ -2,6 +2,11 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Adding head variable
+* Contributors: vivianamorlando
+
 1.1.0 (2024-09-25)
 ------------------
 * Merge branch 'feat/bhand_controller' into 'main'

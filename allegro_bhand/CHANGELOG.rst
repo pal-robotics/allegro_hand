@@ -2,6 +2,9 @@
 Changelog for package allegro_bhand
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.1.0 (2024-09-25)
 ------------------
 * Merge branch 'fix/wrong_versions' into 'main'
