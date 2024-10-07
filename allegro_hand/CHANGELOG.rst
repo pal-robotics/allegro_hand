@@ -4,6 +4,8 @@ Changelog for package allegro_hand
 
 Forthcoming
 -----------
+* Update changelogs
+* Contributors: Aina
 
 1.1.0 (2024-09-25)
 ------------------

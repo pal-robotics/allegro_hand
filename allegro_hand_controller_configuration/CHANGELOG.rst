@@ -4,6 +4,10 @@ Changelog for package allegro_hand_controller_configuration
 
 Forthcoming
 -----------
+* Update changelogs
+* Adding head variable
+* Contributors: Aina, vivianamorlando
+
 * Adding head variable
 * Contributors: vivianamorlando
 
