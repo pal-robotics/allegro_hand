@@ -7,11 +7,16 @@ ament_auto_find_build_dependencies()
 
 ament_auto_add_library(${PROJECT_NAME} SHARED
   src/allegro_hand_controller.cpp
-)
+  src/allegro_hand_controller_cartesian.cpp
 
+)
 
 ament_auto_add_executable(allegro_hand_publisher
   src/allegro_hand_publisher.cpp
+)
+
+ament_auto_add_executable(allegro_hand_interactive_marker
+  src/interactive_marker_allegro.cpp
 )
 
 if(BUILD_TESTING)

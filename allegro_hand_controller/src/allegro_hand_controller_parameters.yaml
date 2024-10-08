@@ -31,10 +31,13 @@ allegro_hand_controller_parameters:
       p: {
         type: double,
         default_value: 0.0,
-        description: "Proportional gain :math:`k_p` for PID"
+        description: "Proportional gain :math:`k_p` for PID",
+        read_only: false,
+
       }
       d: {
         type: double,
         default_value: 0.0,
-        description: "Derivative gain :math:`k_d` for PID"
+        description: "Derivative gain :math:`k_d` for PID",
+        read_only: false,
       }
