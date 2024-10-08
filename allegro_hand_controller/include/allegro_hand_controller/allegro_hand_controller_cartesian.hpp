@@ -49,19 +49,27 @@
 namespace allegro_hand_controller
 {
 
-class AllegroHandControllerCartesian : public allegro_hand_controller::AllegroHandController
+class AllegroHandControllerCartesian : public controller_interface::ControllerInterface
 {
 public:
   AllegroHandControllerCartesian();
 
   ~AllegroHandControllerCartesian() {}
 
+  controller_interface::CallbackReturn on_init() override;
+  controller_interface::InterfaceConfiguration command_interface_configuration() const override;
+  controller_interface::InterfaceConfiguration state_interface_configuration() const override;
   controller_interface::CallbackReturn on_configure(
     const rclcpp_lifecycle::State & previous_state) override;
   controller_interface::return_type update(
     const rclcpp::Time & time,
     const rclcpp::Duration & period) override;
-  void setJointCallback(allegro_msgs::msg::MoveFingertipCmd::ConstSharedPtr msg);
+  controller_interface::CallbackReturn on_activate(
+    const rclcpp_lifecycle::State & previous_state) override;
+
+  controller_interface::CallbackReturn on_deactivate(
+    const rclcpp_lifecycle::State & previous_state) override;
+  void setFingerTipCallback(allegro_msgs::msg::MoveFingertipCmd::ConstSharedPtr msg);
 
 protected:
   std::vector<std::string> command_joint_names_;
@@ -102,6 +110,8 @@ protected:
   KDL::Chain chain_;
   KDL::Chain chain2_;
   KDL::Chain chain3_;
+
+  bool first_pos = false;
   KDL::Chain chain4_;
 
   allegro_hand_controller_parameters::Params params_;

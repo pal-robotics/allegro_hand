@@ -401,37 +401,20 @@ BasicControlsNode::make6DofMarker(
   visualization_msgs::msg::InteractiveMarkerControl control;
 
 
-  if (show_6dof) {
-    tf2::Quaternion orien(1.0, 0.0, 0.0, 1.0);
-    orien.normalize();
-    control.orientation = tf2::toMsg(orien);
-    control.name = "rotate_x";
-    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::ROTATE_AXIS;
-    int_marker.controls.push_back(control);
-    control.name = "move_x";
-    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
-    int_marker.controls.push_back(control);
+  control.name = "move_x";
+  control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
+  int_marker.controls.push_back(control);
 
-    orien = tf2::Quaternion(0.0, 1.0, 0.0, 1.0);
-    orien.normalize();
-    control.orientation = tf2::toMsg(orien);
-    control.name = "rotate_z";
-    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::ROTATE_AXIS;
-    int_marker.controls.push_back(control);
-    control.name = "move_z";
-    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
-    int_marker.controls.push_back(control);
 
-    orien = tf2::Quaternion(0.0, 0.0, 1.0, 1.0);
-    orien.normalize();
-    control.orientation = tf2::toMsg(orien);
-    control.name = "rotate_y";
-    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::ROTATE_AXIS;
-    int_marker.controls.push_back(control);
-    control.name = "move_y";
-    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
-    int_marker.controls.push_back(control);
-  }
+  control.name = "move_z";
+  control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
+  int_marker.controls.push_back(control);
+
+
+  control.name = "move_y";
+  control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
+  int_marker.controls.push_back(control);
+
 
   server_->insert(int_marker);
   if (frame_name == "gripper_thumb_finger_tip_link") {
