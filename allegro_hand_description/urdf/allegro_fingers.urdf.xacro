@@ -61,7 +61,7 @@
             <parent link="${parent}"/>
             <child link="${name}_finger_${finger_num}_rotatory_link"/>
             <xacro:insert_block name="origin"/>
-            <axis xyz="0 0 ${reflect}"/>
+            <axis xyz="0 0 1"/>
             <limit effort="15" velocity="7"
                    lower="${-0.57 + joint_safety_margin}"
                    upper="${0.57 - joint_safety_margin}"/>
