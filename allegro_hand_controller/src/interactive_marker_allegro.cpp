@@ -401,20 +401,28 @@ BasicControlsNode::make6DofMarker(
   visualization_msgs::msg::InteractiveMarkerControl control;
 
 
-  control.name = "move_x";
-  control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
-  int_marker.controls.push_back(control);
+  if (show_6dof) {
+    tf2::Quaternion orien(1.0, 0.0, 0.0, 1.0);
+    orien.normalize();
+    control.orientation = tf2::toMsg(orien);
+    control.name = "move_x";
+    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
+    int_marker.controls.push_back(control);
 
+    orien = tf2::Quaternion(0.0, 1.0, 0.0, 1.0);
+    orien.normalize();
+    control.orientation = tf2::toMsg(orien);
+    control.name = "move_z";
+    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
+    int_marker.controls.push_back(control);
 
-  control.name = "move_z";
-  control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
-  int_marker.controls.push_back(control);
-
-
-  control.name = "move_y";
-  control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
-  int_marker.controls.push_back(control);
-
+    orien = tf2::Quaternion(0.0, 0.0, 1.0, 1.0);
+    orien.normalize();
+    control.orientation = tf2::toMsg(orien);
+    control.name = "move_y";
+    control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::MOVE_AXIS;
+    int_marker.controls.push_back(control);
+  }
 
   server_->insert(int_marker);
   if (frame_name == "gripper_thumb_finger_tip_link") {
@@ -455,12 +463,13 @@ BasicControlsNode::makeButtonMarker(const tf2::Vector3 & position)
   int_marker.scale = 0.1;
 
   int_marker.name = "button";
-  int_marker.description = "Button Send Commaand ";
+  int_marker.description = "Button_Send_Command";
 
   visualization_msgs::msg::InteractiveMarkerControl control;
 
   control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::BUTTON;
   control.name = "button_control";
+
 
   visualization_msgs::msg::Marker marker = makeBox(int_marker);
   control.markers.push_back(marker);

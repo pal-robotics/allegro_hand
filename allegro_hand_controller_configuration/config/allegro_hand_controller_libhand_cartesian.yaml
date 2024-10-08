@@ -33,22 +33,22 @@ allegro_controller:
 
     gains:
 
-      gripper_thumb_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_thumb_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_thumb_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_thumb_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_thumb_rotatory_joint: {p: 100.0, i: 0.0, d: 0.1}
+      gripper_thumb_flexor_1_joint: {p: 140.0, i: 0.0, d: 0.2}
+      gripper_thumb_flexor_2_joint: {p: 165.0, i: 0.0, d: 0.1}
+      gripper_thumb_flexor_3_joint: {p: 170.0, i: 0.0, d: 0.1}
 
-      gripper_finger_1_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_1_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_1_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_1_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_1_rotatory_joint: {p: 120.0, i: 0.0, d: 0.1}
+      gripper_finger_1_flexor_1_joint: {p: 100.0, i: 0.0, d: 0.1}
+      gripper_finger_1_flexor_2_joint: {p: 150.0, i: 0.0, d: 0.1}
+      gripper_finger_1_flexor_3_joint: {p: 200.0, i: 0.0, d: 0.1}
 
-      gripper_finger_2_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_2_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_2_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_2_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_2_rotatory_joint: {p: 120.0, i: 0.0, d: 0.1}
+      gripper_finger_2_flexor_1_joint: {p: 100.0, i: 0.0, d: 0.1}
+      gripper_finger_2_flexor_2_joint: {p: 150.0, i: 0.0, d: 0.1}
+      gripper_finger_2_flexor_3_joint: {p: 200.0, i: 0.0, d: 0.1}
 
-      gripper_finger_3_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_3_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_3_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
-      gripper_finger_3_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_3_rotatory_joint: {p: 120.0, i: 0.0, d: 0.1}
+      gripper_finger_3_flexor_1_joint: {p: 100.0, i: 0.0, d: 0.1}
+      gripper_finger_3_flexor_2_joint: {p: 150.0, i: 0.0, d: 0.1}
+      gripper_finger_3_flexor_3_joint: {p: 200.0, i: 0.0, d: 0.1}
