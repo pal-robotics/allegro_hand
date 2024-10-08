@@ -1,6 +1,6 @@
 allegro_controller:
   ros__parameters:
-    type: allegro_hand_controller/AllegroHandController
+    type: allegro_hand_controller/AllegroHandControllerCartesian
     joints: 
 
     - gripper_finger_1_rotatory_joint
@@ -33,22 +33,22 @@ allegro_controller:
 
     gains:
 
-      gripper_thumb_rotatory_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_thumb_flexor_1_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_thumb_flexor_2_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_thumb_flexor_3_joint: {p: 200.0, i: 0.0, d: 0.0}
+      gripper_thumb_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_thumb_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_thumb_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_thumb_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
 
-      gripper_finger_1_rotatory_joint: {p: 50.0, i: 0.0, d: 0.0}
-      gripper_finger_1_flexor_1_joint: {p: 50.0, i: 0.0, d: 0.0}
-      gripper_finger_1_flexor_2_joint: {p: 50.0, i: 0.0, d: 0.0}
-      gripper_finger_1_flexor_3_joint: {p: 50.0, i: 0.0, d: 0.0}
+      gripper_finger_1_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_1_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_1_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_1_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
 
-      gripper_finger_2_rotatory_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_finger_2_flexor_1_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_finger_2_flexor_2_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_finger_2_flexor_3_joint: {p: 200.0, i: 0.0, d: 0.0}
+      gripper_finger_2_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_2_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_2_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_2_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
 
-      gripper_finger_3_rotatory_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_finger_3_flexor_1_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_finger_3_flexor_2_joint: {p: 200.0, i: 0.0, d: 0.0}
-      gripper_finger_3_flexor_3_joint: {p: 200.0, i: 0.0, d: 0.0}
+      gripper_finger_3_rotatory_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_3_flexor_1_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_3_flexor_2_joint: {p: 0.0, i: 0.0, d: 0.0}
+      gripper_finger_3_flexor_3_joint: {p: 0.0, i: 0.0, d: 0.0}
