@@ -273,6 +273,25 @@ BasicControlsNode::processFeedbackThumb(
     desired_position_thumb_[0] = feedback->pose.position.x;
     desired_position_thumb_[1] = feedback->pose.position.y;
     desired_position_thumb_[2] = feedback->pose.position.z;
+
+    if (desired_position_thumb_[0] > 0.09) {
+      desired_position_thumb_[0] = 0.09;
+    } else if (desired_position_thumb_[0] < 0.0) {
+      desired_position_thumb_[0] = 0.0;
+    }
+
+    if (desired_position_thumb_[1] > -0.075) {
+      desired_position_thumb_[1] = -0.075;
+    } else if (desired_position_thumb_[1] < -0.15) {
+      desired_position_thumb_[1] = -0.15;
+    }
+
+    if (desired_position_thumb_[2] > 0.01) {
+      desired_position_thumb_[2] = 0.01;
+    } else if (desired_position_thumb_[2] < -0.07) {
+      desired_position_thumb_[2] = -0.07;
+    }
+
   }
 
   server_->applyChanges();
@@ -287,6 +306,24 @@ BasicControlsNode::processFeedbackFinger1(
     desired_position_finger_1_[0] = feedback->pose.position.x;
     desired_position_finger_1_[1] = feedback->pose.position.y;
     desired_position_finger_1_[2] = feedback->pose.position.z;
+
+    if (desired_position_finger_1_[0] > 0.117) {
+      desired_position_finger_1_[0] = 0.117;
+    } else if (desired_position_finger_1_[0] < -0.005) {
+      desired_position_finger_1_[0] = -0.005;
+    }
+
+    if (desired_position_finger_1_[1] > 0.0) {
+      desired_position_finger_1_[1] = 0.0;
+    } else if (desired_position_finger_1_[1] < -0.1) {
+      desired_position_finger_1_[1] = -0.1;
+    }
+
+    if (desired_position_finger_1_[2] > 0.13) {
+      desired_position_finger_1_[2] = 0.13;
+    } else if (desired_position_finger_1_[2] < -0.04) {
+      desired_position_finger_1_[2] = -0.04;
+    }
   }
 
   server_->applyChanges();
@@ -301,6 +338,26 @@ BasicControlsNode::processFeedbackFinger2(
     desired_position_finger_2_[0] = feedback->pose.position.x;
     desired_position_finger_2_[1] = feedback->pose.position.y;
     desired_position_finger_2_[2] = feedback->pose.position.z;
+
+
+    if (desired_position_finger_2_[0] > 0.117) {
+      desired_position_finger_2_[0] = 0.117;
+    } else if (desired_position_finger_2_[0] < -0.005) {
+      desired_position_finger_2_[0] = -0.005;
+    }
+
+    if (desired_position_finger_2_[1] > 0.02) {
+      desired_position_finger_2_[1] = 0.02;
+    } else if (desired_position_finger_2_[1] < -0.02) {
+      desired_position_finger_2_[1] = -0.02;
+    }
+
+    if (desired_position_finger_2_[2] > 0.13) {
+      desired_position_finger_2_[2] = 0.13;
+    } else if (desired_position_finger_2_[2] < -0.04) {
+      desired_position_finger_2_[2] = -0.04;
+    }
+
   }
 
   server_->applyChanges();
@@ -316,6 +373,26 @@ BasicControlsNode::processFeedbackFinger3(
     desired_position_finger_3_[0] = feedback->pose.position.x;
     desired_position_finger_3_[1] = feedback->pose.position.y;
     desired_position_finger_3_[2] = feedback->pose.position.z;
+
+
+    if (desired_position_finger_3_[0] > 0.117) {
+      desired_position_finger_3_[0] = 0.117;
+    } else if (desired_position_finger_3_[0] < -0.005) {
+      desired_position_finger_3_[0] = -0.005;
+    }
+
+    if (desired_position_finger_3_[1] > 0.09) {
+      desired_position_finger_3_[1] = 0.09;
+    } else if (desired_position_finger_3_[1] < 0.03) {
+      desired_position_finger_3_[1] = 0.03;
+    }
+
+    if (desired_position_finger_3_[2] > 0.13) {
+      desired_position_finger_3_[2] = 0.13;
+    } else if (desired_position_finger_3_[2] < -0.04) {
+      desired_position_finger_3_[2] = -0.04;
+    }
+
   }
 
   server_->applyChanges();

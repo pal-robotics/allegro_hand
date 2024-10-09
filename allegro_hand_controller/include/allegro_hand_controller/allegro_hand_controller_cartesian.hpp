@@ -112,6 +112,7 @@ protected:
   KDL::Chain chain3_;
 
   bool first_pos = false;
+  bool cmd_received = false;
   KDL::Chain chain4_;
 
   allegro_hand_controller_parameters::Params params_;

@@ -15,6 +15,10 @@ ament_auto_add_executable(allegro_hand_publisher
   src/allegro_hand_publisher.cpp
 )
 
+ament_auto_add_executable(grasp_demo
+  src/allegro_hand_publisher_cartesian.cpp
+)
+
 ament_auto_add_executable(allegro_hand_interactive_marker
   src/interactive_marker_allegro.cpp
 )
@@ -47,4 +51,4 @@ install(TARGETS
 )
 pluginlib_export_plugin_description_file(controller_interface allegro_hand_controller.xml)
 
-ament_auto_package()
+ament_auto_package(INSTALL_TO_SHARE test config)
