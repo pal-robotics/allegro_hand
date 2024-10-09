@@ -19,9 +19,18 @@ ament_auto_add_executable(grasp_demo
   src/allegro_hand_publisher_cartesian.cpp
 )
 
+ament_auto_add_executable(grasp_demo_joint
+  src/allegro_hand_publisher_joint.cpp
+)
+
 ament_auto_add_executable(allegro_hand_interactive_marker
   src/interactive_marker_allegro.cpp
 )
+
+ament_auto_add_executable(xela_vector
+  src/xela_vector.cpp
+)
+
 
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
