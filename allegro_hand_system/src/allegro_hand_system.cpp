@@ -88,6 +88,7 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
   if (side != info.hardware_parameters.end()) {
     side_ = side->second;
   }
+  joint_prefix_ += side_ + "_";
 
   /// @note this allows for mock injection when testing
   if (!driver_) {
