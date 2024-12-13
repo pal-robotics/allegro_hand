@@ -44,7 +44,7 @@ constexpr auto kCanDeviceName = "can_device";
 constexpr auto kSideName = "side";
 
 constexpr auto kCanDevice = "can0";
-constexpr auto kSide = "right";
+constexpr auto kSide = "";
 
 static const std::vector<std::string> kFingers = {"finger_1", "finger_2", "finger_3", "thumb"};
 static const std::vector<std::string> kJoints = {"rotatory", "flexor_1", "flexor_2", "flexor_3"};
@@ -88,8 +88,9 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
   if (side != info.hardware_parameters.end()) {
     side_ = side->second;
   }
-  joint_prefix_ += side_ + "_";
-
+  if (!side_.empty()) {
+    joint_prefix_ += side_ + "_";
+  }
   /// @note this allows for mock injection when testing
   if (!driver_) {
     auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
