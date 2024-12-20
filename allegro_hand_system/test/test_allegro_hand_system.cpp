@@ -160,6 +160,7 @@ void AllegroHandSystemTest::test_on_configure()
   EXPECT_CALL(*diagnostics_mock_, set_hardware_id("left hand")).Times(1);
 
   ASSERT_EQ(system_->on_configure(State()), CallbackReturn::FAILURE);
+  system_->side_ = "right";
   ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
 
   system_->can_device_ = "can1";
