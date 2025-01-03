@@ -24,6 +24,7 @@
 namespace rclcpp
 {
 class Logger;
+class Clock;
 }  // namespace rclcpp
 
 namespace allegro_hand_driver
@@ -47,7 +48,7 @@ public:
 class CanSocket : public CanSocketInterface
 {
 public:
-  explicit CanSocket(std::shared_ptr<rclcpp::Logger> logger);
+  CanSocket(std::shared_ptr<rclcpp::Logger> logger, std::shared_ptr<rclcpp::Clock> clock);
   ~CanSocket() override;
 
   bool can_open(const std::string & name) override;
@@ -58,6 +59,7 @@ public:
 
 private:
   std::shared_ptr<rclcpp::Logger> logger_;
+  std::shared_ptr<rclcpp::Clock> clock_;
 
   int can_socket_;
 };

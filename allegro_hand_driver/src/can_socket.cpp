@@ -27,6 +27,7 @@
 #include <sstream>
 #include <string>
 
+#include "rclcpp/clock.hpp"
 #include "rclcpp/logger.hpp"
 #include "rclcpp/logging.hpp"
 
@@ -43,8 +44,8 @@ std::string CanSocketInterface::to_string(const can_frame & frame)
   return ss.str();
 }
 
-CanSocket::CanSocket(std::shared_ptr<rclcpp::Logger> logger)
-: CanSocketInterface(), logger_(logger), can_socket_(0)
+CanSocket::CanSocket(std::shared_ptr<rclcpp::Logger> logger, std::shared_ptr<rclcpp::Clock> clock)
+: CanSocketInterface(), logger_(logger), clock_(clock), can_socket_(0)
 {
 }
 
@@ -120,7 +121,9 @@ bool CanSocket::write_frame(can_frame & frame)
 {
   if (write(can_socket_, &frame, sizeof(frame)) == -1) {
     // report all errors except ENOBUFS
-    if (errno != ENOBUFS) {
+    if (errno == EAGAIN) {
+      RCLCPP_ERROR_THROTTLE(*logger_, *clock_, 10000, "Write error: %s", strerror(errno));
+    } else if (errno != ENOBUFS) {
       RCLCPP_ERROR(*logger_, "Write error: %s", strerror(errno));
     }
     return false;
