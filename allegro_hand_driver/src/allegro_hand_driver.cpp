@@ -98,7 +98,7 @@ bool AllegroHandDriver::configure()
 {
   /// @note this allows for mock injection when testing
   if (!io_) {
-    io_ = std::make_shared<CanSocket>(logger_);
+    io_ = std::make_shared<CanSocket>(logger_, clock_);
   }
 
   /// @note this allows for mock injection when testing
