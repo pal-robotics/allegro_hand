@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.3.0 (2025-01-16)
+------------------
 * Fix deprecated headers
 * Contributors: Noel Jimenez
 

@@ -1,6 +1,6 @@
 <package format="3">
   <name>allegro_hand_diagnostics</name>
-  <version>1.2.0</version>
+  <version>1.3.0</version>
   <description>Diagnostics for the Allegro hand</description>
 
   <author email="jordan.palacios@pal-robotics.com">Jordan Palacios</author>

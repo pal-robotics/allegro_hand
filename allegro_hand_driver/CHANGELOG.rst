@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_driver
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.3.0 (2025-01-16)
+------------------
 * Manage different error
 * Contributors: Aina
 

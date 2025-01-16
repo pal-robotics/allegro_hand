@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_system
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.3.0 (2025-01-16)
+------------------
 * Specify right hand in test
 * Add condition to fix when no side
 * Add suffix side on joint_prefix

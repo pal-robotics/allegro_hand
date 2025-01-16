@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.3.0 (2025-01-16)
+------------------
 * Set update_rate for joint_state_broadcaster
 * Contributors: Noel Jimenez
 

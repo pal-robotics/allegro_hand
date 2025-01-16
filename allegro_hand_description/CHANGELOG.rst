@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.3.0 (2025-01-16)
+------------------
 * Fixing rotatory joint
 * Contributors: vivianamorlando
 
