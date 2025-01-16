@@ -23,8 +23,8 @@
 
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
-#include "realtime_tools/realtime_publisher.h"
-#include "realtime_tools/thread_priority.hpp"
+#include "realtime_tools/realtime_publisher.hpp"
+#include "realtime_tools/realtime_helpers.hpp"
 
 #include "rclcpp/clock.hpp"
 #include "rclcpp/logger.hpp"

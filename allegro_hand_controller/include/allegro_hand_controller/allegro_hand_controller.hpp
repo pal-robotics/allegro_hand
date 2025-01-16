@@ -25,7 +25,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include <rcl_interfaces/msg/parameter_event.hpp>
-#include "realtime_tools/realtime_buffer.h"
+#include "realtime_tools/realtime_buffer.hpp"
 #include "std_msgs/msg/detail/float64_multi_array__struct.hpp"
 #include "allegro_bhand/BHand.h"
 #include "sensor_msgs/msg/joint_state.hpp"
