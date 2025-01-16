@@ -25,7 +25,7 @@
 
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 
-#include "realtime_tools/realtime_publisher.h"
+#include "realtime_tools/realtime_publisher.hpp"
 
 #include "sensor_msgs/msg/joint_state.hpp"
 
