@@ -2,6 +2,9 @@
 Changelog for package allegro_hand
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.2.0 (2024-10-07)
 ------------------
 * Update changelogs

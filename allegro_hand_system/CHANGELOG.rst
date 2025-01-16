@@ -2,6 +2,13 @@
 Changelog for package allegro_hand_system
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Specify right hand in test
+* Add condition to fix when no side
+* Add suffix side on joint_prefix
+* Contributors: Aina
+
 1.2.0 (2024-10-07)
 ------------------
 * Update changelogs
