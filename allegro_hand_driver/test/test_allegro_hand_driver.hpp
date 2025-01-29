@@ -69,6 +69,7 @@ public:
   void test_is_ready();
 
   void test_hand_position_status();
+  void test_hand_temperature_states();
   void test_hand_torque_commands();
   void test_hand_position_commands();
 
@@ -81,6 +82,7 @@ public:
   void test_process_information_unsupported_version();
   void test_process_serial_number();
   void test_process_finger_position();
+  void test_process_finger_temperature();
   void test_process_status();
 
   void test_update_information();

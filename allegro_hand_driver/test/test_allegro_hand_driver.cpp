@@ -69,6 +69,9 @@ public:
   MOCK_METHOD(
     bool, parse_finger_position,
     (const can_frame &, double &, double &, double &, double &), (override));
+  MOCK_METHOD(
+    bool, parse_finger_temperature,
+    (const can_frame &, double &, double &, double &, double &), (override));
   MOCK_METHOD(bool, parse_status, (const can_frame &, uint8_t &), (override));
 };
 
@@ -154,6 +157,20 @@ void AllegroHandDriverTest::test_is_ready()
 void AllegroHandDriverTest::test_hand_position_status()
 {
   const auto states = driver_->hand_position_states();
+
+  ASSERT_EQ(states.size(), allegro_hand_driver::kNumFingers);
+  for (const auto & finger : states) {
+    ASSERT_EQ(finger.size(), allegro_hand_driver::kNumJoints);
+    for (const auto & joint : finger) {
+      // default value
+      ASSERT_TRUE(std::isnan(joint));
+    }
+  }
+}
+
+void AllegroHandDriverTest::test_hand_temperature_states()
+{
+  const auto states = driver_->hand_temperature_states();
 
   ASSERT_EQ(states.size(), allegro_hand_driver::kNumFingers);
   for (const auto & finger : states) {
@@ -405,6 +422,36 @@ void AllegroHandDriverTest::test_process_finger_position()
   ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint2], 2.0);
   ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint3], 3.0);
   ASSERT_EQ(position[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint4], 4.0);
+}
+
+void AllegroHandDriverTest::test_process_finger_temperature()
+{
+  can_frame frame{};
+
+  EXPECT_CALL(
+    *protocol_mock_,
+    parse_finger_temperature(_, _, _, _, _))
+  .Times(2).
+  WillOnce(Return(false)).
+  WillOnce(
+    DoAll(
+      SetArgReferee<1>(1.0),
+      SetArgReferee<2>(2.0),
+      SetArgReferee<3>(3.0),
+      SetArgReferee<4>(4.0),
+      Return(true)));
+
+  const auto & temperature = driver_->hand_temperature_states();
+
+  ASSERT_TRUE(std::isnan(temperature[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1]));
+  ASSERT_FALSE(driver_->process_finger_temperature(frame, allegro_hand_driver::kFinger1));
+  ASSERT_TRUE(std::isnan(temperature[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1]));
+
+  ASSERT_TRUE(driver_->process_finger_temperature(frame, allegro_hand_driver::kFinger1));
+  ASSERT_EQ(temperature[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint1], 1.0);
+  ASSERT_EQ(temperature[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint2], 2.0);
+  ASSERT_EQ(temperature[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint3], 3.0);
+  ASSERT_EQ(temperature[allegro_hand_driver::kFinger1][allegro_hand_driver::kJoint4], 4.0);
 }
 
 void AllegroHandDriverTest::test_process_status()
@@ -711,6 +758,11 @@ TEST_F(AllegroHandDriverTest, test_hand_position_status)
   test_hand_position_status();
 }
 
+TEST_F(AllegroHandDriverTest, test_hand_temperature_states)
+{
+  test_hand_temperature_states();
+}
+
 TEST_F(AllegroHandDriverTest, test_hand_torque_commands)
 {
   test_hand_torque_commands();
@@ -754,6 +806,11 @@ TEST_F(AllegroHandDriverTest, test_process_serial_number)
 TEST_F(AllegroHandDriverTest, test_process_finger_position)
 {
   test_process_finger_position();
+}
+
+TEST_F(AllegroHandDriverTest, test_process_finger_temperature)
+{
+  test_process_finger_temperature();
 }
 
 TEST_F(AllegroHandDriverTest, test_process_status)

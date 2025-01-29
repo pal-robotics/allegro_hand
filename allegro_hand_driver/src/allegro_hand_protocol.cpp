@@ -208,6 +208,24 @@ bool AllegroHandProtocol::parse_finger_position(
   return true;
 }
 
+bool AllegroHandProtocol::parse_finger_temperature(
+  const can_frame & frame, double & joint1, double & joint2, double & joint3, double & joint4)
+{
+  const auto message_id = frame.can_id & kMessageIdMask;
+  if (message_id < kTemperatureFinger1 || message_id > kTemperatureFinger4 ||
+    frame.len != kTemperatureLength)
+  {
+    return false;
+  }
+
+  joint1 = static_cast<int8_t>(frame.data[0]);
+  joint2 = static_cast<int8_t>(frame.data[1]);
+  joint3 = static_cast<int8_t>(frame.data[2]);
+  joint4 = static_cast<int8_t>(frame.data[3]);
+
+  return true;
+}
+
 bool AllegroHandProtocol::parse_status(const can_frame & frame, uint8_t & status)
 {
   const auto message_id = frame.can_id & kMessageIdMask;
