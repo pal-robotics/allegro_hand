@@ -130,7 +130,7 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
   // callback to set desire joint position
   joint_cmd_sub_ =
     get_node()->create_subscription<sensor_msgs::msg::JointState>(
-    "allegroHand/joint_cmd", 1,
+    "allegro_" + params_.which_hand + "_hand/joint_cmd", 1,
     std::bind(&AllegroHandController::setJointCallback, this, _1));
   return controller_interface::CallbackReturn::SUCCESS;
 }
