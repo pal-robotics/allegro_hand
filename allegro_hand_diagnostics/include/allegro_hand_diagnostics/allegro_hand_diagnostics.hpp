@@ -39,6 +39,8 @@ struct Diagnostics
   std::string firmware_version_;
   std::string hand_side_;
   uint8_t temperature_;
+
+  allegro_hand_driver::AllegroHandDriverInterface::HandStatus temperature_states_;
 };
 
 class AllegroHandDiagnosticsInterface
@@ -96,6 +98,7 @@ protected:
 
   void produce_heartbeat(diagnostic_updater::DiagnosticStatusWrapper & diags);
   void produce_information(diagnostic_updater::DiagnosticStatusWrapper & diags);
+  void produce_temperatures(diagnostic_updater::DiagnosticStatusWrapper & diags);
 
 protected:
   std::shared_ptr<rclcpp::node_interfaces::NodeBaseInterface> base_interface_;

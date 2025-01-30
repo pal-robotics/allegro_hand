@@ -15,6 +15,7 @@
 #include "allegro_hand_diagnostics/allegro_hand_diagnostics.hpp"
 
 #include <mutex>
+#include <sstream>
 #include <string>
 
 #include "diagnostic_updater/diagnostic_status_wrapper.hpp"
@@ -88,6 +89,7 @@ void AllegroHandDiagnostics::produce_diagnostics(
 {
   produce_information(diags);
   produce_heartbeat(diags);
+  produce_temperatures(diags);
 }
 
 void AllegroHandDiagnostics::produce_heartbeat(
@@ -123,6 +125,30 @@ void AllegroHandDiagnostics::produce_information(
   diags.add("Firmware version", diagnostics_.firmware_version_);
   diags.add("Hand side", diagnostics_.hand_side_);
   diags.add("Temperature", std::to_string(diagnostics_.temperature_) + " ºC");
+}
+
+void AllegroHandDiagnostics::produce_temperatures(
+  diagnostic_updater::DiagnosticStatusWrapper & diags)
+{
+  std::unique_lock lock(diagnostics_mutex_);
+
+  const auto & temperature_states = diagnostics_.temperature_states_;
+  const auto finger_temps = [&](unsigned int finger_index) -> std::string
+    {
+      std::stringstream ss;
+      ss << "[";
+      ss << temperature_states[finger_index][allegro_hand_driver::kJoint1] << ", ";
+      ss << temperature_states[finger_index][allegro_hand_driver::kJoint2] << ", ";
+      ss << temperature_states[finger_index][allegro_hand_driver::kJoint3] << ", ";
+      ss << temperature_states[finger_index][allegro_hand_driver::kJoint4];
+      ss << "]";
+      return ss.str();
+    };
+
+  diags.add("Thumb temperatures", finger_temps(allegro_hand_driver::kFingerThumb));
+  diags.add("Index temperatures", finger_temps(allegro_hand_driver::kFingerIndex));
+  diags.add("Middle temperatures", finger_temps(allegro_hand_driver::kFingerMiddle));
+  diags.add("Ring temperatures", finger_temps(allegro_hand_driver::kFingerRing));
 }
 
 }  // namespace allegro_hand_diagnostics

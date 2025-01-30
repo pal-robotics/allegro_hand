@@ -269,6 +269,8 @@ void AllegroHandSystemTest::test_read()
 
   const auto kHeartbeat = allegro_hand_driver::clock::now();
 
+  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+
   EXPECT_CALL(*driver_mock_, update()).Times(1);
 
   EXPECT_CALL(*driver_mock_, heartbeat()).Times(1).WillOnce(Return(kHeartbeat));
@@ -276,6 +278,8 @@ void AllegroHandSystemTest::test_read()
   EXPECT_CALL(*driver_mock_, firmware_version()).Times(1).WillRepeatedly(Return("3.4"));
   EXPECT_CALL(*driver_mock_, hand_side()).Times(1).WillRepeatedly(Return("left"));
   EXPECT_CALL(*driver_mock_, temperature()).Times(1).WillRepeatedly(Return(42));
+  EXPECT_CALL(*driver_mock_, hand_temperature_states())
+  .Times(1).WillRepeatedly(ReturnRef(hand_status));
 
   EXPECT_CALL(*diagnostics_mock_, update_diagnostics(_)).Times(1);
 

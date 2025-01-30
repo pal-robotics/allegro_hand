@@ -164,6 +164,8 @@ void AllegroHandNodeTest::test_on_activate()
 {
   const auto kHeartbeat = allegro_hand_driver::clock::now();
 
+  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+
   EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(1));
 
   EXPECT_CALL(*driver_mock_, heartbeat()).Times(AtLeast(1)).WillRepeatedly(Return(kHeartbeat));
@@ -171,6 +173,8 @@ void AllegroHandNodeTest::test_on_activate()
   EXPECT_CALL(*driver_mock_, firmware_version()).Times(AtLeast(1)).WillRepeatedly(Return("3.4"));
   EXPECT_CALL(*driver_mock_, hand_side()).Times(AtLeast(1)).WillRepeatedly(Return("left"));
   EXPECT_CALL(*driver_mock_, temperature()).Times(AtLeast(1)).WillRepeatedly(Return(42));
+  EXPECT_CALL(*driver_mock_, hand_temperature_states())
+  .Times(AtLeast(1)).WillRepeatedly(ReturnRef(hand_status));
 
   EXPECT_CALL(*diagnostics_mock_, start()).Times(1);
 
@@ -217,6 +221,8 @@ void AllegroHandNodeTest::test_joint_states()
 {
   const auto kHeartbeat = allegro_hand_driver::clock::now();
 
+  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
   EXPECT_CALL(*driver_mock_, configure()).Times(1).WillOnce(Return(true));
   EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(1));
@@ -226,14 +232,14 @@ void AllegroHandNodeTest::test_joint_states()
   EXPECT_CALL(*driver_mock_, firmware_version()).Times(AtLeast(1)).WillRepeatedly(Return("3.4"));
   EXPECT_CALL(*driver_mock_, hand_side()).Times(AtLeast(1)).WillRepeatedly(Return("left"));
   EXPECT_CALL(*driver_mock_, temperature()).Times(AtLeast(1)).WillRepeatedly(Return(42));
+  EXPECT_CALL(*driver_mock_, hand_temperature_states())
+  .Times(AtLeast(1)).WillRepeatedly(ReturnRef(hand_status));
 
   EXPECT_CALL(*diagnostics_mock_, set_hardware_id(_)).Times(1);
 
   EXPECT_CALL(*diagnostics_mock_, start()).Times(1);
 
   EXPECT_CALL(*diagnostics_mock_, update_diagnostics(_)).Times(AtLeast(1));
-
-  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
 
   // fill the finger position states
   for (auto finger_idx = 0u; finger_idx < allegro_hand_driver::kNumFingers; ++finger_idx) {
@@ -281,6 +287,9 @@ void AllegroHandNodeTest::test_joint_commands()
 {
   const auto kHeartbeat = allegro_hand_driver::clock::now();
 
+  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+  allegro_hand_driver::AllegroHandDriver::HandCommands hand_commands;
+
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
   EXPECT_CALL(*driver_mock_, configure()).Times(1).WillOnce(Return(true));
   EXPECT_CALL(*driver_mock_, update()).Times(AtLeast(1));
@@ -290,15 +299,14 @@ void AllegroHandNodeTest::test_joint_commands()
   EXPECT_CALL(*driver_mock_, firmware_version()).Times(AtLeast(1)).WillRepeatedly(Return("3.4"));
   EXPECT_CALL(*driver_mock_, hand_side()).Times(AtLeast(1)).WillRepeatedly(Return("left"));
   EXPECT_CALL(*driver_mock_, temperature()).Times(AtLeast(1)).WillRepeatedly(Return(42));
+  EXPECT_CALL(*driver_mock_, hand_temperature_states())
+  .Times(AtLeast(1)).WillRepeatedly(ReturnRef(hand_status));
 
   EXPECT_CALL(*diagnostics_mock_, set_hardware_id(_)).Times(1);
 
   EXPECT_CALL(*diagnostics_mock_, start()).Times(1);
 
   EXPECT_CALL(*diagnostics_mock_, update_diagnostics(_)).Times(AtLeast(1));
-
-  allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
-  allegro_hand_driver::AllegroHandDriver::HandCommands hand_commands;
 
   EXPECT_CALL(*driver_mock_, hand_position_states())
   .Times(AtLeast(1)).WillRepeatedly(ReturnRef(hand_status));

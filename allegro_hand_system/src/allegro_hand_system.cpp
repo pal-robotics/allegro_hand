@@ -230,6 +230,7 @@ hardware_interface::return_type AllegroHandSystem::read(
   diagnostics_data_.firmware_version_ = driver_->firmware_version();
   diagnostics_data_.hand_side_ = driver_->hand_side();
   diagnostics_data_.temperature_ = driver_->temperature();
+  diagnostics_data_.temperature_states_ = driver_->hand_temperature_states();
 
   diagnostics_->update_diagnostics(diagnostics_data_);
 
