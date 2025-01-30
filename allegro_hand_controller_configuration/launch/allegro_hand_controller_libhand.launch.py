@@ -55,7 +55,7 @@ def setup_controller_configuration(context: LaunchContext):
     else:
         which_hand = "right"
 
-    controller_name = "allegro_controller"
+    controller_name = f"gripper_{which_hand}_controller"
     remappings = {"WHICH_HAND": which_hand}
     param_file = os.path.join(
         get_package_share_directory('allegro_hand_controller_configuration'),
