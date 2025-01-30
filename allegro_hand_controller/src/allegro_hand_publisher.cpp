@@ -26,7 +26,7 @@ public:
   : Node("allegro_hand_publisher")
   {
     publisher_ = this->create_publisher<sensor_msgs::msg::JointState>(
-      "allegroHand/joint_cmd",
+      "allegro_left_hand/joint_cmd",
       10);
     timer_ = this->create_wall_timer(
       std::chrono::milliseconds(1000),
@@ -41,14 +41,14 @@ private:
 
     // Define joint names
     message.name = {
-      "gripper_thumb_rotatory_joint", "gripper_thumb_flexor_1_joint",
-      "gripper_thumb_flexor_2_joint", "gripper_thumb_flexor_3_joint",
-      "gripper_finger_1_rotatory_joint", "gripper_finger_1_flexor_1_joint",
-      "gripper_finger_1_flexor_2_joint", "gripper_finger_1_flexor_3_joint",
-      "gripper_finger_2_rotatory_joint", "gripper_finger_2_flexor_1_joint",
-      "gripper_finger_2_flexor_2_joint", "gripper_finger_2_flexor_3_joint",
-      "gripper_finger_3_rotatory_joint", "gripper_finger_3_flexor_1_joint",
-      "gripper_finger_3_flexor_2_joint", "gripper_finger_3_flexor_3_joint"
+      "gripper_left_thumb_rotatory_joint", "gripper_left_thumb_flexor_1_joint",
+      "gripper_left_thumb_flexor_2_joint", "gripper_left_thumb_flexor_3_joint",
+      "gripper_left_finger_1_rotatory_joint", "gripper_left_finger_1_flexor_1_joint",
+      "gripper_left_finger_1_flexor_2_joint", "gripper_left_finger_1_flexor_3_joint",
+      "gripper_left_finger_2_rotatory_joint", "gripper_left_finger_2_flexor_1_joint",
+      "gripper_left_finger_2_flexor_2_joint", "gripper_left_finger_2_flexor_3_joint",
+      "gripper_left_finger_3_rotatory_joint", "gripper_left_finger_3_flexor_1_joint",
+      "gripper_left_finger_3_flexor_2_joint", "gripper_left_finger_3_flexor_3_joint"
     };
 
     // Generate 10 different trajectories
