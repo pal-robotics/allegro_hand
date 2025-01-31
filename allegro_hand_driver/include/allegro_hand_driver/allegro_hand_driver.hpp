@@ -80,6 +80,7 @@ public:
   virtual bool is_fault() const = 0;
 
   virtual const HandStatus & hand_position_states() const = 0;
+  virtual const HandStatus & hand_temperature_states() const = 0;
 
   virtual HandCommands & hand_torque_commands() = 0;
   virtual HandCommands & hand_position_commands() = 0;
@@ -120,6 +121,7 @@ public:
   bool is_fault() const override;
 
   const HandStatus & hand_position_states() const override;
+  const HandStatus & hand_temperature_states() const override;
 
   HandCommands & hand_torque_commands() override;
   HandCommands & hand_position_commands() override;
@@ -133,6 +135,7 @@ protected:
   bool process_information(const can_frame & frame);
   bool process_serial_number(const can_frame & frame);
   bool process_finger_position(const can_frame & frame, unsigned int finger_index);
+  bool process_finger_temperature(const can_frame & frame, unsigned int finger_index);
   bool process_status(const can_frame & frame);
 
   void update_information();
@@ -179,6 +182,7 @@ protected:
   std::string serial_number_;
 
   HandStatus hand_position_status_;
+  HandStatus hand_temperature_status_;
   HandCommands hand_torque_commands_;
   HandCommands hand_position_commands_;
 

@@ -158,6 +158,10 @@ public:
     const can_frame & frame, double & joint1, double & joint2, double & joint3,
     double & joint4) = 0;
 
+  virtual bool parse_finger_temperature(
+    const can_frame & frame, double & joint1, double & joint2, double & joint3,
+    double & joint4) = 0;
+
   virtual bool parse_status(const can_frame & frame, uint8_t & status) = 0;
 };
 
@@ -197,6 +201,10 @@ public:
   bool parse_serial_number(const can_frame & frame, std::string & serial_number) override;
 
   bool parse_finger_position(
+    const can_frame & frame, double & joint1, double & joint2, double & joint3,
+    double & joint4) override;
+
+  bool parse_finger_temperature(
     const can_frame & frame, double & joint1, double & joint2, double & joint3,
     double & joint4) override;
 

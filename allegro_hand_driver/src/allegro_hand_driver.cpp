@@ -59,6 +59,7 @@ AllegroHandDriver::AllegroHandDriver(
   is_fault_(std::nullopt),
   serial_number_(""),
   hand_position_status_(),
+  hand_temperature_status_(),
   hand_torque_commands_(),
   hand_position_commands_(),
   servo_command_(auto_servo_on),
@@ -207,6 +208,11 @@ const AllegroHandDriver::HandStatus & AllegroHandDriver::hand_position_states() 
   return hand_position_status_;
 }
 
+const AllegroHandDriverInterface::HandStatus & AllegroHandDriver::hand_temperature_states() const
+{
+  return hand_temperature_status_;
+}
+
 AllegroHandDriver::HandCommands & AllegroHandDriver::hand_torque_commands()
 {
   return hand_torque_commands_;
@@ -219,7 +225,7 @@ AllegroHandDriver::HandCommands & AllegroHandDriver::hand_position_commands()
 
 void AllegroHandDriver::init_joint_data()
 {
-  // invalidate all finger joints status
+  // invalidate all finger joints position status
   std::for_each(
     hand_position_status_.begin(), hand_position_status_.end(), [](auto & finger) {
       std::for_each(
@@ -228,7 +234,16 @@ void AllegroHandDriver::init_joint_data()
         });
     });
 
-  // invalidate all finger torque joints commands
+  // invalidate all finger joints temperature status
+  std::for_each(
+    hand_temperature_status_.begin(), hand_temperature_status_.end(), [](auto & finger) {
+      std::for_each(
+        finger.begin(), finger.end(), [](auto & joint) {
+          joint = kNaN;
+        });
+    });
+
+  // invalidate all finger torque joints torque commands
   std::for_each(
     hand_torque_commands_.begin(), hand_torque_commands_.end(), [](auto & finger) {
       std::for_each(
@@ -237,7 +252,7 @@ void AllegroHandDriver::init_joint_data()
         });
     });
 
-  // invalidate all finger position joints commands
+  // invalidate all finger position joints position commands
   /// @todo initialize to current position instead?
   std::for_each(
     hand_position_commands_.begin(), hand_position_commands_.end(), [](auto & finger) {
@@ -269,6 +284,18 @@ bool AllegroHandDriver::process_frame(const can_frame & frame)
 
     case kPositionFinger4:
       return process_finger_position(frame, kFinger4);
+
+    case kTemperatureFinger1:
+      return process_finger_temperature(frame, kFinger1);
+
+    case kTemperatureFinger2:
+      return process_finger_temperature(frame, kFinger2);
+
+    case kTemperatureFinger3:
+      return process_finger_temperature(frame, kFinger3);
+
+    case kTemperatureFinger4:
+      return process_finger_temperature(frame, kFinger4);
 
     case kStatus:
       return process_status(frame);
@@ -375,6 +402,28 @@ bool AllegroHandDriver::process_finger_position(const can_frame & frame, unsigne
   return true;
 }
 
+bool AllegroHandDriver::process_finger_temperature(
+  const can_frame & frame, unsigned int finger_index)
+{
+  if (!protocol_->parse_finger_temperature(
+      frame,
+      hand_temperature_status_[finger_index][kJoint1],
+      hand_temperature_status_[finger_index][kJoint2],
+      hand_temperature_status_[finger_index][kJoint3],
+      hand_temperature_status_[finger_index][kJoint4]))
+  {
+    RCLCPP_DEBUG(
+      *logger_, "Failed to parse finger temperature frame %s.",
+      io_->to_string(frame).c_str());
+    return false;
+  }
+
+  // assume the received frame was the result of a periodic read
+  periodic_data_set_ = true;
+
+  return true;
+}
+
 bool AllegroHandDriver::process_status(const can_frame & frame)
 {
   uint8_t status;
@@ -457,7 +506,7 @@ void AllegroHandDriver::request_periodic_read()
 {
   can_frame frame;
   /// @todo make these configurable
-  protocol_->create_periodic_read_request(frame, device_id_, 10, 0, 0, 0);
+  protocol_->create_periodic_read_request(frame, device_id_, 10, 0, 1000, 0);
   io_->write_frame(frame);
 }
 
