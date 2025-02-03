@@ -17,9 +17,11 @@
 
   <build_depend>allegro_hand_driver</build_depend>
   <build_depend>pluginlib</build_depend>
+  <build_depend>pal_statistics</build_depend>
 
   <exec_depend>allegro_hand_driver</exec_depend>
   <exec_depend>pluginlib</exec_depend>
+  <exec_depend>pal_statistics</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
