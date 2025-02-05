@@ -226,6 +226,7 @@ void AllegroHandSystemTest::test_on_deactivate()
 
   system_->side_ = "right";
   ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
+  EXPECT_CALL(*diagnostics_mock_, start()).Times(1u);
 
   system_->on_activate(State());
   EXPECT_CALL(*diagnostics_mock_, stop()).Times(1u);
@@ -310,7 +311,20 @@ void AllegroHandSystemTest::test_read()
   const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+  hardware_interface::HardwareInfo info;
 
+  info.name = "allegro_hand";
+
+  system_->on_init(info);
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
+  EXPECT_CALL(*driver_mock_, configure())
+  .Times(1)
+  .WillOnce(Return(true));
+
+  EXPECT_CALL(*diagnostics_mock_, set_hardware_id("top hand")).Times(1);
+
+  system_->side_ = "top";
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
   EXPECT_CALL(*driver_mock_, update()).Times(1);
 
   EXPECT_CALL(*driver_mock_, heartbeat()).Times(1).WillOnce(Return(kHeartbeat));
