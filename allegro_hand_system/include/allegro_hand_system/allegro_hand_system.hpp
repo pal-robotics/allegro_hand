@@ -74,12 +74,12 @@ protected:
   std::string can_device_;
   std::string side_;
   std::string joint_prefix_;
-  std::string statistics_topic;
 
   double velocity_placeholder_;
   double effort_placeholder_;
   std::shared_ptr<allegro_hand_diagnostics::AllegroHandDiagnosticsInterface> diagnostics_;
   allegro_hand_diagnostics::Diagnostics diagnostics_data_;
+  std::string statistics_topic_;
 
   std::atomic_bool do_run_;
   std::thread runner_thread_;
