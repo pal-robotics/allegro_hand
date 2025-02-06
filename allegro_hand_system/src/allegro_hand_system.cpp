@@ -62,6 +62,7 @@ AllegroHandSystem::AllegroHandSystem()
   diagnostics_(),
   diagnostics_data_(),
   statistics_topic_(),
+  node_name_(),
   do_run_(false),
   runner_thread_()
 {
@@ -78,8 +79,12 @@ AllegroHandSystem::~AllegroHandSystem()
 CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & info)
 {
   /// @note this allows for mock injection when testing
+  node_name_ = "allegro_hand";
+  if (!side_.empty()) {
+    node_name_ += "_" + side_;
+  }
   if (!node_) {
-    node_ = std::make_shared<rclcpp::Node>(info.name);
+    node_ = std::make_shared<rclcpp::Node>(node_name_ + "_system");
   }
   const auto can_device = info.hardware_parameters.find(kCanDeviceName);
   if (can_device != info.hardware_parameters.end()) {
@@ -120,28 +125,27 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
 
   diagnostics_->set_hardware_id(side_ + " hand");
 
-
-  statistics_topic_ = get_name() + side_ + "_statistics";
+  statistics_topic_ = node_name_ + "_statistics";
   REGISTER_VARIABLE(
     node_, statistics_topic_,
-    "allegro_hand_" + side_ + ".temperature", &diagnostics_data_.temperature_, nullptr);
+    node_name_ + ".temperature", &diagnostics_data_.temperature_, nullptr);
 
   for (size_t i = 0; i < allegro_hand_driver::kNumFingers; ++i) {
     REGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint1",
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint1",
       &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint1], nullptr);
     REGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint2",
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint2",
       &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint2], nullptr);
     REGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint3",
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint3",
       &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint3], nullptr);
     REGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint4",
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint4",
       &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint4], nullptr);
   }
   START_PUBLISH_THREAD(node_, statistics_topic_);
@@ -157,21 +161,21 @@ CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*s
   driver_.reset();
   diagnostics_.reset();
   UNREGISTER_VARIABLE(
-    node_, statistics_topic_, "allegro_hand_" + side_ + ".temperature");
+    node_, statistics_topic_, node_name_ + ".temperature");
 
   for (size_t i = 0; i < allegro_hand_driver::kNumFingers; ++i) {
     UNREGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint1");
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint1");
     UNREGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint2");
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint2");
     UNREGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint3");
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint3");
     UNREGISTER_VARIABLE(
       node_, statistics_topic_,
-      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint4");
+      node_name_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint4");
   }
   return CallbackReturn::SUCCESS;
 }
