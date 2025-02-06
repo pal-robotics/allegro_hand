@@ -127,6 +127,30 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
   }
   bhand_->SetGainsEx(Kp.data(), Kd.data());
 
+  // Adding joint limits
+  const std::string urdf = get_robot_description();
+
+  urdf::Model model;
+  if (!model.initString(urdf)) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Failed to parse URDF");
+    return controller_interface::CallbackReturn::ERROR;
+  }
+
+  //input_ref_.writeFromNonRT(msg);
+
+  hard_limits.resize(params_.joints.size());
+
+  int idx = 0;
+  for (const auto & joint : params_.joints) {
+
+    if (!joint_limits::getJointLimits(model.getJoint(joint), hard_limits[idx])) {
+      RCLCPP_ERROR(get_node()->get_logger(), "Failed to get hard limits from URDF");
+      return controller_interface::CallbackReturn::ERROR;
+    }
+
+    ++idx;
+  }
+
   // callback to set desire joint position
   joint_cmd_sub_ =
     get_node()->create_subscription<sensor_msgs::msg::JointState>(
@@ -186,6 +210,11 @@ controller_interface::return_type AllegroHandController::update(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
+  for (const auto & joint : params_.joints) {
+    desired_position_[joint_id_[joint]] = std::clamp(
+      desired_position_[joint_id_[joint]], hard_limits[joint_id_[joint]].min_position + eps_,
+      hard_limits[joint_id_[joint]].max_position - eps_);
+  }
   bhand_->SetJointDesiredPosition(desired_position_.data());
 
   for (const auto & joint : params_.joints) {
