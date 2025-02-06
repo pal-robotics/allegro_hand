@@ -37,6 +37,9 @@
 #include "joint_limits/joint_limiter_interface.hpp"
 #include "joint_limits/joint_saturation_limiter.hpp"
 #include "urdf/model.h"
+#include "Eigen/Dense"
+
+
 #define ALLEGRO_CONTROL_TIME_INTERVAL 0.002
 
 namespace allegro_hand_controller
@@ -84,6 +87,8 @@ public:
     const rclcpp_lifecycle::State & previous_state) override;
   void setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg);
 
+  void interpolate(double t_curr);
+
 protected:
   std::vector<std::string> command_joint_names_;
   std::shared_ptr<allegro_hand_controller_parameters::ParamListener> param_listener_;
@@ -105,6 +110,16 @@ protected:
   std::vector<joint_limits::JointLimits> hard_limits;
   double eps_ = 1e-3;
   allegro_hand_controller_parameters::Params params_;
+
+  double t_acc_ = 0.0;
+  double t_flat_ = 0.0;
+  double t_curr_ = 0.0;
+  double v_max = 0.2;
+
+  Array position_start_;
+  Array position_interpolated_;
+  rclcpp::Duration dt_;
+
 };
 
 }  // namespace allegro_hand_controller

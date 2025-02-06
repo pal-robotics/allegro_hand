@@ -24,7 +24,8 @@ using std::placeholders::_1;
 
 
 AllegroHandController::AllegroHandController()
-: controller_interface::ControllerInterface()
+: controller_interface::ControllerInterface(),
+  dt_(0, 0)
 {
   state_interface_names_.resize(kTotalDegreesOfFreedom);
 }
@@ -151,6 +152,9 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     ++idx;
   }
 
+  dt_ = rclcpp::Duration(std::chrono::duration<double, std::milli>(1e3 / this->get_update_rate()));
+
+
   // callback to set desire joint position
   joint_cmd_sub_ =
     get_node()->create_subscription<sensor_msgs::msg::JointState>(
@@ -182,6 +186,8 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
     desired_position_[joint_id_[joint]] = current_position_[joint_id_[joint]];
   }
 
+  position_start_ = current_position_;
+
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
     nullptr);
 
@@ -210,12 +216,16 @@ controller_interface::return_type AllegroHandController::update(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
+  t_curr_ = t_curr_ + dt_.seconds();
+
+  interpolate(t_curr_);
+
   for (const auto & joint : params_.joints) {
-    desired_position_[joint_id_[joint]] = std::clamp(
-      desired_position_[joint_id_[joint]], hard_limits[joint_id_[joint]].min_position + eps_,
+    position_interpolated_[joint_id_[joint]] = std::clamp(
+      position_interpolated_[joint_id_[joint]], hard_limits[joint_id_[joint]].min_position + eps_,
       hard_limits[joint_id_[joint]].max_position - eps_);
   }
-  bhand_->SetJointDesiredPosition(desired_position_.data());
+  bhand_->SetJointDesiredPosition(position_interpolated_.data());
 
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
@@ -244,6 +254,65 @@ void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::Const
   for (int i = 0; i < kTotalDegreesOfFreedom; i++) {
     desired_position_[i] = msg->position[i];
   }
+
+  for (const auto & joint : params_.joints) {
+    position_start_[joint_id_[joint]] =
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+  }
+
+  t_curr_ = 0.0;
+}
+
+void AllegroHandController::interpolate(double t_curr)
+{
+  if (desired_position_ == position_start_) {
+    position_interpolated_ = desired_position_;
+    return;
+  }
+
+
+  int maxDiffIndex = 0;
+  double maxDiff = std::abs(desired_position_[0] - position_start_[0]);
+
+  for (size_t i = 1; i < position_start_.size(); ++i) {
+    double currentDiff = std::abs(desired_position_[i] - position_start_[i]);
+    if (currentDiff > maxDiff) {
+      maxDiff = currentDiff;
+      maxDiffIndex = i;
+    }
+  }
+
+  double a_max;
+
+  a_max = v_max / ( 2 * dt_.seconds());
+  t_acc_ = v_max / a_max;
+
+
+  double s = 0;
+
+  t_flat_ =
+    ((desired_position_[maxDiffIndex] - position_start_[maxDiffIndex]) - v_max * t_acc_) /
+    v_max;
+
+  for (auto joint : params_.joints) {
+    if (t_curr < t_acc_) {
+      s = 0.5 * a_max * t_curr * t_curr;
+    } else if (t_curr >= t_acc_ && t_curr < t_acc_ + t_flat_) {
+      s = v_max * ((desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]])) /
+        ((desired_position_[maxDiffIndex] - position_start_[maxDiffIndex])) * (t_curr - t_acc_ / 2);
+
+    } else if (t_curr >= t_acc_ + t_flat_ && t_curr < t_flat_ + 2 * t_acc_) {
+      s = (desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]) -
+        0.5 * a_max *
+        (t_flat_ + t_acc_ - t_curr) *
+        (t_flat_ + t_acc_ - t_curr);
+    } else {
+      s = (desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]);
+    }
+
+    position_interpolated_[joint_id_[joint]] = position_start_[joint_id_[joint]] + s;
+  }
+
 }
 
 
