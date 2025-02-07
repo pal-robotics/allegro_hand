@@ -150,6 +150,11 @@ void AllegroHandSystemTest::test_on_init()
 
 void AllegroHandSystemTest::test_on_configure()
 {
+  hardware_interface::HardwareInfo info;
+
+  info.name = "allegro_hand";
+
+  system_->on_init(info);
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(2);
   EXPECT_CALL(*driver_mock_, set_can_interface_name("can1")).Times(1);
   EXPECT_CALL(*driver_mock_, configure())
@@ -171,6 +176,21 @@ void AllegroHandSystemTest::test_on_configure()
 
 void AllegroHandSystemTest::test_on_cleanup()
 {
+  hardware_interface::HardwareInfo info;
+
+  info.name = "allegro_hand";
+
+  system_->on_init(info);
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
+  EXPECT_CALL(*driver_mock_, configure())
+  .Times(1)
+  .WillOnce(Return(true));
+
+  EXPECT_CALL(*diagnostics_mock_, set_hardware_id("top hand")).Times(1);
+
+  system_->side_ = "top";
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
+
   EXPECT_CALL(*driver_mock_, cleanup()).Times(1);
 
   ASSERT_EQ(system_->on_cleanup(State()), CallbackReturn::SUCCESS);
@@ -181,6 +201,10 @@ void AllegroHandSystemTest::test_on_cleanup()
 
 void AllegroHandSystemTest::test_on_activate()
 {
+  hardware_interface::HardwareInfo info;
+  info.name = "allegro_hand";
+  system_->on_init(info);
+
   EXPECT_CALL(*diagnostics_mock_, start()).Times(1u);
 
   ASSERT_EQ(system_->on_activate(State()), CallbackReturn::SUCCESS);
@@ -188,6 +212,23 @@ void AllegroHandSystemTest::test_on_activate()
 
 void AllegroHandSystemTest::test_on_deactivate()
 {
+  hardware_interface::HardwareInfo info;
+
+  info.name = "allegro_hand";
+
+  system_->on_init(info);
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
+  EXPECT_CALL(*driver_mock_, configure())
+  .Times(1)
+  .WillOnce(Return(true));
+
+  EXPECT_CALL(*diagnostics_mock_, set_hardware_id("right hand")).Times(1);
+
+  system_->side_ = "right";
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
+  EXPECT_CALL(*diagnostics_mock_, start()).Times(1u);
+
+  system_->on_activate(State());
   EXPECT_CALL(*diagnostics_mock_, stop()).Times(1u);
 
   ASSERT_EQ(system_->on_deactivate(State()), CallbackReturn::SUCCESS);
@@ -270,7 +311,20 @@ void AllegroHandSystemTest::test_read()
   const auto kHeartbeat = allegro_hand_driver::clock::now();
 
   allegro_hand_driver::AllegroHandDriver::HandStatus hand_status;
+  hardware_interface::HardwareInfo info;
 
+  info.name = "allegro_hand";
+
+  system_->on_init(info);
+  EXPECT_CALL(*driver_mock_, set_can_interface_name("can0")).Times(1);
+  EXPECT_CALL(*driver_mock_, configure())
+  .Times(1)
+  .WillOnce(Return(true));
+
+  EXPECT_CALL(*diagnostics_mock_, set_hardware_id("top hand")).Times(1);
+
+  system_->side_ = "top";
+  ASSERT_EQ(system_->on_configure(State()), CallbackReturn::SUCCESS);
   EXPECT_CALL(*driver_mock_, update()).Times(1);
 
   EXPECT_CALL(*driver_mock_, heartbeat()).Times(1).WillOnce(Return(kHeartbeat));

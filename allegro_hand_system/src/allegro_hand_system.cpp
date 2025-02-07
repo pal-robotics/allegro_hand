@@ -19,6 +19,8 @@
 #include <string>
 #include <vector>
 
+#include "pal_statistics/pal_statistics_macros.hpp"
+
 #include "allegro_hand_driver/allegro_hand_driver.hpp"
 
 #include "hardware_interface/handle.hpp"
@@ -59,6 +61,7 @@ AllegroHandSystem::AllegroHandSystem()
   effort_placeholder_(kNaN),
   diagnostics_(),
   diagnostics_data_(),
+  statistics_topic_(),
   do_run_(false),
   runner_thread_()
 {
@@ -78,7 +81,6 @@ CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo
   if (!node_) {
     node_ = std::make_shared<rclcpp::Node>(info.name);
   }
-
   const auto can_device = info.hardware_parameters.find(kCanDeviceName);
   if (can_device != info.hardware_parameters.end()) {
     can_device_ = can_device->second;
@@ -118,6 +120,33 @@ CallbackReturn AllegroHandSystem::on_configure(const rclcpp_lifecycle::State & /
 
   diagnostics_->set_hardware_id(side_ + " hand");
 
+
+  statistics_topic_ = get_name() + side_ + "_statistics";
+  REGISTER_VARIABLE(
+    node_, statistics_topic_,
+    "allegro_hand_" + side_ + ".temperature", &diagnostics_data_.temperature_, nullptr);
+
+  for (size_t i = 0; i < allegro_hand_driver::kNumFingers; ++i) {
+    REGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint1",
+      &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint1], nullptr);
+    REGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint2",
+      &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint2], nullptr);
+    REGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint3",
+      &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint3], nullptr);
+    REGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint4",
+      &diagnostics_data_.temperature_states_[i][allegro_hand_driver::kJoint4], nullptr);
+  }
+  START_PUBLISH_THREAD(node_, statistics_topic_);
+
+
   return CallbackReturn::SUCCESS;
 }
 
@@ -127,7 +156,23 @@ CallbackReturn AllegroHandSystem::on_cleanup(const rclcpp_lifecycle::State & /*s
 
   driver_.reset();
   diagnostics_.reset();
+  UNREGISTER_VARIABLE(
+    node_, statistics_topic_, "allegro_hand_" + side_ + ".temperature");
 
+  for (size_t i = 0; i < allegro_hand_driver::kNumFingers; ++i) {
+    UNREGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint1");
+    UNREGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint2");
+    UNREGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint3");
+    UNREGISTER_VARIABLE(
+      node_, statistics_topic_,
+      "allegro_hand_" + side_ + ".temperature_states.finger" + std::to_string(i + 1) + ".joint4");
+  }
   return CallbackReturn::SUCCESS;
 }
 
@@ -160,6 +205,7 @@ CallbackReturn AllegroHandSystem::on_deactivate(const rclcpp_lifecycle::State & 
   }
 
   diagnostics_->stop();
+  STOP_PUBLISHER_THREAD(node_, statistics_topic_);
 
   return CallbackReturn::SUCCESS;
 }
@@ -233,6 +279,7 @@ hardware_interface::return_type AllegroHandSystem::read(
   diagnostics_data_.temperature_states_ = driver_->hand_temperature_states();
 
   diagnostics_->update_diagnostics(diagnostics_data_);
+  PUBLISH_ASYNC_STATISTICS(node_, statistics_topic_);
 
   return hardware_interface::return_type::OK;
 }
