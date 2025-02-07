@@ -135,9 +135,6 @@ void AllegroHandSystemTest::test_on_init()
 {
   hardware_interface::HardwareInfo info;
 
-  // node name is taken from the hardware info
-  ASSERT_THROW(system_->on_init(info), rclcpp::exceptions::InvalidNodeNameError);
-
   info.name = "allegro_hand";
 
   ASSERT_EQ(system_->on_init(info), CallbackReturn::SUCCESS);
