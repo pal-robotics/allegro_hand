@@ -78,26 +78,27 @@ AllegroHandSystem::~AllegroHandSystem()
 
 CallbackReturn AllegroHandSystem::on_init(const hardware_interface::HardwareInfo & info)
 {
-  /// @note this allows for mock injection when testing
-  name_ = "allegro_hand";
-  if (!side_.empty()) {
-    name_ += "_" + side_;
-  }
-  if (!node_) {
-    node_ = std::make_shared<rclcpp::Node>(name_ + "_system");
-  }
+  // get hardware parameters
   const auto can_device = info.hardware_parameters.find(kCanDeviceName);
   if (can_device != info.hardware_parameters.end()) {
     can_device_ = can_device->second;
   }
-
   const auto side = info.hardware_parameters.find(kSideName);
   if (side != info.hardware_parameters.end()) {
     side_ = side->second;
   }
+
+  name_ = "allegro_hand";
   if (!side_.empty()) {
     joint_prefix_ += side_ + "_";
+    name_ += "_" + side_;
   }
+
+  /// @note this allows for mock injection when testing
+  if (!node_) {
+    node_ = std::make_shared<rclcpp::Node>(name_ + "_system");
+  }
+
   /// @note this allows for mock injection when testing
   if (!driver_) {
     auto logger = std::make_shared<rclcpp::Logger>(node_->get_logger().get_child("driver"));
