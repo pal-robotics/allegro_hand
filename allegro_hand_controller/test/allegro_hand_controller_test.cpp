@@ -368,4 +368,6 @@ TEST_F(TestAllegroHandController, ActivateSuccess)
   ASSERT_EQ(
     this->controller_->on_activate(rclcpp_lifecycle::State()),
     controller_interface::CallbackReturn::SUCCESS);
+
+  controller_->release_interfaces();
 }
