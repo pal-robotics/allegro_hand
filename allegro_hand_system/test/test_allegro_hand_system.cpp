@@ -260,11 +260,14 @@ void AllegroHandSystemTest::test_export_state_interfaces()
     ASSERT_EQ(states[i].get_name(), interface_name) << "i:" << i;
 
     // only position interfaces have values
+    double value;
     if (interface_idx == 0) {
       const auto interface_value = 1.0 + (i / kNumInterfaces);
-      ASSERT_EQ(states[i].get_value(), interface_value) << "i:" << i;
+      ASSERT_TRUE(states[i].get_value(value));
+      ASSERT_EQ(value, interface_value) << "i:" << i;
     } else {
-      ASSERT_TRUE(std::isnan(states[i].get_value()));
+      ASSERT_TRUE(states[i].get_value(value));
+      ASSERT_TRUE(std::isnan(value));
     }
   }
 }
@@ -288,7 +291,7 @@ void AllegroHandSystemTest::test_export_command_interfaces()
     ASSERT_EQ(commands[i].get_name(), interface_name);
 
     // set commands using the hardare interfaces
-    commands[i].set_value(1.0 + i);
+    ASSERT_TRUE(commands[i].set_value(1.0 + i));
   }
 
   // check the commands are set in the hand_commands
