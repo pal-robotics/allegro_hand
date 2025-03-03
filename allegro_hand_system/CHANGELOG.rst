@@ -2,6 +2,22 @@
 Changelog for package allegro_hand_system
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Get hardware parameters before using them
+* Fix hardware_interface deprecation warnings
+* Fix variable name to 'name\_'
+* Remove invalid test on init
+* Add node_name to match convention for RtDeviceManager
+* Delete redundant funcion
+* Add configuration on the test_read
+* Register statistics
+* Add node initialization for tests
+* Add allegro hand statistic for temperature
+* Added temperature states to diagnostics
+* Driver now reports hand temperature states
+* Contributors: Aina, Jordan Palacios, Noel Jimenez
+
 1.3.0 (2025-01-16)
 ------------------
 * Specify right hand in test

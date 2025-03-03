@@ -2,6 +2,12 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add head as possible side argument
+* Add which hand in libhand configuration controller
+* Contributors: Aina
+
 1.3.0 (2025-01-16)
 ------------------
 * Set update_rate for joint_state_broadcaster

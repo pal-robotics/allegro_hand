@@ -2,6 +2,14 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix hardware_interface deprecation warnings
+* Release assigned interfaces for test
+* Add side on the publisher and msg
+* Add side on topic for the controller
+* Contributors: Aina, Noel Jimenez
+
 1.3.0 (2025-01-16)
 ------------------
 * Fix deprecated headers
