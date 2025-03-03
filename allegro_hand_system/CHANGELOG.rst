@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_system
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.4.0 (2025-03-03)
+------------------
 * Get hardware parameters before using them
 * Fix hardware_interface deprecation warnings
 * Fix variable name to 'name\_'

@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_diagnostics
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.4.0 (2025-03-03)
+------------------
 * Added temperature states to diagnostics
 * Contributors: Jordan Palacios
 

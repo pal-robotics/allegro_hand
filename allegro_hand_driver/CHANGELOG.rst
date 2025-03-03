@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_driver
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.4.0 (2025-03-03)
+------------------
 * Driver now reports hand temperature states
 * Contributors: Jordan Palacios
 

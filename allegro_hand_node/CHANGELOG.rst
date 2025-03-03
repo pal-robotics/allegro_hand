@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.4.0 (2025-03-03)
+------------------
 * Added temperature states to diagnostics
 * Driver now reports hand temperature states
 * Contributors: Jordan Palacios

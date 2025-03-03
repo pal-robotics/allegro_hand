@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.4.0 (2025-03-03)
+------------------
 * Fix hardware_interface deprecation warnings
 * Release assigned interfaces for test
 * Add side on the publisher and msg
