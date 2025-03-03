@@ -168,7 +168,12 @@ controller_interface::CallbackReturn AllegroHandController::on_deactivate(
   const rclcpp_lifecycle::State &)
 {
   for (size_t i = 0; i < command_interfaces_.size(); ++i) {
-    command_interfaces_[i].set_value(0.0);   // Set effort to 0 to deactivate
+    if (!command_interfaces_[i].set_value(0.0)) {   // Set effort to 0 to deactivate
+      RCLCPP_ERROR(
+        this->get_node()->get_logger(), "Failed to reset command value for joint %s",
+        joint_names_[i].c_str());
+      return controller_interface::CallbackReturn::ERROR;
+    }
   }
 
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
@@ -191,7 +196,12 @@ controller_interface::return_type AllegroHandController::update(
   bhand_->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
   bhand_->GetJointTorque(desired_torque_.data());
   for (const auto & joint : params_.joints) {
-    command_interfaces_[joint_id_[joint]].set_value(desired_torque_[joint_id_[joint]]);
+    if (!command_interfaces_[joint_id_[joint]].set_value(desired_torque_[joint_id_[joint]])) {
+      RCLCPP_ERROR(
+        this->get_node()->get_logger(), "Failed to set command value for joint %s",
+        joint.c_str());
+      return controller_interface::return_type::ERROR;
+    }
   }
 
   frame++;
