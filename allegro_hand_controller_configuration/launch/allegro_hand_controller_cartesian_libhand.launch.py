@@ -29,8 +29,8 @@ class LaunchArguments(LaunchArgumentsBase):
 
     side: DeclareLaunchArgument = DeclareLaunchArgument(
         name='side',
-        default_value='left',
-        choices=['', 'left', 'right'],
+        default_value='',
+        choices=['', 'left', 'right', 'head'],
         description='side of the end effector')
 
 
@@ -55,7 +55,7 @@ def setup_controller_configuration(context: LaunchContext):
     else:
         which_hand = "right"
 
-    controller_name = f"gripper_{which_hand}_controller"
+    controller_name = f"gripper_{which_hand}_controller_cartesian"
 
     remappings = {"WHICH_HAND": which_hand}
     param_file = os.path.join(

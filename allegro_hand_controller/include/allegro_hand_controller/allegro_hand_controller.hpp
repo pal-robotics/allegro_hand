@@ -118,7 +118,6 @@ protected:
 
   std::vector<joint_limits::JointLimits> hard_limits;
   double eps_ = 1e-3;
-  allegro_hand_controller_parameters::Params params_;
   std::unique_ptr<KDL::ChainFkSolverPos> pose_solver_;
   std::unique_ptr<KDL::ChainFkSolverPos> pose_solver2_;
 

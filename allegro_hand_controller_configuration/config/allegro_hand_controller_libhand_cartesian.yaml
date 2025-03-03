@@ -1,4 +1,4 @@
-gripper_${WHICH_HAND}_controller_pids:
+gripper_${WHICH_HAND}_controller_cartesian:
   ros__parameters:
     type: pid_controller/PidController
     dof_names:
