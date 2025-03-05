@@ -18,22 +18,22 @@ limitations under the License.
 
 
   <xacro:macro name="ros2_control_allegro_hand" params="name pid_controllers reduction" >
-    <xacro:ros2_control_allegro_finger name="${name}_thumb_rotatory" pid_controllers="$pid_controllers" reduction="${reduction}"/>
-    <xacro:ros2_control_allegro_finger name="${name}_thumb_flexor_1" pid_controllers="$pid_controllers" reduction="${reduction}"/>
-    <xacro:ros2_control_allegro_finger name="${name}_thumb_flexor_2" pid_controllers="$pid_controllers" reduction="${reduction}"/>
-    <xacro:ros2_control_allegro_finger name="${name}_thumb_flexor_3" pid_controllers="$pid_controllers" reduction="${reduction}"/> 
+    <xacro:ros2_control_allegro_finger name="${name}_thumb_rotatory" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
+    <xacro:ros2_control_allegro_finger name="${name}_thumb_flexor_1" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
+    <xacro:ros2_control_allegro_finger name="${name}_thumb_flexor_2" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
+    <xacro:ros2_control_allegro_finger name="${name}_thumb_flexor_3" pid_controllers="${pid_controllers}" reduction="${reduction}"/> 
 
-    <xacro:ros2_control_finger name="${name}" reduction="${reduction}" finger_num="1"/>
-    <xacro:ros2_control_finger name="${name}" reduction="${reduction}" finger_num="2"/>
-    <xacro:ros2_control_finger name="${name}" reduction="${reduction}" finger_num="3"/>
+    <xacro:ros2_control_finger name="${name}" reduction="${reduction}" pid_controllers="${pid_controllers}" finger_num="1"/>
+    <xacro:ros2_control_finger name="${name}" reduction="${reduction}" pid_controllers="${pid_controllers}" finger_num="2"/>
+    <xacro:ros2_control_finger name="${name}" reduction="${reduction}" pid_controllers="${pid_controllers}" finger_num="3"/>
   </xacro:macro>
 
   <!-- MACRO for the 3 fingers -->
-  <xacro:macro name="ros2_control_finger" params="name reduction finger_num" >
-    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_rotatory" pid_controllers="$pid_controllers" reduction="${reduction}"/>
-    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_1" pid_controllers="$pid_controllers" reduction="${reduction}"/>
-    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_2" pid_controllers="$pid_controllers" reduction="${reduction}"/>
-    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_3" pid_controllers="$pid_controllers" reduction="${reduction}"/>
+  <xacro:macro name="ros2_control_finger" params="name reduction pid_controllers finger_num" >
+    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_rotatory" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
+    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_1" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
+    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_2" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
+    <xacro:ros2_control_allegro_finger name="${name}_finger_${finger_num}_flexor_3" pid_controllers="${pid_controllers}" reduction="${reduction}"/>
   </xacro:macro>
 
   <!-- MACRO for each joing of the hand -->
