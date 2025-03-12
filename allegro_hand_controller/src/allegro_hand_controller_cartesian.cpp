@@ -183,7 +183,6 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
 
   bhand_->GetFKResult(x_, y_, z_);
 
-
   if (!first_pos) {
     desired_finger_1_[0] = x_[0];
     desired_finger_1_[1] = y_[0];
