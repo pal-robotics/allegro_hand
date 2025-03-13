@@ -183,6 +183,18 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
 
   bhand_->GetFKResult(x_, y_, z_);
 
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger 1: x: %f, y: %f, z: %f", x_[0], y_[0], z_[0]);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger 2: x: %f, y: %f, z: %f", x_[1], y_[1], z_[1]);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger 3: x: %f, y: %f, z: %f", x_[2], y_[2], z_[2]);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger Thumb: x: %f, y: %f, z: %f", x_[3], y_[3], z_[3]);
+
   if (!first_pos) {
     desired_finger_1_[0] = x_[0];
     desired_finger_1_[1] = y_[0];
@@ -308,6 +320,7 @@ void AllegroHandControllerCartesian::setFingerTipCallback(
   desired_finger_3_[0] = msg->gripper_finger_3_tip_link.data[0];
   desired_finger_3_[1] = msg->gripper_finger_3_tip_link.data[1];
   desired_finger_3_[2] = msg->gripper_finger_3_tip_link.data[2];
+
 
   first_pos = true;
   cmd_received = true;
