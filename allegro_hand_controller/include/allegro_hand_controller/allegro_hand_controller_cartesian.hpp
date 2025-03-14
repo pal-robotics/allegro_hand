@@ -97,14 +97,9 @@ protected:
   std::vector<Eigen::Vector3d> position_interpolated_;
   double scale_traj_ = 1.0;
 
-  std::vector < std::vector<double> set_xyz_;
+  std::vector<double *> set_xyz_;
   std::vector<std::string> finger_name_ = {"finger_1", "finger_2", "finger_3", "thumb"};
   std::map<std::string, int> finger_id_;
-
-  std::vector<double> desired_thumb_;
-  std::vector<double> desired_finger_1_;
-  std::vector<double> desired_finger_2_;
-  std::vector<double> desired_finger_3_;
 
   realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>> rt_buffer_ptr_;
 
@@ -114,32 +109,12 @@ protected:
   int frame = 0;
   rclcpp::Subscription<allegro_msgs::msg::MoveFingertipCmd>::SharedPtr joint_cmd_sub_;
 
-
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver_;
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver2_;
-
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver3_;
-
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver4_;
-
-  std::unique_ptr<KDL::ChainJntToJacSolver> jac_solver_;
-
-
-  KDL::Tree tree_;
-  KDL::Chain chain_;
-  KDL::Chain chain2_;
-  KDL::Chain chain3_;
-
-  bool first_pos = false;
-  bool cmd_received = false;
-  KDL::Chain chain4_;
-
   double t_acc_ = 0.0;
   double t_flat_ = 0.0;
   double t_curr_ = 0.0;
   double t_start_ = 0.0;
 
-  double v_max = 1.5;
+  double v_max = 0.5;
   double a_max_ = 0.0;
   rclcpp::Duration dt_;
 

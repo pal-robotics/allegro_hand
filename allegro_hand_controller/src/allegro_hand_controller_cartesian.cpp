@@ -40,16 +40,12 @@ AllegroHandControllerCartesian::AllegroHandControllerCartesian()
   dt_(0, 0)
 {
   state_interface_names_.resize(kTotalDegreesOfFreedom);
-  desired_thumb_.resize(3);
-  desired_finger_1_.resize(3);
-  desired_finger_2_.resize(3);
-  desired_finger_3_.resize(3);
   desired_fingertip_.resize(4);
   position_start_.resize(4);
   position_interpolated_.resize(4);
   set_xyz_.resize(4);
   for (int i = 0; i < 4; i++) {
-    set_xyz_[i].resize(3);
+    set_xyz_[i] = new double[3];
   }
 }
 
@@ -151,16 +147,6 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configur
   }
   bhand_->SetGainsEx(Kp.data(), Kd.data());
 
-  bhand_->SetJointPosition(current_position_.data());
-
-  double * x_, * y_, * z_;
-  x_ = new double[4];
-  y_ = new double[4];
-  z_ = new double[4];
-
-
-  bhand_->GetFKResult(x_, y_, z_);
-
   // This order is necessary to make bhand work
   for (auto finger : finger_name_) {
     if (finger == "finger_1") {
@@ -177,33 +163,6 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configur
       return controller_interface::CallbackReturn::ERROR;
     }
   }
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger 1: x: %f, y: %f, z: %f", x_[0], y_[0], z_[0]);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger 2: x: %f, y: %f, z: %f", x_[1], y_[1], z_[1]);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger 3: x: %f, y: %f, z: %f", x_[2], y_[2], z_[2]);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger Thumb: x: %f, y: %f, z: %f", x_[3], y_[3], z_[3]);
-
-
-  for (auto finger : finger_name_) {
-    desired_fingertip_[finger_id_[finger]][axes::x] = x_[finger_id_[finger]];
-    desired_fingertip_[finger_id_[finger]][axes::y] = y_[finger_id_[finger]];
-    desired_fingertip_[finger_id_[finger]][axes::z] = z_[finger_id_[finger]];
-
-    RCLCPP_INFO(
-      this->get_node()->get_logger(), "Finger %s: x: %f, y: %f, z: %f", finger.c_str(),
-      desired_fingertip_[finger_id_[finger]][axes::x],
-      desired_fingertip_[finger_id_[finger]][axes::y],
-      desired_fingertip_[finger_id_[finger]][axes::z]);
-  }
-
-  position_start_ = desired_fingertip_;
 
   dt_ = rclcpp::Duration(std::chrono::duration<double, std::milli>(1e3 / this->get_update_rate()));
 
@@ -282,12 +241,43 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_activate
       return controller_interface::CallbackReturn::ERROR;
     }
   }
-  for (const auto & joint : params_.joints) {
-    current_position_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
 
-    desired_position_[joint_id_[joint]] = current_position_[joint_id_[joint]];
+
+  double * x_, * y_, * z_;
+  x_ = new double[4];
+  y_ = new double[4];
+  z_ = new double[4];
+
+
+  bhand_->GetFKResult(x_, y_, z_);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger 1: x: %f, y: %f, z: %f", x_[0], y_[0], z_[0]);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger 2: x: %f, y: %f, z: %f", x_[1], y_[1], z_[1]);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger 3: x: %f, y: %f, z: %f", x_[2], y_[2], z_[2]);
+
+  RCLCPP_INFO(
+    this->get_node()->get_logger(), "Finger Thumb: x: %f, y: %f, z: %f", x_[3], y_[3], z_[3]);
+
+
+  for (auto finger : finger_name_) {
+    desired_fingertip_[finger_id_[finger]][axes::x] = x_[finger_id_[finger]];
+    desired_fingertip_[finger_id_[finger]][axes::y] = y_[finger_id_[finger]];
+    desired_fingertip_[finger_id_[finger]][axes::z] = z_[finger_id_[finger]];
+
+    RCLCPP_INFO(
+      this->get_node()->get_logger(), "Finger %s: x: %f, y: %f, z: %f", finger.c_str(),
+      desired_fingertip_[finger_id_[finger]][axes::x],
+      desired_fingertip_[finger_id_[finger]][axes::y],
+      desired_fingertip_[finger_id_[finger]][axes::z]);
   }
+
+  position_start_ = desired_fingertip_;
+
 
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
     nullptr);
@@ -356,9 +346,6 @@ void AllegroHandControllerCartesian::setFingerTipCallback(
   }
 
   t_start_ = get_node()->get_clock()->now().seconds();
-
-  first_pos = true;
-  cmd_received = true;
 
 }
 

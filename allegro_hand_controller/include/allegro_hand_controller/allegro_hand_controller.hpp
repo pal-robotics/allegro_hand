@@ -118,21 +118,7 @@ protected:
 
   std::vector<joint_limits::JointLimits> hard_limits;
   double eps_ = 1e-3;
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver_;
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver2_;
 
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver3_;
-
-  std::unique_ptr<KDL::ChainFkSolverPos> pose_solver4_;
-
-  std::unique_ptr<KDL::ChainJntToJacSolver> jac_solver_;
-
-
-  KDL::Tree tree_;
-  KDL::Chain chain_;
-  KDL::Chain chain2_;
-  KDL::Chain chain3_;
-  KDL::Chain chain4_;
   allegro_hand_controller_parameters::Params params_;
   double t_acc_ = 0.0;
   double t_flat_ = 0.0;
