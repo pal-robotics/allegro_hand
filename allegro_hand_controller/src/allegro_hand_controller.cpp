@@ -216,7 +216,7 @@ controller_interface::return_type AllegroHandController::update(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
-  t_curr_ = t_curr_ + dt_.seconds();
+  t_curr_ = get_node()->get_clock()->now().seconds() - t_start_;
 
   interpolate(t_curr_);
 
@@ -239,18 +239,6 @@ controller_interface::return_type AllegroHandController::update(
   z_ = new double[4];
 
   bhand_->GetFKResult(x_, y_, z_);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger 1: x: %f, y: %f, z: %f", x_[0], y_[0], z_[0]);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger 2: x: %f, y: %f, z: %f", x_[1], y_[1], z_[1]);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger 3: x: %f, y: %f, z: %f", x_[2], y_[2], z_[2]);
-
-  RCLCPP_INFO(
-    this->get_node()->get_logger(), "Finger Thumb: x: %f, y: %f, z: %f", x_[3], y_[3], z_[3]);
 
   bhand_->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
   bhand_->GetJointTorque(desired_torque_.data());
@@ -280,7 +268,7 @@ void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::Const
       joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
   }
 
-  t_curr_ = 0.0;
+  t_start_ = get_node()->get_clock()->now().seconds();
 }
 
 void AllegroHandController::interpolate(double t_curr)
@@ -326,8 +314,8 @@ void AllegroHandController::interpolate(double t_curr)
     } else if (t_curr >= t_acc_ + t_flat_ && t_curr < t_flat_ + 2 * t_acc_) {
       s = std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]) -
         0.5 * a_max *
-        (t_flat_ + t_acc_ - t_curr) *
-        (t_flat_ + t_acc_ - t_curr);
+        (t_flat_ + 2 * t_acc_ - t_curr) *
+        (t_flat_ + 2 * t_acc_ - t_curr);
     } else {
       s = std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]);
     }

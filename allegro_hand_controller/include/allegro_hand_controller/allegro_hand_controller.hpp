@@ -137,7 +137,8 @@ protected:
   double t_acc_ = 0.0;
   double t_flat_ = 0.0;
   double t_curr_ = 0.0;
-  double v_max = 0.2;
+  double t_start_ = 0.0;
+  double v_max = 1.5;
 
   Array position_start_;
   Array position_interpolated_;
