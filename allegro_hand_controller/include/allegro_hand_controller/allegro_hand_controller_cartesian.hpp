@@ -97,7 +97,7 @@ protected:
   std::vector<Eigen::Vector3d> position_interpolated_;
   double scale_traj_ = 1.0;
 
-  std::vector<double> set_xyz_;
+  std::vector < std::vector<double> set_xyz_;
   std::vector<std::string> finger_name_ = {"finger_1", "finger_2", "finger_3", "thumb"};
   std::map<std::string, int> finger_id_;
 
@@ -137,6 +137,8 @@ protected:
   double t_acc_ = 0.0;
   double t_flat_ = 0.0;
   double t_curr_ = 0.0;
+  double t_start_ = 0.0;
+
   double v_max = 1.5;
   double a_max_ = 0.0;
   rclcpp::Duration dt_;

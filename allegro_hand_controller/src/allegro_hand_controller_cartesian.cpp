@@ -47,6 +47,10 @@ AllegroHandControllerCartesian::AllegroHandControllerCartesian()
   desired_fingertip_.resize(4);
   position_start_.resize(4);
   position_interpolated_.resize(4);
+  set_xyz_.resize(4);
+  for (int i = 0; i < 4; i++) {
+    set_xyz_[i].resize(3);
+  }
 }
 
 controller_interface::CallbackReturn AllegroHandControllerCartesian::on_init()
@@ -215,15 +219,20 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
   const rclcpp::Time & /*time*/,
   const rclcpp::Duration & /*period*/)
 {
+  t_curr_ = get_node()->get_clock()->now().seconds() - t_start_;
+
+  interpolate(t_curr_);
+
+  for (auto finger : finger_name_) {
+    set_xyz_[finger_id_[finger]][axes::x] = position_interpolated_[finger_id_[finger]][axes::x];
+    set_xyz_[finger_id_[finger]][axes::y] = position_interpolated_[finger_id_[finger]][axes::y];
+    set_xyz_[finger_id_[finger]][axes::z] = position_interpolated_[finger_id_[finger]][axes::z];
+  }
 
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
       joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
   }
-  double * x_, * y_, * z_;
-  x_ = new double[4];
-  y_ = new double[4];
-  z_ = new double[4];
 
   params_ = param_listener_->get_params();
   Array Kp;
@@ -241,37 +250,7 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
 
   bhand_->SetJointPosition(current_position_.data());
 
-  bhand_->GetFKResult(x_, y_, z_);
-
-
-  if (cmd_received == true) {
-
-    RCLCPP_INFO(
-      this->get_node()->get_logger(), "Finger 1: x: %f, y: %f, z: %f", desired_finger_1_[0],
-      desired_finger_1_[1], desired_finger_1_[2]);
-
-    RCLCPP_INFO(
-      this->get_node()->get_logger(), "Finger 2: x: %f, y: %f, z: %f",
-      desired_finger_2_[0], desired_finger_2_[1], desired_finger_2_[2]);
-
-    RCLCPP_INFO(
-      this->get_node()->get_logger(), "Finger 3: x: %f, y: %f, z: %f",
-      desired_finger_3_[0], desired_finger_3_[1],
-      desired_finger_3_[2]);
-
-    RCLCPP_INFO(
-      this->get_node()->get_logger(), "Finger Thumb: x: %f, y: %f, z: %f",
-      desired_thumb_[0], desired_thumb_[1],
-      desired_thumb_[2]);
-
-    cmd_received = false;
-  }
-
-  double set_xyz_0[3] = {desired_finger_1_[0], desired_finger_1_[1], desired_finger_1_[2]};
-  double set_xyz_1[3] = {desired_finger_2_[0], desired_finger_2_[1], desired_finger_2_[2]};
-  double set_xyz_2[3] = {desired_finger_3_[0], desired_finger_3_[1], desired_finger_3_[2]};
-  double set_xyz_3[3] = {desired_thumb_[0], desired_thumb_[1], desired_thumb_[2]};
-  bhand_->MoveFingerTip(set_xyz_0, set_xyz_1, set_xyz_2, set_xyz_3);
+  bhand_->MoveFingerTip(set_xyz_[0], set_xyz_[1], set_xyz_[2], set_xyz_[3]);
 
 
   bhand_->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
@@ -369,6 +348,8 @@ void AllegroHandControllerCartesian::setFingerTipCallback(
     position_start_[finger_id_[finger]][axes::y] = y_[finger_id_[finger]];
     position_start_[finger_id_[finger]][axes::z] = z_[finger_id_[finger]];
   }
+
+  t_start_ = get_node()->get_clock()->now().seconds();
 
   first_pos = true;
   cmd_received = true;
