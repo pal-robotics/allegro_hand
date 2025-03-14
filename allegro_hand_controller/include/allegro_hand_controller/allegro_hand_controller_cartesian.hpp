@@ -48,6 +48,13 @@
 
 namespace allegro_hand_controller
 {
+enum axes
+{
+  x = 0,
+  y = 1,
+  z = 2
+};
+
 
 class AllegroHandControllerCartesian : public controller_interface::ControllerInterface
 {
@@ -71,6 +78,9 @@ public:
     const rclcpp_lifecycle::State & previous_state) override;
   void setFingerTipCallback(allegro_msgs::msg::MoveFingertipCmd::ConstSharedPtr msg);
 
+  void compute_trajectory_params();
+  void interpolate(double t);
+
 protected:
   std::vector<std::string> command_joint_names_;
   std::shared_ptr<allegro_hand_controller_parameters::ParamListener> param_listener_;
@@ -81,6 +91,15 @@ protected:
   Array desired_position_;
   Array desired_torque_;
   std::vector<std::string> joint_names_;
+
+  std::vector<Eigen::Vector3d> desired_fingertip_;
+  std::vector<Eigen::Vector3d> position_start_;
+  std::vector<Eigen::Vector3d> position_interpolated_;
+  double scale_traj_ = 1.0;
+
+  std::vector<double> set_xyz_;
+  std::vector<std::string> finger_name_ = {"finger_1", "finger_2", "finger_3", "thumb"};
+  std::map<std::string, int> finger_id_;
 
   std::vector<double> desired_thumb_;
   std::vector<double> desired_finger_1_;
@@ -114,6 +133,13 @@ protected:
   bool first_pos = false;
   bool cmd_received = false;
   KDL::Chain chain4_;
+
+  double t_acc_ = 0.0;
+  double t_flat_ = 0.0;
+  double t_curr_ = 0.0;
+  double v_max = 1.5;
+  double a_max_ = 0.0;
+  rclcpp::Duration dt_;
 
   allegro_hand_controller_parameters::Params params_;
 };
