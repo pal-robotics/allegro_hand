@@ -197,6 +197,10 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
 controller_interface::CallbackReturn AllegroHandController::on_deactivate(
   const rclcpp_lifecycle::State &)
 {
+  release_interfaces();
+  for (auto joint : params_.joints) {
+    joint_state_interfaces_[joint_id_[joint]].clear();
+  }
   for (size_t i = 0; i < command_interfaces_.size(); ++i) {
     if (!command_interfaces_[i].set_value(0.0)) {   // Set effort to 0 to deactivate
       RCLCPP_ERROR(
