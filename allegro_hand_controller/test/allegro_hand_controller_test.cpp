@@ -50,7 +50,7 @@ public:
     const auto result = controller_->init(
       "allegro_hand_controller", "", 100.0, "", node_options);
     ASSERT_EQ(result, controller_interface::return_type::OK);
-    controller_->get_node()->set_parameter(rclcpp::Parameter("update_rate", 2000));
+    controller_->get_node()->set_parameter(rclcpp::Parameter("update_rate", 200));
   }
 
 protected:
