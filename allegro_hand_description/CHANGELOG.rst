@@ -2,6 +2,11 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix pid_controllers variable
+* Contributors: Aina
+
 1.4.0 (2025-03-03)
 ------------------
 
