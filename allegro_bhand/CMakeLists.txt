@@ -3,17 +3,6 @@ project(allegro_bhand)
 
 find_package(ament_cmake REQUIRED)
 
-# NOTE: You can switch to 32 bit if necessary by updating the symbolic link.
-find_library(BHAND_LIB
-  NAMES BHand
-  PATHS lib
-)
-
-find_library(BHAND_LIB64
-  NAMES BHand
-  PATHS libBHand_64/lib
-)
-
 #############
 ## Install ##
 #############
@@ -25,12 +14,12 @@ install(
 
 # install library to lib directory
 install(
-  FILES ${BHAND_LIB}
+  DIRECTORY lib/
   DESTINATION lib
 )
 
 install(
-  FILES ${BHAND_LIB64}
+  DIRECTORY libBHand_64/lib/
   DESTINATION libBHand_64/lib
 )
 
@@ -39,7 +28,7 @@ ament_export_include_directories(
 )
 
 ament_export_libraries(
-  ${BHAND_LIB}
+  BHand
 )
 
 ament_package()
