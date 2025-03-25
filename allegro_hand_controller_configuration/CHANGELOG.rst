@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.4.1 (2025-03-17)
 ------------------
 

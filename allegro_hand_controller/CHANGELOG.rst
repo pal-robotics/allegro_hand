@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.4.1 (2025-03-17)
 ------------------
 * Fix deprecated generate_parameter_library header

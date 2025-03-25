@@ -2,6 +2,11 @@
 Changelog for package allegro_bhand
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix libhand linking
+* Contributors: Aina
+
 1.4.1 (2025-03-17)
 ------------------
 
