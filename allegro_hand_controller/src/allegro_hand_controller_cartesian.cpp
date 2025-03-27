@@ -243,6 +243,13 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_activate
   }
 
 
+  for (const auto & joint : params_.joints) {
+    current_position_[joint_id_[joint]] =
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+  }
+
+  bhand_->SetJointPosition(current_position_.data());
+
   double * x_, * y_, * z_;
   x_ = new double[4];
   y_ = new double[4];

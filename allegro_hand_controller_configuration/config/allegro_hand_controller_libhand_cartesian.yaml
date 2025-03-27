@@ -2,11 +2,6 @@ gripper_${WHICH_HAND}_controller_cartesian:
   ros__parameters:
     type: allegro_hand_controller/AllegroHandControllerCartesian
     joints:
-    - gripper_${WHICH_HAND}_thumb_rotatory_joint
-    - gripper_${WHICH_HAND}_thumb_flexor_1_joint
-    - gripper_${WHICH_HAND}_thumb_flexor_2_joint
-    - gripper_${WHICH_HAND}_thumb_flexor_3_joint
-
     - gripper_${WHICH_HAND}_finger_1_rotatory_joint
     - gripper_${WHICH_HAND}_finger_1_flexor_1_joint
     - gripper_${WHICH_HAND}_finger_1_flexor_2_joint
@@ -21,6 +16,11 @@ gripper_${WHICH_HAND}_controller_cartesian:
     - gripper_${WHICH_HAND}_finger_3_flexor_1_joint
     - gripper_${WHICH_HAND}_finger_3_flexor_2_joint
     - gripper_${WHICH_HAND}_finger_3_flexor_3_joint
+
+    - gripper_${WHICH_HAND}_thumb_rotatory_joint
+    - gripper_${WHICH_HAND}_thumb_flexor_1_joint
+    - gripper_${WHICH_HAND}_thumb_flexor_2_joint
+    - gripper_${WHICH_HAND}_thumb_flexor_3_joint
 
     which_hand: ${WHICH_HAND}
 
