@@ -169,7 +169,7 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configur
   // callback to set desire joint position
   joint_cmd_sub_ =
     get_node()->create_subscription<allegro_msgs::msg::MoveFingertipCmd>(
-    "/allegroHand/fingertip_cmd", 1,
+    "allegro_" + params_.which_hand + "_hand/fingertip_cmd", 1,
     std::bind(&AllegroHandControllerCartesian::setFingerTipCallback, this, _1));
   return controller_interface::CallbackReturn::SUCCESS;
 }
