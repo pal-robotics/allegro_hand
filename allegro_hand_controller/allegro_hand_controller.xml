@@ -13,6 +13,13 @@
     AllegroHandController ros2_control controller.
   </description>
   </class>
+  <class name="allegro_hand_controller/AllegroHandControllerCartesianSimulation"
+         type="allegro_hand_controller::AllegroHandControllerCartesianSimulation" 
+         base_class_type="controller_interface::ControllerInterface">
+  <description>
+    AllegroHandController ros2_control controller.
+  </description>
+  </class>
 </library>
 
 

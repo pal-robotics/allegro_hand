@@ -8,6 +8,8 @@ ament_auto_find_build_dependencies()
 ament_auto_add_library(${PROJECT_NAME} SHARED
   src/allegro_hand_controller.cpp
   src/allegro_hand_controller_cartesian.cpp
+  src/allegro_hand_controller_cartesian_simulation.cpp
+
 
 )
 
