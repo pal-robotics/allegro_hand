@@ -354,6 +354,8 @@ void AllegroHandControllerCartesian::setFingerTipCallback(
 
   t_start_ = get_node()->get_clock()->now().seconds();
 
+  compute_trajectory_params();
+
 }
 
 void AllegroHandControllerCartesian::compute_trajectory_params()
