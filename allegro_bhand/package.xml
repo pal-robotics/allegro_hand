@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package>
   <name>allegro_bhand</name>
-  <version>1.4.2</version>
+  <version>1.4.3</version>
   <description>Computing grasp configurations.</description>
 
   <!-- One maintainer tag required, multiple allowed, one person per tag -->
