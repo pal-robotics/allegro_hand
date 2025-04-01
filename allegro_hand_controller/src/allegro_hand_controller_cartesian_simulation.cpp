@@ -41,8 +41,6 @@ AllegroHandControllerCartesianSimulation::AllegroHandControllerCartesianSimulati
 {
   state_interface_names_.resize(kTotalDegreesOfFreedom);
   desired_fingertip_.resize(4);
-  position_start_.resize(4);
-  position_interpolated_.resize(4);
   set_xyz_.resize(4);
   for (int i = 0; i < 4; i++) {
     set_xyz_[i] = new double[3];
@@ -198,16 +196,35 @@ controller_interface::CallbackReturn AllegroHandControllerCartesianSimulation::o
 
   // Creating a solver for each chain to compute the forward kinematics
   fk_solver_.resize(4);
-  ik_vel_solver_.resize(4);
   ik_pos_solver_.resize(4);
+  Eigen::Matrix<double, 6, 1> L;
+  L << 1.0, 1.0, 1.0, 0.0, 0.0, 0.0;       // Only position weights are set
   for (auto finger : finger_name_) {
     fk_solver_[finger_id_[finger]] =
       new KDL::ChainFkSolverPos_recursive(chain_[finger_id_[finger]]);
-    ik_vel_solver_[finger_id_[finger]] = new KDL::ChainIkSolverVel_pinv(chain_[finger_id_[finger]]);
-    ik_pos_solver_[finger_id_[finger]] = new KDL::ChainIkSolverPos_NR(
-      chain_[finger_id_[finger]],
-      *fk_solver_[finger_id_[finger]],
-      *ik_vel_solver_[finger_id_[finger]], 100, 1e-6);
+    ik_pos_solver_[finger_id_[finger]] = new KDL::ChainIkSolverPos_LMA(
+      chain_[finger_id_[finger]], L);
+  }
+
+  // Adding joint limits
+  const std::string urdf = get_robot_description();
+
+  urdf::Model model;
+  if (!model.initString(urdf)) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Failed to parse URDF");
+    return controller_interface::CallbackReturn::ERROR;
+  }
+
+  //input_ref_.writeFromNonRT(msg);
+
+  hard_limits.resize(params_.joints.size());
+
+  for (const auto & joint : params_.joints) {
+
+    if (!joint_limits::getJointLimits(model.getJoint(joint), hard_limits[joint_id_[joint]])) {
+      RCLCPP_ERROR(get_node()->get_logger(), "Failed to get hard limits from URDF");
+      return controller_interface::CallbackReturn::ERROR;
+    }
   }
 
   dt_ = rclcpp::Duration(std::chrono::duration<double, std::milli>(1e3 / this->get_update_rate()));
@@ -228,11 +245,11 @@ controller_interface::return_type AllegroHandControllerCartesianSimulation::upda
 
   interpolate(t_curr_);
 
-  for (auto finger : finger_name_) {
-    desired_pose_[finger_id_[finger]].p = KDL::Vector(
-      position_interpolated_[finger_id_[finger]][axes::x],
-      position_interpolated_[finger_id_[finger]][axes::y],
-      position_interpolated_[finger_id_[finger]][axes::z]);
+
+  for (const auto & joint : params_.joints) {
+    position_interpolated_[joint_id_[joint]] = std::clamp(
+      position_interpolated_[joint_id_[joint]], hard_limits[joint_id_[joint]].min_position + eps_,
+      hard_limits[joint_id_[joint]].max_position - eps_);
   }
 
 
@@ -264,11 +281,8 @@ controller_interface::return_type AllegroHandControllerCartesianSimulation::upda
   }
 
 
-  for (auto finger : finger_name_) {
-    for (size_t i = 0; i < chain_[finger_id_[finger]].getNrOfJoints(); i++) {
-      command_interfaces_[joint_id_[chain_[finger_id_[finger]].getSegment(i).getJoint().getName()]].
-      set_value(desired_jnt_array_[finger_id_[finger]](i));
-    }
+  for (auto joint : params_.joints) {
+    command_interfaces_[joint_id_[joint]].set_value(position_interpolated_[joint_id_[joint]]);
   }
 
   frame++;
@@ -348,15 +362,10 @@ controller_interface::CallbackReturn AllegroHandControllerCartesianSimulation::o
     desired_fingertip_[finger_id_[finger]][axes::x] = current_pose_[finger_id_[finger]].p.x();
     desired_fingertip_[finger_id_[finger]][axes::y] = current_pose_[finger_id_[finger]].p.y();
     desired_fingertip_[finger_id_[finger]][axes::z] = current_pose_[finger_id_[finger]].p.z();
-
-    RCLCPP_INFO(
-      this->get_node()->get_logger(), "Finger %s: x: %f, y: %f, z: %f", finger.c_str(),
-      desired_fingertip_[finger_id_[finger]][axes::x],
-      desired_fingertip_[finger_id_[finger]][axes::y],
-      desired_fingertip_[finger_id_[finger]][axes::z]);
   }
 
-  position_start_ = desired_fingertip_;
+  position_start_ = current_position_;
+  desired_position_ = current_position_;
 
 
   rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
@@ -406,6 +415,14 @@ void AllegroHandControllerCartesianSimulation::setFingerTipCallback(
   desired_fingertip_[finger_id_["finger_3"]][axes::x] = msg->gripper_finger_3_tip_link.data[0];
   desired_fingertip_[finger_id_["finger_3"]][axes::y] = msg->gripper_finger_3_tip_link.data[1];
   desired_fingertip_[finger_id_["finger_3"]][axes::z] = msg->gripper_finger_3_tip_link.data[2];
+
+
+  for (const auto & joint : params_.joints) {
+    current_position_[joint_id_[joint]] =
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+  }
+
+
   // Retrieving joint array for each finger
   for (auto finger : finger_name_) {
     for (size_t i = 0; i < chain_[finger_id_[finger]].getNrOfJoints(); i++) {
@@ -424,10 +441,39 @@ void AllegroHandControllerCartesianSimulation::setFingerTipCallback(
 
 
   for (auto finger : finger_name_) {
-    position_start_[finger_id_[finger]][axes::x] = current_pose_[finger_id_[finger]].p.x();
-    position_start_[finger_id_[finger]][axes::y] = current_pose_[finger_id_[finger]].p.y();
-    position_start_[finger_id_[finger]][axes::z] = current_pose_[finger_id_[finger]].p.z();
+    desired_pose_[finger_id_[finger]].p = KDL::Vector(
+      desired_fingertip_[finger_id_[finger]][axes::x],
+      desired_fingertip_[finger_id_[finger]][axes::y],
+      desired_fingertip_[finger_id_[finger]][axes::z]);
+    RCLCPP_INFO(
+      this->get_node()->get_logger(), "Desired pose for each finger: desired pose for %s: x: %f, y: %f, z: %f",
+      finger.c_str(), desired_pose_[finger_id_[finger]].p.x(),
+      desired_pose_[finger_id_[finger]].p.y(),
+      desired_pose_[finger_id_[finger]].p.z());
+
   }
+
+
+  for (auto finger : finger_name_) {
+    ik_pos_solver_[finger_id_[finger]]->CartToJnt(
+      current_jnt_array_[finger_id_[finger]],
+      desired_pose_[finger_id_[finger]],
+      desired_jnt_array_[finger_id_[finger]]);
+  }
+
+
+  position_start_ = current_position_;
+
+  for (auto finger : finger_name_) {
+    for (size_t i = 0; i < chain_[finger_id_[finger]].getNrOfJoints(); i++) {
+      desired_position_[joint_id_[chain_[finger_id_[finger]].getSegment(i).getJoint().getName()]]
+        =
+        desired_jnt_array_[finger_id_[finger]](i);
+    }
+  }
+
+
+  compute_trajectory_params();
 
 
   t_curr_ = 0.0;
@@ -440,13 +486,12 @@ void AllegroHandControllerCartesianSimulation::compute_trajectory_params()
   a_max_ = 0.0;
 
   // Computing timing parameters of position trajectory
-  if (desired_fingertip_ != position_start_) {
-
+  if (desired_position_ != position_start_) {
     int maxDiffIndex = 0;
-    double maxDiff = (desired_fingertip_[0] - position_start_[0]).norm();
+    double maxDiff = std::abs(desired_position_[0] - position_start_[0]);
 
-    for (int i = 1; i < 4; i++) {
-      double currentDiff = (desired_fingertip_[i] - position_start_[i]).norm();
+    for (size_t i = 1; i < position_start_.size(); ++i) {
+      double currentDiff = std::abs(desired_position_[i] - position_start_[i]);
       if (currentDiff > maxDiff) {
         maxDiff = currentDiff;
         maxDiffIndex = i;
@@ -457,10 +502,12 @@ void AllegroHandControllerCartesianSimulation::compute_trajectory_params()
     a_max_ = v_max / ( 2 * dt_.seconds());
     t_acc_ = v_max / a_max_;
     t_flat_ =
-      ((desired_fingertip_[maxDiffIndex] - position_start_[maxDiffIndex]).norm() - v_max *
-      t_acc_) / v_max;
+      (std::abs(desired_position_[maxDiffIndex] - position_start_[maxDiffIndex]) - v_max *
+      t_acc_) /
+      v_max;
 
-    scale_traj_ = (desired_fingertip_[maxDiffIndex] - position_start_[maxDiffIndex]).norm();
+
+    scale_traj_ = std::abs(desired_position_[maxDiffIndex] - position_start_[maxDiffIndex]);
 
   }
 
@@ -471,36 +518,40 @@ void AllegroHandControllerCartesianSimulation::interpolate(double t_curr)
 {
 
   // Check if the trajectory is already reached
-  if (desired_fingertip_ == position_start_) {
-    position_interpolated_ = desired_fingertip_;
+  if (desired_position_ == position_start_) {
+    position_interpolated_ = desired_position_;
     return;
   }
+
 
   double s = 0;
 
   // Computing the trajectory based on the current interpolation time
-  for (auto finger : finger_name_) {
-    double scale_ =
-      (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]).norm() /
-      scale_traj_;
+  for (auto joint: params_.joints) {
     if (t_curr < t_acc_) {
       s = 0.5 * a_max_ * t_curr * t_curr;
     } else if (t_curr >= t_acc_ && t_curr < t_acc_ + t_flat_) {
-      s = v_max * scale_ * (t_curr - t_acc_ / 2 );
+      s = v_max *
+        (std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]])) /
+        scale_traj_ *
+        (t_curr - t_acc_ / 2);
+
     } else if (t_curr >= t_acc_ + t_flat_ && t_curr < t_flat_ + 2 * t_acc_) {
-      s = (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]).norm() -
+      s = std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]) -
         0.5 * a_max_ *
         (t_flat_ + 2 * t_acc_ - t_curr) *
         (t_flat_ + 2 * t_acc_ - t_curr);
     } else {
-      s = (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]).norm();
+      s = std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]);
     }
 
-    position_interpolated_[finger_id_[finger]] = position_start_[finger_id_[finger]] + s *
-      (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]) /
-      (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]).norm();
+    position_interpolated_[joint_id_[joint]] = position_start_[joint_id_[joint]] + copysign(
+      1.0,
+      desired_position_[
+        joint_id_[joint]] - position_start_[joint_id_[joint]]) * s;
 
   }
+
 
 }
 
