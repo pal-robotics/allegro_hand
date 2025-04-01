@@ -60,7 +60,7 @@ def setup_controller_configuration(context: LaunchContext):
     remappings = {"WHICH_HAND": which_hand}
     param_file = os.path.join(
         get_package_share_directory('allegro_hand_controller_configuration'),
-        'config', 'allegro_hand_controller_libhand_cartesian.yaml')
+        'config', 'allegro_hand_controller_cartesian_simulation.yaml')
 
     parsed_yaml = parse_parametric_yaml(source_files=[param_file], param_rewrites=remappings)
 
