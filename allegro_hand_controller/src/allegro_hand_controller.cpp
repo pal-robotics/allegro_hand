@@ -153,7 +153,7 @@ controller_interface::CallbackReturn AllegroHandController::on_activate(
   }
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_optional().value();
 
     desired_position_[joint_id_[joint]] = current_position_[joint_id_[joint]];
   }
@@ -190,7 +190,7 @@ controller_interface::return_type AllegroHandController::update(
 
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_optional().value();
   }
   bhand_->SetJointPosition(current_position_.data());
   bhand_->UpdateControl(frame * ALLEGRO_CONTROL_TIME_INTERVAL);
