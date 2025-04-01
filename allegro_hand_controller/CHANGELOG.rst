@@ -2,6 +2,11 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix get_value warning from ros2 sync
+* Contributors: Aina
+
 1.4.2 (2025-03-25)
 ------------------
 
