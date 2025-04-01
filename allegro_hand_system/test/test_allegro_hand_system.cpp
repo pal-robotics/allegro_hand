@@ -260,14 +260,11 @@ void AllegroHandSystemTest::test_export_state_interfaces()
     ASSERT_EQ(states[i].get_name(), interface_name) << "i:" << i;
 
     // only position interfaces have values
-    double value;
     if (interface_idx == 0) {
       const auto interface_value = 1.0 + (i / kNumInterfaces);
-      ASSERT_TRUE(states[i].get_value(value));
-      ASSERT_EQ(value, interface_value) << "i:" << i;
+      ASSERT_EQ(states[i].get_optional(), interface_value) << "i:" << i;
     } else {
-      ASSERT_TRUE(states[i].get_value(value));
-      ASSERT_TRUE(std::isnan(value));
+      ASSERT_TRUE(std::isnan(*states[i].get_optional()));
     }
   }
 }
