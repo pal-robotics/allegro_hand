@@ -127,24 +127,6 @@ controller_interface::CallbackReturn AllegroHandControllerCartesianSimulation::o
     desired_torque_[i] = 0.0;
   }
 
-  if (params_.which_hand == "left") {
-    bhand_ = std::unique_ptr<BHand>(bhCreateLeftHand());
-  } else {
-    bhand_ = std::unique_ptr<BHand>(bhCreateRightHand());
-  }
-  bhand_->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
-  bhand_->SetMotionType(eMotionType_NONE);
-  bhand_->SetMotionType(eMotionType_FINGERTIP_MOVING);
-  Array Kp;
-  Array Kd;
-  for (const auto & joint : params_.joints) {
-    const auto & gains = params_.gains.joints_map.at(joint);
-
-    Kp[joint_id_[joint]] = gains.p;
-    Kd[joint_id_[joint]] = gains.d;
-  }
-  bhand_->SetGainsEx(Kp.data(), Kd.data());
-
   // This order is necessary to make bhand work
   for (auto finger : finger_name_) {
     if (finger == "finger_1") {
@@ -180,8 +162,8 @@ controller_interface::CallbackReturn AllegroHandControllerCartesianSimulation::o
   desired_pose_.resize(4);
   for (auto finger : finger_name_) {
     if (!tree_.getChain(
-        "gripper_" + params_.which_hand + "_palm_link",
-        "gripper_" + params_.which_hand + "_" + finger + "_tip_link",
+        params_.which_hand + "_palm_link",
+        params_.which_hand + "_" + finger + "_tip_link",
         chain_[finger_id_[finger]]))
     {
       RCLCPP_ERROR(
@@ -230,9 +212,18 @@ controller_interface::CallbackReturn AllegroHandControllerCartesianSimulation::o
   dt_ = rclcpp::Duration(std::chrono::duration<double, std::milli>(1e3 / this->get_update_rate()));
 
   // callback to set desire joint position
+
+  size_t pos = params_.which_hand.rfind('_');
+  std::string side;
+
+  if (pos != std::string::npos) {
+    side = params_.which_hand.substr(pos);          // Extract "right" or "left"
+  } else {
+    side = "";
+  }
   joint_cmd_sub_ =
     get_node()->create_subscription<allegro_msgs::msg::MoveFingertipCmd>(
-    "allegro_" + params_.which_hand + "_hand/fingertip_cmd", 1,
+    "allegro" + side + "_hand/fingertip_cmd", 1,
     std::bind(&AllegroHandControllerCartesianSimulation::setFingerTipCallback, this, _1));
   return controller_interface::CallbackReturn::SUCCESS;
 }
