@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.4.3 (2025-04-01)
 ------------------
 

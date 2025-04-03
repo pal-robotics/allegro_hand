@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.4.3 (2025-04-01)
 ------------------
 * Fix get_value warning from ros2 sync

@@ -2,6 +2,11 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add allegro hand controller dependency
+* Contributors: Aina Irisarri
+
 1.4.3 (2025-04-01)
 ------------------
 
