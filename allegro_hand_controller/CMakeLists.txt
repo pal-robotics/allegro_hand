@@ -29,11 +29,6 @@ ament_auto_add_executable(allegro_hand_interactive_marker
   src/interactive_marker_allegro.cpp
 )
 
-ament_auto_add_executable(xela_vector
-  src/xela_vector.cpp
-)
-
-
 if(BUILD_TESTING)
   ament_auto_find_test_dependencies()
   ament_lint_auto_find_test_dependencies()
