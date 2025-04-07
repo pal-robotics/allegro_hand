@@ -12,9 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-#ifndef ALLEGRO_HAND_CONTROLLER_CARTESIAN_ALLEGRO_HAND_CONTROLLER_HPP_
-#define ALLEGRO_HAND_CONTROLLER_CARTESIAN_ALLEGRO_HAND_CONTROLLER_HPP_
+#ifndef ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_CARTESIAN_SIMULATION_HPP_
+#define ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_CARTESIAN_SIMULATION_HPP_
 
 #include <memory>
 #include <string>
@@ -25,7 +24,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include <rcl_interfaces/msg/parameter_event.hpp>
-#include "realtime_tools/realtime_buffer.h"
+#include <realtime_tools/realtime_buffer.hpp>
 #include "std_msgs/msg/detail/float64_multi_array__struct.hpp"
 #include "allegro_bhand/BHand.h"
 #include "sensor_msgs/msg/joint_state.hpp"
@@ -59,7 +58,6 @@ enum axes
   y = 1,
   z = 2
 };
-
 
 class AllegroHandControllerCartesianSimulation : public controller_interface::ControllerInterface
 {
@@ -126,7 +124,6 @@ protected:
   double a_max_ = 0.0;
   rclcpp::Duration dt_;
 
-
   KDL::Tree tree_;
   std::vector<KDL::Chain> chain_;
   std::vector<KDL::ChainFkSolverPos_recursive *> fk_solver_;
@@ -136,10 +133,9 @@ protected:
   std::vector<KDL::Frame> current_pose_;
   std::vector<KDL::Frame> desired_pose_;
 
-
   allegro_hand_controller_parameters::Params params_;
 };
 
 }  // namespace allegro_hand_controller
 
-#endif  // ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_HPP_
+#endif  // ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_CARTESIAN_SIMULATION_HPP_
