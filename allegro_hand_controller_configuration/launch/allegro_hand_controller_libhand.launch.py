@@ -37,7 +37,8 @@ class LaunchArguments(LaunchArgumentsBase):
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
 
-    launch_description.add_action(OpaqueFunction(function=setup_controller_configuration))
+    launch_description.add_action(OpaqueFunction(
+        function=setup_controller_configuration))
 
     launch_controller = generate_load_controller_launch_description(
         controller_name=LaunchConfiguration("controller_name"),
@@ -72,19 +73,21 @@ def setup_controller_configuration(context: LaunchContext):
         get_package_share_directory('allegro_hand_controller_configuration'),
         'config', 'allegro_hand_controller_libhand.yaml')
 
-    parsed_yaml = parse_parametric_yaml(source_files=[param_file], param_rewrites=remappings)
+    parsed_yaml = parse_parametric_yaml(
+        source_files=[param_file], param_rewrites=remappings)
 
     controller_name_cartesian = f"gripper_{which_hand}_controller_cartesian"
     param_file_cartesian = os.path.join(
         get_package_share_directory('allegro_hand_controller_configuration'),
         'config', 'allegro_hand_controller_libhand_cartesian.yaml')
 
-    parsed_yaml_cartesian = parse_parametric_yaml(source_files=[param_file_cartesian], 
+    parsed_yaml_cartesian = parse_parametric_yaml(source_files=[param_file_cartesian],
                                                   param_rewrites=remappings)
 
     return [SetLaunchConfiguration('controller_name', controller_name),
             SetLaunchConfiguration('controller_config', parsed_yaml),
-            SetLaunchConfiguration('controller_name_cartesian', controller_name_cartesian),
+            SetLaunchConfiguration(
+                'controller_name_cartesian', controller_name_cartesian),
             SetLaunchConfiguration('controller_config_cartesian', parsed_yaml_cartesian)]
 
 

@@ -36,13 +36,14 @@ class LaunchArguments(LaunchArgumentsBase):
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
 
-    launch_description.add_action(OpaqueFunction(function=setup_controller_configuration))
+    launch_description.add_action(OpaqueFunction(
+        function=setup_controller_configuration))
 
     launch_controller = generate_load_controller_launch_description(
         controller_name=LaunchConfiguration("controller_name"),
         controller_params_file=LaunchConfiguration("controller_config"),
         extra_spawner_args=["--activate-as-group"]
-        )
+    )
 
     launch_description.add_action(launch_controller)
 
@@ -61,7 +62,8 @@ def setup_controller_configuration(context: LaunchContext):
     param_file = os.path.join(
         get_package_share_directory('allegro_hand_controller_configuration'),
         'config', 'allegro_hand_chain_controller.yaml')
-    parsed_yaml = parse_parametric_yaml(source_files=[param_file], param_rewrites=remappings)
+    parsed_yaml = parse_parametric_yaml(
+        source_files=[param_file], param_rewrites=remappings)
 
     return [SetLaunchConfiguration('controller_name', controller_name),
             SetLaunchConfiguration('controller_config', parsed_yaml)]
