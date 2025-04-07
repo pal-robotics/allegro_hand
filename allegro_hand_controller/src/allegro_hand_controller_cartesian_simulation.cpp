@@ -435,11 +435,11 @@ void AllegroHandControllerCartesianSimulation::setFingerTipCallback(
       desired_fingertip_[finger_id_[finger]][axes::y],
       desired_fingertip_[finger_id_[finger]][axes::z]);
     RCLCPP_INFO(
-      this->get_node()->get_logger(), "Desired pose for each finger: desired pose for %s: x: %f, y: %f, z: %f",
+      this->get_node()->get_logger(),
+      "Desired pose for each finger: desired pose for %s: x: %f, y: %f, z: %f",
       finger.c_str(), desired_pose_[finger_id_[finger]].p.x(),
       desired_pose_[finger_id_[finger]].p.y(),
       desired_pose_[finger_id_[finger]].p.z());
-
   }
 
   for (auto finger : finger_name_) {
@@ -515,7 +515,6 @@ void AllegroHandControllerCartesianSimulation::interpolate(double t_curr)
         (std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]])) /
         scale_traj_ *
         (t_curr - t_acc_ / 2);
-
     } else if (t_curr >= t_acc_ + t_flat_ && t_curr < t_flat_ + 2 * t_acc_) {
       s = std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]) -
         0.5 * a_max_ *

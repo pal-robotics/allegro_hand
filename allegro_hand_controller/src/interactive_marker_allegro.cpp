@@ -301,7 +301,6 @@ BasicControlsNode::processFeedbackThumb(
     } else if (desired_position_thumb_[2] < -0.07) {
       desired_position_thumb_[2] = -0.07;
     }
-
   }
 
   server_->applyChanges();
