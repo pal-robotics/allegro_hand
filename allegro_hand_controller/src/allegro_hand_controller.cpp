@@ -137,13 +137,12 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     return controller_interface::CallbackReturn::ERROR;
   }
 
-  //input_ref_.writeFromNonRT(msg);
+  // input_ref_.writeFromNonRT(msg);
 
   hard_limits.resize(params_.joints.size());
 
   int idx = 0;
   for (const auto & joint : params_.joints) {
-
     if (!joint_limits::getJointLimits(model.getJoint(joint), hard_limits[idx])) {
       RCLCPP_ERROR(get_node()->get_logger(), "Failed to get hard limits from URDF");
       return controller_interface::CallbackReturn::ERROR;
@@ -269,10 +268,38 @@ void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::Const
 
   for (const auto & joint : params_.joints) {
     position_start_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_optional().value();
   }
 
   t_start_ = get_node()->get_clock()->now().seconds();
+}
+
+void AllegroHandController::compute_trajectory_params()
+{
+  t_acc_ = 0.0;
+
+  t_flat_ = 0.0;
+
+  // Computing timing parameters of position trajectory
+  if (desired_position_ != position_start_) {
+    double maxDiff = std::abs(desired_position_[0] - position_start_[0]);
+
+    for (size_t i = 1; i < position_start_.size(); ++i) {
+      double currentDiff = std::abs(desired_position_[i] - position_start_[i]);
+      if (currentDiff > maxDiff) {
+        maxDiff = currentDiff;
+        maxDiffIndex_ = i;
+      }
+    }
+
+    a_max_ = v_max / (2 * dt_.seconds());
+    t_acc_ = v_max / a_max_;
+
+    t_flat_ =
+      (std::abs(desired_position_[maxDiffIndex_] - position_start_[maxDiffIndex_]) - v_max *
+      t_acc_) /
+      v_max;
+  }
 }
 
 void AllegroHandController::interpolate(double t_curr)
@@ -282,42 +309,20 @@ void AllegroHandController::interpolate(double t_curr)
     return;
   }
 
-
-  int maxDiffIndex = 0;
-  double maxDiff = std::abs(desired_position_[0] - position_start_[0]);
-
-  for (size_t i = 1; i < position_start_.size(); ++i) {
-    double currentDiff = std::abs(desired_position_[i] - position_start_[i]);
-    if (currentDiff > maxDiff) {
-      maxDiff = currentDiff;
-      maxDiffIndex = i;
-    }
-  }
-
-  double a_max;
-
-  a_max = v_max / ( 2 * dt_.seconds());
-  t_acc_ = v_max / a_max;
-
-
-  double s = 0;
-
-  t_flat_ =
-    (std::abs(desired_position_[maxDiffIndex] - position_start_[maxDiffIndex]) - v_max * t_acc_) /
-    v_max;
+  double s = 0.0;
 
   for (auto joint : params_.joints) {
     if (t_curr < t_acc_) {
-      s = 0.5 * a_max * t_curr * t_curr;
+      s = 0.5 * a_max_ * t_curr * t_curr;
     } else if (t_curr >= t_acc_ && t_curr < t_acc_ + t_flat_) {
       s = v_max *
         (std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]])) /
-        (std::abs(desired_position_[maxDiffIndex] - position_start_[maxDiffIndex])) *
+        (std::abs(desired_position_[maxDiffIndex_] - position_start_[maxDiffIndex_])) *
         (t_curr - t_acc_ / 2);
 
     } else if (t_curr >= t_acc_ + t_flat_ && t_curr < t_flat_ + 2 * t_acc_) {
       s = std::abs(desired_position_[joint_id_[joint]] - position_start_[joint_id_[joint]]) -
-        0.5 * a_max *
+        0.5 * a_max_ *
         (t_flat_ + 2 * t_acc_ - t_curr) *
         (t_flat_ + 2 * t_acc_ - t_curr);
     } else {
@@ -329,9 +334,7 @@ void AllegroHandController::interpolate(double t_curr)
       desired_position_[
         joint_id_[joint]] - position_start_[joint_id_[joint]]) * s;
   }
-
 }
-
 
 }  // namespace allegro_hand_controller
 #include "pluginlib/class_list_macros.hpp"

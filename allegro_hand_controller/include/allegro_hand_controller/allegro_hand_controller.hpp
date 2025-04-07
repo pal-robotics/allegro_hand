@@ -25,7 +25,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include <rcl_interfaces/msg/parameter_event.hpp>
-#include "realtime_tools/realtime_buffer.hpp"
+#include <realtime_tools/realtime_buffer.hpp>
 #include "std_msgs/msg/detail/float64_multi_array__struct.hpp"
 #include "allegro_bhand/BHand.h"
 #include "sensor_msgs/msg/joint_state.hpp"
@@ -70,7 +70,6 @@ enum HandParameters : uint8_t
   kTotalDegreesOfFreedom = kNumJoints * kNumFingers,
 };
 
-
 using FloatType = std_msgs::msg::Float64MultiArray;
 using Array = std::array<double, HandParameters::kTotalDegreesOfFreedom>;
 
@@ -95,8 +94,6 @@ public:
   controller_interface::CallbackReturn on_deactivate(
     const rclcpp_lifecycle::State & previous_state) override;
   void setJointCallback(sensor_msgs::msg::JointState::ConstSharedPtr msg);
-
-  void interpolate(double t_curr);
 
 protected:
   std::vector<std::string> command_joint_names_;
@@ -124,12 +121,20 @@ protected:
   double t_flat_ = 0.0;
   double t_curr_ = 0.0;
   double t_start_ = 0.0;
+  double a_max_ = 0.0;
+
+  rclcpp::Duration dt_;
+
+private:
   double v_max = 1.5;
 
   Array position_start_;
   Array position_interpolated_;
-  rclcpp::Duration dt_;
+  int maxDiffIndex_ = 0;
 
+
+  void compute_trajectory_params();
+  void interpolate(double t_curr);
 };
 
 }  // namespace allegro_hand_controller

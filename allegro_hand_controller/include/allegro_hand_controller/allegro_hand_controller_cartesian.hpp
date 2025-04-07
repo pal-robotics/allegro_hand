@@ -13,8 +13,8 @@
 // limitations under the License.
 
 
-#ifndef ALLEGRO_HAND_CONTROLLER_CARTESIAN_ALLEGRO_HAND_CONTROLLER_HPP_
-#define ALLEGRO_HAND_CONTROLLER_CARTESIAN_ALLEGRO_HAND_CONTROLLER_HPP_
+#ifndef ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_CARTESIAN_HPP_
+#define ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_CARTESIAN_HPP_
 
 #include <memory>
 #include <string>
@@ -25,7 +25,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include <rcl_interfaces/msg/parameter_event.hpp>
-#include "realtime_tools/realtime_buffer.h"
+#include <realtime_tools/realtime_buffer.hpp>
 #include "std_msgs/msg/detail/float64_multi_array__struct.hpp"
 #include "allegro_bhand/BHand.h"
 #include "sensor_msgs/msg/joint_state.hpp"
@@ -43,8 +43,6 @@
 #include "allegro_hand_controller/allegro_hand_controller.hpp"
 #include "allegro_msgs/msg/move_fingertip_cmd.hpp"
 
-#define ALLEGRO_CONTROL_TIME_INTERVAL 0.002
-
 namespace allegro_hand_controller
 {
 enum axes
@@ -54,17 +52,13 @@ enum axes
   z = 2
 };
 
-
-class AllegroHandControllerCartesian : public controller_interface::ControllerInterface
+class AllegroHandControllerCartesian : public allegro_hand_controller::AllegroHandController
 {
 public:
   AllegroHandControllerCartesian();
 
   ~AllegroHandControllerCartesian() {}
 
-  controller_interface::CallbackReturn on_init() override;
-  controller_interface::InterfaceConfiguration command_interface_configuration() const override;
-  controller_interface::InterfaceConfiguration state_interface_configuration() const override;
   controller_interface::CallbackReturn on_configure(
     const rclcpp_lifecycle::State & previous_state) override;
   controller_interface::return_type update(
@@ -73,24 +67,9 @@ public:
   controller_interface::CallbackReturn on_activate(
     const rclcpp_lifecycle::State & previous_state) override;
 
-  controller_interface::CallbackReturn on_deactivate(
-    const rclcpp_lifecycle::State & previous_state) override;
   void setFingerTipCallback(allegro_msgs::msg::MoveFingertipCmd::ConstSharedPtr msg);
 
-  void compute_trajectory_params();
-  void interpolate(double t);
-
-protected:
-  std::vector<std::string> command_joint_names_;
-  std::shared_ptr<allegro_hand_controller_parameters::ParamListener> param_listener_;
-  std::vector<std::vector<std::string>> state_interface_names_;
-  template<typename T>
-  using InterfaceReferences = std::vector<std::vector<std::reference_wrapper<T>>>;
-  Array current_position_;
-  Array desired_position_;
-  Array desired_torque_;
-  std::vector<std::string> joint_names_;
-
+private:
   std::vector<Eigen::Vector3d> desired_fingertip_;
   std::vector<Eigen::Vector3d> position_start_;
   std::vector<Eigen::Vector3d> position_interpolated_;
@@ -100,26 +79,13 @@ protected:
   std::vector<std::string> finger_name_ = {"finger_1", "finger_2", "finger_3", "thumb"};
   std::map<std::string, int> finger_id_;
 
-  realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>> rt_buffer_ptr_;
-
-  std::map<std::string, int> joint_id_;
-  InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
-  std::unique_ptr<BHand> bhand_;
-  int frame = 0;
-  rclcpp::Subscription<allegro_msgs::msg::MoveFingertipCmd>::SharedPtr joint_cmd_sub_;
-
-  double t_acc_ = 0.0;
-  double t_flat_ = 0.0;
-  double t_curr_ = 0.0;
-  double t_start_ = 0.0;
+  rclcpp::Subscription<allegro_msgs::msg::MoveFingertipCmd>::SharedPtr fingertip_cmd_sub_;
 
   double v_max = 0.5;
-  double a_max_ = 0.0;
-  rclcpp::Duration dt_;
-
-  allegro_hand_controller_parameters::Params params_;
+  void compute_trajectory_params();
+  void interpolate(double t);
 };
 
 }  // namespace allegro_hand_controller
 
-#endif  // ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_HPP_
+#endif  // ALLEGRO_HAND_CONTROLLER__ALLEGRO_HAND_CONTROLLER_CARTESIAN_HPP_

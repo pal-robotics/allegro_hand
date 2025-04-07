@@ -36,10 +36,8 @@ using std::placeholders::_1;
 
 
 AllegroHandControllerCartesian::AllegroHandControllerCartesian()
-: controller_interface::ControllerInterface(),
-  dt_(0, 0)
+: allegro_hand_controller::AllegroHandController()
 {
-  state_interface_names_.resize(kTotalDegreesOfFreedom);
   desired_fingertip_.resize(4);
   position_start_.resize(4);
   position_interpolated_.resize(4);
@@ -49,103 +47,13 @@ AllegroHandControllerCartesian::AllegroHandControllerCartesian()
   }
 }
 
-controller_interface::CallbackReturn AllegroHandControllerCartesian::on_init()
-{
-  try {
-    param_listener_ =
-      std::make_shared<allegro_hand_controller_parameters::ParamListener>(get_node());
-    params_ = param_listener_->get_params();
-  } catch (const std::exception & e) {
-    fprintf(stderr, "Exception thrown during init stage with message: %s \n", e.what());
-    return controller_interface::CallbackReturn::ERROR;
-  }
-  return controller_interface::CallbackReturn::SUCCESS;
-}
-
-controller_interface::InterfaceConfiguration
-AllegroHandControllerCartesian::command_interface_configuration()
-const
-{
-  std::vector<std::string> command_interfaces_config_names;
-
-  controller_interface::InterfaceConfiguration conf;
-  conf.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-  for (const auto & joint_name : joint_names_) {
-    conf.names.push_back(joint_name + "/effort");
-  }
-  return conf;
-}
-
-controller_interface::InterfaceConfiguration
-AllegroHandControllerCartesian::state_interface_configuration()
-const
-{
-  controller_interface::InterfaceConfiguration conf;
-  conf.type = controller_interface::interface_configuration_type::INDIVIDUAL;
-  conf.names.reserve(3 * params_.joints.size());
-  for (const auto & joint_name : params_.joints) {
-    for (int i = 0; i < 3; i++) {
-      conf.names.push_back(state_interface_names_[joint_id_.at(joint_name)][i]);
-    }
-  }
-  return conf;
-}
-
 controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configure(
-  const rclcpp_lifecycle::State &)
+  const rclcpp_lifecycle::State & prev_state)
 {
-  if (!param_listener_) {
-    RCLCPP_ERROR(rclcpp::get_logger("node "), "Error encountered during init");
-    return controller_interface::CallbackReturn::ERROR;
+  auto result = AllegroHandController::on_configure(prev_state);
+  if (result != controller_interface::CallbackReturn::SUCCESS) {
+    return result;  // Propagate error if the base configuration fails
   }
-  if (params_.joints.empty()) {
-    RCLCPP_ERROR(rclcpp::get_logger("node "), "Joint name cannot be empty");
-    return controller_interface::CallbackReturn::ERROR;
-  } else if (params_.joints.size() != kTotalDegreesOfFreedom) {
-    RCLCPP_ERROR(
-      rclcpp::get_logger(
-        "node "), "This controller should have %d joints", kTotalDegreesOfFreedom);
-    return controller_interface::CallbackReturn::ERROR;
-  }
-  command_interfaces_.reserve(params_.joints.size());
-  joint_state_interfaces_.resize(params_.joints.size());
-
-
-  Interfaces pos_iface = Interfaces::position;
-  Interfaces vel_iface = Interfaces::velocity;
-  Interfaces eff_iface = Interfaces::effort;
-
-  joint_names_ = params_.joints;
-
-  for (size_t i = 0; i < joint_names_.size(); ++i) {
-    joint_id_.insert(std::make_pair(joint_names_[i], i));
-    state_interface_names_[i].resize(3);
-
-    state_interface_names_[i][pos_iface] = joint_names_[i] + "/position";
-    state_interface_names_[i][vel_iface] = joint_names_[i] + "/velocity";
-    state_interface_names_[i][eff_iface] = joint_names_[i] + "/effort";
-    current_position_[i] = 0.0;
-    desired_position_[i] = 0.0;
-    desired_torque_[i] = 0.0;
-  }
-
-  if (params_.which_hand == "left") {
-    bhand_ = std::unique_ptr<BHand>(bhCreateLeftHand());
-  } else {
-    bhand_ = std::unique_ptr<BHand>(bhCreateRightHand());
-  }
-  bhand_->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
-  bhand_->SetMotionType(eMotionType_NONE);
-  bhand_->SetMotionType(eMotionType_FINGERTIP_MOVING);
-  Array Kp;
-  Array Kd;
-  for (const auto & joint : params_.joints) {
-    const auto & gains = params_.gains.joints_map.at(joint);
-
-    Kp[joint_id_[joint]] = gains.p;
-    Kd[joint_id_[joint]] = gains.d;
-  }
-  bhand_->SetGainsEx(Kp.data(), Kd.data());
 
   // This order is necessary to make bhand work
   for (auto finger : finger_name_) {
@@ -164,10 +72,8 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configur
     }
   }
 
-  dt_ = rclcpp::Duration(std::chrono::duration<double, std::milli>(1e3 / this->get_update_rate()));
-
   // callback to set desire joint position
-  joint_cmd_sub_ =
+  fingertip_cmd_sub_ =
     get_node()->create_subscription<allegro_msgs::msg::MoveFingertipCmd>(
     "allegro_" + params_.which_hand + "_hand/fingertip_cmd", 1,
     std::bind(&AllegroHandControllerCartesian::setFingerTipCallback, this, _1));
@@ -190,7 +96,7 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
 
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_optional().value();
   }
 
   params_ = param_listener_->get_params();
@@ -216,8 +122,12 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
   bhand_->GetJointTorque(desired_torque_.data());
 
   for (const auto & joint : params_.joints) {
-    command_interfaces_[joint_id_[joint]].set_value(desired_torque_[joint_id_[joint]]);
-
+    if (!command_interfaces_[joint_id_[joint]].set_value(desired_torque_[joint_id_[joint]])) {
+      RCLCPP_ERROR(
+        this->get_node()->get_logger(), "Failed to set command value for joint %s",
+        joint.c_str());
+      return controller_interface::return_type::ERROR;
+    }
   }
 
   frame++;
@@ -245,7 +155,7 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_activate
 
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_optional().value();
   }
 
   bhand_->SetJointPosition(current_position_.data());
@@ -292,25 +202,6 @@ controller_interface::CallbackReturn AllegroHandControllerCartesian::on_activate
   return controller_interface::CallbackReturn::SUCCESS;
 }
 
-controller_interface::CallbackReturn AllegroHandControllerCartesian::on_deactivate(
-  const rclcpp_lifecycle::State &)
-{
-
-  release_interfaces();
-  for (auto joint : params_.joints) {
-    joint_state_interfaces_[joint_id_[joint]].clear();
-  }
-
-  for (size_t i = 0; i < command_interfaces_.size(); ++i) {
-    command_interfaces_[i].set_value(0.0);   // Set effort to 0 to deactivate
-  }
-
-  rt_buffer_ptr_ = realtime_tools::RealtimeBuffer<std::shared_ptr<sensor_msgs::msg::JointState>>(
-    nullptr);
-
-  return controller_interface::CallbackReturn::SUCCESS;
-}
-
 // Called when a desired fingertip position message is received
 void AllegroHandControllerCartesian::setFingerTipCallback(
   allegro_msgs::msg::MoveFingertipCmd::ConstSharedPtr msg)
@@ -333,7 +224,7 @@ void AllegroHandControllerCartesian::setFingerTipCallback(
 
   for (const auto & joint : params_.joints) {
     current_position_[joint_id_[joint]] =
-      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_value();
+      joint_state_interfaces_[joint_id_[joint]][Interfaces::position].get().get_optional().value();
   }
 
   bhand_->SetJointPosition(current_position_.data());
@@ -355,7 +246,6 @@ void AllegroHandControllerCartesian::setFingerTipCallback(
   t_start_ = get_node()->get_clock()->now().seconds();
 
   compute_trajectory_params();
-
 }
 
 void AllegroHandControllerCartesian::compute_trajectory_params()
@@ -366,7 +256,6 @@ void AllegroHandControllerCartesian::compute_trajectory_params()
 
   // Computing timing parameters of position trajectory
   if (desired_fingertip_ != position_start_) {
-
     int maxDiffIndex = 0;
     double maxDiff = (desired_fingertip_[0] - position_start_[0]).norm();
 
@@ -386,15 +275,12 @@ void AllegroHandControllerCartesian::compute_trajectory_params()
       t_acc_) / v_max;
 
     scale_traj_ = (desired_fingertip_[maxDiffIndex] - position_start_[maxDiffIndex]).norm();
-
   }
-
 }
 
 
 void AllegroHandControllerCartesian::interpolate(double t_curr)
 {
-
   // Check if the trajectory is already reached
   if (desired_fingertip_ == position_start_) {
     position_interpolated_ = desired_fingertip_;
@@ -424,11 +310,8 @@ void AllegroHandControllerCartesian::interpolate(double t_curr)
     position_interpolated_[finger_id_[finger]] = position_start_[finger_id_[finger]] + s *
       (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]) /
       (desired_fingertip_[finger_id_[finger]] - position_start_[finger_id_[finger]]).norm();
-
   }
-
 }
-
 
 }  // namespace allegro_hand_controller
 #include "pluginlib/class_list_macros.hpp"
