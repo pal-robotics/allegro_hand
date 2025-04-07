@@ -507,7 +507,7 @@ void AllegroHandControllerCartesianSimulation::interpolate(double t_curr)
   double s = 0;
 
   // Computing the trajectory based on the current interpolation time
-  for (auto joint: params_.joints) {
+  for (auto joint : params_.joints) {
     if (t_curr < t_acc_) {
       s = 0.5 * a_max_ * t_curr * t_curr;
     } else if (t_curr >= t_acc_ && t_curr < t_acc_ + t_flat_) {
