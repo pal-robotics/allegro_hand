@@ -1,3 +1,16 @@
+// Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 #include <chrono>
 #include <memory>
 #include <string>
@@ -116,7 +129,6 @@ BasicControlsNode::BasicControlsNode(const rclcpp::NodeOptions & options)
     get_node_logging_interface(),
     get_node_topics_interface(),
     get_node_services_interface());
-
 
   tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
   tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
@@ -258,7 +270,6 @@ BasicControlsNode::processButtonFeedback(
     message.gripper_finger_3_tip_link.data.push_back(desired_position_finger_3_[2]);
 
     publisher_->publish(message);
-
   }
 
   server_->applyChanges();
@@ -269,7 +280,6 @@ BasicControlsNode::processFeedbackThumb(
   const visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr & feedback)
 {
   if (feedback->event_type == visualization_msgs::msg::InteractiveMarkerFeedback::POSE_UPDATE) {
-
     desired_position_thumb_[0] = feedback->pose.position.x;
     desired_position_thumb_[1] = feedback->pose.position.y;
     desired_position_thumb_[2] = feedback->pose.position.z;
@@ -357,9 +367,7 @@ BasicControlsNode::processFeedbackFinger2(
     } else if (desired_position_finger_2_[2] < -0.04) {
       desired_position_finger_2_[2] = -0.04;
     }
-
   }
-
   server_->applyChanges();
 }
 
@@ -369,11 +377,9 @@ BasicControlsNode::processFeedbackFinger3(
   const visualization_msgs::msg::InteractiveMarkerFeedback::ConstSharedPtr & feedback)
 {
   if (feedback->event_type == visualization_msgs::msg::InteractiveMarkerFeedback::POSE_UPDATE) {
-
     desired_position_finger_3_[0] = feedback->pose.position.x;
     desired_position_finger_3_[1] = feedback->pose.position.y;
     desired_position_finger_3_[2] = feedback->pose.position.z;
-
 
     if (desired_position_finger_3_[0] > 0.117) {
       desired_position_finger_3_[0] = 0.117;
@@ -392,9 +398,7 @@ BasicControlsNode::processFeedbackFinger3(
     } else if (desired_position_finger_3_[2] < -0.04) {
       desired_position_finger_3_[2] = -0.04;
     }
-
   }
-
   server_->applyChanges();
 }
 
@@ -425,8 +429,8 @@ BasicControlsNode::alignMarker(
 
 void
 BasicControlsNode::make6DofMarker(
-  bool fixed, std::string frame_name, unsigned int interaction_mode,
-  const tf2::Vector3 & position,
+  bool, std::string frame_name, unsigned int interaction_mode,
+  const tf2::Vector3 &,
   bool show_6dof)
 {
   while (!first_pos) {
@@ -477,7 +481,6 @@ BasicControlsNode::make6DofMarker(
 
   visualization_msgs::msg::InteractiveMarkerControl control;
 
-
   if (show_6dof) {
     tf2::Quaternion orien(1.0, 0.0, 0.0, 1.0);
     orien.normalize();
@@ -526,7 +529,7 @@ BasicControlsNode::make6DofMarker(
 }
 
 void
-BasicControlsNode::makeButtonMarker(const tf2::Vector3 & position)
+BasicControlsNode::makeButtonMarker(const tf2::Vector3 &)
 {
   publisher_ = this->create_publisher<allegro_msgs::msg::MoveFingertipCmd>(
     "allegroHand/fingertip_cmd",
@@ -547,7 +550,6 @@ BasicControlsNode::makeButtonMarker(const tf2::Vector3 & position)
   control.interaction_mode = visualization_msgs::msg::InteractiveMarkerControl::BUTTON;
   control.name = "button_control";
 
-
   visualization_msgs::msg::Marker marker = makeBox(int_marker);
   control.markers.push_back(marker);
   control.always_visible = true;
@@ -558,8 +560,7 @@ BasicControlsNode::makeButtonMarker(const tf2::Vector3 & position)
     int_marker.name,
     std::bind(&BasicControlsNode::processButtonFeedback, this, _1));
 }
-
-}
+}  // namespace interactive_marker_tutorials
 
 int main(int argc, char ** argv)
 {

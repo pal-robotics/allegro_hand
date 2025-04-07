@@ -46,7 +46,6 @@ int main(int argc, char ** argv)
   nh->declare_parameter("gripper_thumb_rotatory_joint", std::vector<double>());
   nh->declare_parameter("times_from_start", std::vector<double>());
 
-
   // Get parameters
   std::vector<double> times_from_starts_ =
     nh->get_parameter("times_from_start").as_double_array();
@@ -89,17 +88,14 @@ int main(int argc, char ** argv)
   std::vector<double> gripper_thumb_rotatory_joint_ = nh->get_parameter(
     "gripper_thumb_rotatory_joint").as_double_array();
 
-
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr publisher_;
 
   publisher_ = nh->create_publisher<sensor_msgs::msg::JointState>(
     "allegroHand/joint_cmd",
     10);
   while (rclcpp::ok()) {
-
     // Saving positions for joint
     for (auto i = 0u; i < times_from_starts_.size(); ++i) {
-
       auto msg = sensor_msgs::msg::JointState();
 
       // Define joint names
