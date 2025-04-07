@@ -122,6 +122,12 @@ controller_interface::return_type AllegroHandControllerCartesian::update(
   bhand_->GetJointTorque(desired_torque_.data());
 
   for (const auto & joint : params_.joints) {
+    desired_torque_[joint_id_[joint]] = std::clamp(
+      desired_torque_[joint_id_[joint]], -0.7,
+      0.7);
+  }
+
+  for (const auto & joint : params_.joints) {
     if (!command_interfaces_[joint_id_[joint]].set_value(desired_torque_[joint_id_[joint]])) {
       RCLCPP_ERROR(
         this->get_node()->get_logger(), "Failed to set command value for joint %s",
