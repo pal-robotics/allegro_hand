@@ -92,13 +92,7 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
             "use_sim_time": launch_args.use_sim_time,
             "pid_controllers": launch_args.pid_controllers
         })
-    play_motion2 = include_scoped_launch_py_description(
-        pkg_name='allegro_hand_description',
-        paths=['launch', 'play_motion2.launch.py'],
-        launch_arguments={
-            "use_sim_time": launch_args.use_sim_time
-        }
-    )
+
     spawn_model = include_launch_py_description(
         'allegro_hand_simulation', ['launch', 'allegro_spawn.launch.py'])
 
@@ -141,7 +135,6 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
     ld.add_action(gazebo)
     ld.add_action(robot_state_publisher)
     ld.add_action(spawn_model)
-    ld.add_action(play_motion2)
     ld.add_action(allegro_hand_controllers)
     ld.add_action(joint_state_broadcaster_launch)
     ld.add_action(OpaqueFunction(function=rviz_setup))
