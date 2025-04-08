@@ -23,12 +23,20 @@
 
         <link name="${name}_palm_link">
             <inertial>
-                <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
                 <mass value="0.4154"/>
-                <inertia
-                    ixx="7.54436e-4" ixy="0.0" ixz="0.0"
-                    iyy="3.7004e-4" iyz="0.0"
-                    izz="4.99645e-4"/>
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="-0.009300 0 -${palm_link_z/2}" rpy="0 0 0"/>
+                    <inertia
+                        ixx="7.54436e-4" ixy="0.0" ixz="0.0"
+                        iyy="3.7004e-4" iyz="0.0"
+                        izz="4.99645e-4"/>
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="2.089e-03" ixy="-0.0036e-03" ixz="0.2233e-03"
+                            iyy="1.829e-03" iyz="-0.018e-03"
+                            izz="0.4825e-03"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>

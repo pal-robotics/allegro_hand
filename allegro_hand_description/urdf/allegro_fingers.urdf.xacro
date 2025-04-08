@@ -37,11 +37,20 @@
         params="name parent finger_num *origin">
         <link name="${name}_finger_${finger_num}_rotatory_link">
             <inertial>
-              <origin xyz="0 0 ${link0_z/2}" rpy="0 0 0"/>
-              <mass value="0.0119" />
-              <inertia ixx="1.01666658333e-05" ixy="0.0" ixz="0.0"
-                        iyy="6.47677333333e-06" iyz="0.0"
-                        izz="1.13091e-05" />
+                <mass value="0.0119" />
+                <!-- Temporary fix to prevent wobbling in standalone simulation-->
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${link0_z/2}" rpy="0 0 0"/>
+                    <inertia ixx="1.01666658333e-05" ixy="0.0" ixz="0.0"
+                            iyy="6.47677333333e-06" iyz="0.0"
+                            izz="1.13091e-05" />
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="1.01666658333e-06" ixy="0.0" ixz="0.0"
+                            iyy="6.47677333333e-07" iyz="0.0"
+                            izz="1.01666658333e-06" />
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -70,11 +79,19 @@
 
         <link name="${name}_finger_${finger_num}_flexor_1_link">
             <inertial>
-                <origin xyz="0 0 ${link1_z/2}" rpy="0 0 0"/>
                 <mass value="0.065" />
-                <inertia ixx="1.98914e-05" ixy="0.0" ixz="0.0"
-                            iyy="1.78759e-05" iyz="0.0"
-                            izz="6.17722e-06" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${link1_z/2}" rpy="0 0 0"/>
+                    <inertia ixx="1.98914e-05" ixy="0.0" ixz="0.0"
+                                iyy="1.78759e-05" iyz="0.0"
+                                izz="6.17722e-06" />
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="7.19218e-05" ixy="0" ixz="0"
+                            iyy="7.4377e-05" iyz="7.32186e-07"
+                            izz="5.40622e-06"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -103,11 +120,19 @@
 
         <link name="${name}_finger_${finger_num}_flexor_2_link">
             <inertial>
-                <origin xyz="0 0 ${link2_z/2}" rpy="0 0 0"/>
                 <mass value="0.0355" />
-                <inertia ixx="6.59948e-6" ixy="0" ixz="0"
-                        iyy="5.49871e-6" iyz="0"
-                        izz="3.37371e-6" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${link2_z/2}" rpy="0 0 0"/>
+                    <inertia ixx="6.59948e-6" ixy="0" ixz="0"
+                            iyy="5.49871e-6" iyz="0"
+                            izz="3.37371e-6" />
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="3.16925e-05" ixy="1.07094e-09" ixz="-4.91273e-09"
+                            iyy="3.10516e-05" iyz="3.87549e-08"
+                            izz="3.20319e-06"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -136,11 +161,19 @@
 
         <link name="${name}_finger_${finger_num}_flexor_3_link">
             <inertial>
-                <origin xyz="0 0 ${(link3_z-fingerTip_r*2)/2}" rpy="0 0 0"/>
                 <mass value="0.0096" />
-                <inertia ixx="1.17531e-6" ixy="0" ixz="0"
-                        iyy="8.7764e-7" iyz="0"
-                        izz="9.12328e-7" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${(link3_z-fingerTip_r*2)/2}" rpy="0 0 0"/>
+                    <inertia ixx="1.17531e-6" ixy="0" ixz="0"
+                            iyy="8.7764e-7" iyz="0"
+                            izz="9.12328e-7" />
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="2.13975e-06" ixy="1.59554e-09" ixz="-7.47528e-09"
+                            iyy="1.52036e-06" iyz="-9.89336e-09"
+                            izz="1.20271e-06"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -203,11 +236,19 @@
         params="name parent *origin">
         <link name="${name}_thumb_rotatory_link">
             <inertial>
-                <origin xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}" rpy="0 0 0"/>
                 <mass value="0.0176" />
-                <inertia ixx="4.73183e-6" ixy="0.0" ixz="0.0"
-                        iyy="4.91611e-6" iyz="0.0"
-                        izz="3.57521e-6" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="${-0.0358/2} ${reflect * .018/2} ${.029/2}" rpy="0 0 0"/>
+                    <inertia ixx="8.13883e-06" ixy="-2.55226e-06" ixz="3.89933e-06"
+                            iyy="1.31421e-05" iyz="1.46267e-06"
+                            izz="1.00171e-05"/>
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="8.13883e-06" ixy="-2.55226e-06" ixz="3.89933e-06"
+                            iyy="1.31421e-05" iyz="1.46267e-06"
+                            izz="1.00171e-05"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -239,11 +280,19 @@
 
         <link name="${name}_thumb_flexor_1_link">
             <inertial>
-                <origin xyz="0 0 ${link1_t_z/2}" rpy="0 0 0"/>
                 <mass value="0.0119" />
-                <inertia ixx="1.06063e-6" ixy="0" ixz="0"
-                        iyy="6.91638e-7" iyz="0"
-                        izz="1.13091e-6" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${link1_t_z/2}" rpy="0 0 0"/>
+                    <inertia ixx="1.9263e-06" ixy="3.05433e-09" ixz="8.86582e-08"
+                            iyy="1.15276e-06" iyz="-3.64521e-08"
+                            izz="1.4957e-06"/>
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="1.9263e-06" ixy="3.05433e-09" ixz="8.86582e-08"
+                            iyy="1.15276e-06" iyz="-3.64521e-08"
+                            izz="1.4957e-06"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -274,11 +323,19 @@
 
         <link name="${name}_thumb_flexor_2_link">
             <inertial>
-                <origin xyz="0 0 ${link2_t_z/2}" rpy="0 0 0"/>
                 <mass value="0.038" />
-                <inertia ixx="1.0761e-05" ixy="0.0" ixz="0.0" 
-                    iyy="9.58271e-06" iyz="0.0" 
-                    izz="3.6113e-06" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${link2_t_z/2}" rpy="0 0 0"/>
+                    <inertia ixx="1.0761e-05" ixy="0.0" ixz="0.0"
+                        iyy="9.58271e-06" iyz="0.0"
+                        izz="3.6113e-06" />
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="3.67044e-05" ixy="1.02277e-09" ixz="1.4854e-07"
+                            iyy="3.54042e-05" iyz="-3.67203e-08"
+                            izz="3.63275e-06"/>
+                </xacro:unless>
             </inertial>
             <visual>
                 <geometry>
@@ -308,11 +365,19 @@
 
         <link name="${name}_thumb_flexor_3_link">
             <inertial>
-              <origin xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}" rpy="0 0 0"/>
-              <mass value="0.0388" />
-              <inertia ixx="8.06088e-6" ixy="0" ixz="0"
-                       iyy="6.88259e-6" iyz="0"
-                       izz="3.6113e-6" />
+                <mass value="0.0388" />
+                <xacro:if value="$(arg use_sim_time)">
+                    <origin xyz="0 0 ${(link3_t_z-(fingerTip_r*2))/2}" rpy="0 0 0"/>
+                    <inertia ixx="8.06088e-6" ixy="0" ixz="0"
+                            iyy="6.88259e-6" iyz="0"
+                            izz="3.6113e-6" />
+                </xacro:if>
+                <xacro:unless value="$(arg use_sim_time)">
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <inertia ixx="4.30919e-05" ixy="0" ixz="0"
+                            iyy="3.85425e-05" iyz="-3.0146e-08"
+                            izz="1.72974e-05"/>
+                </xacro:unless>
             </inertial>            
             <visual>
                 <geometry>
