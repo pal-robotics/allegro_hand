@@ -111,7 +111,6 @@ protected:
   InterfaceReferences<hardware_interface::LoanedStateInterface> joint_state_interfaces_;
   std::unique_ptr<BHand> bhand_;
   int frame = 0;
-  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub_;
 
   std::vector<joint_limits::JointLimits> hard_limits;
   double eps_ = 1e-3;
@@ -135,6 +134,8 @@ private:
 
   void compute_trajectory_params();
   void interpolate(double t_curr);
+  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub_;
+
 };
 
 }  // namespace allegro_hand_controller

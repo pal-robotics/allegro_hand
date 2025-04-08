@@ -279,6 +279,8 @@ void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::Const
   }
 
   t_start_ = get_node()->get_clock()->now().seconds();
+  compute_trajectory_params();
+
 }
 
 void AllegroHandController::compute_trajectory_params()

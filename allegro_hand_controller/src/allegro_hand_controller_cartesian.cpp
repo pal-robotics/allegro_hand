@@ -50,10 +50,58 @@ AllegroHandControllerCartesian::AllegroHandControllerCartesian()
 controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configure(
   const rclcpp_lifecycle::State & prev_state)
 {
-  auto result = AllegroHandController::on_configure(prev_state);
-  if (result != controller_interface::CallbackReturn::SUCCESS) {
-    return result;  // Propagate error if the base configuration fails
+  if (!param_listener_) {
+    RCLCPP_ERROR(rclcpp::get_logger("node "), "Error encountered during init");
+    return controller_interface::CallbackReturn::ERROR;
   }
+  if (params_.joints.empty()) {
+    RCLCPP_ERROR(rclcpp::get_logger("node "), "Joint name cannot be empty");
+    return controller_interface::CallbackReturn::ERROR;
+  } else if (params_.joints.size() != kTotalDegreesOfFreedom) {
+    RCLCPP_ERROR(
+      rclcpp::get_logger(
+        "node "), "This controller should have %d joints", kTotalDegreesOfFreedom);
+    return controller_interface::CallbackReturn::ERROR;
+  }
+  command_interfaces_.reserve(params_.joints.size());
+  joint_state_interfaces_.resize(params_.joints.size());
+
+
+  Interfaces pos_iface = Interfaces::position;
+  Interfaces vel_iface = Interfaces::velocity;
+  Interfaces eff_iface = Interfaces::effort;
+
+  joint_names_ = params_.joints;
+
+  for (size_t i = 0; i < joint_names_.size(); ++i) {
+    joint_id_.insert(std::make_pair(joint_names_[i], i));
+    state_interface_names_[i].resize(3);
+
+    state_interface_names_[i][pos_iface] = joint_names_[i] + "/position";
+    state_interface_names_[i][vel_iface] = joint_names_[i] + "/velocity";
+    state_interface_names_[i][eff_iface] = joint_names_[i] + "/effort";
+    current_position_[i] = 0.0;
+    desired_position_[i] = 0.0;
+    desired_torque_[i] = 0.0;
+  }
+
+  if (params_.which_hand == "left") {
+    bhand_ = std::unique_ptr<BHand>(bhCreateLeftHand());
+  } else {
+    bhand_ = std::unique_ptr<BHand>(bhCreateRightHand());
+  }
+  bhand_->SetTimeInterval(ALLEGRO_CONTROL_TIME_INTERVAL);
+  bhand_->SetMotionType(eMotionType_NONE);
+  bhand_->SetMotionType(eMotionType_FINGERTIP_MOVING);
+  Array Kp;
+  Array Kd;
+  for (const auto & joint : params_.joints) {
+    const auto & gains = params_.gains.joints_map.at(joint);
+
+    Kp[joint_id_[joint]] = gains.p;
+    Kd[joint_id_[joint]] = gains.d;
+  }
+  bhand_->SetGainsEx(Kp.data(), Kd.data());
 
   // This order is necessary to make bhand work
   for (auto finger : finger_name_) {
