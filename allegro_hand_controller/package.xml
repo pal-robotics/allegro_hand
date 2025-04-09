@@ -7,6 +7,7 @@
   <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
+  <buildtool_depend>eigen3_cmake_module</buildtool_depend>
 
   <depend>allegro_bhand</depend>
   <depend>controller_interface</depend>
@@ -17,11 +18,22 @@
   <depend>realtime_tools</depend>
   <depend>rclcpp</depend>
   <depend>pluginlib</depend>
+  <depend>kdl_parser</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_kdl</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>interactive_markers</depend>
+  <depend>visualization_msgs</depend>
+  <depend>allegro_msgs</depend>
 
+  <buildtool_export_depend>eigen3_cmake_module</buildtool_export_depend>
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_index_cpp</test_depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
+  <test_depend>resource_retriever</test_depend>
+
 
   <test_depend>controller_manager</test_depend>
   <test_depend>hardware_interface</test_depend>

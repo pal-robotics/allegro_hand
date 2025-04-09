@@ -23,5 +23,6 @@ def generate_launch_description():
     return generate_load_controller_launch_description(
         controller_name='joint_state_broadcaster',
         controller_params_file=os.path.join(
-            get_package_share_directory('allegro_hand_controller_configuration'),
+            get_package_share_directory(
+                'allegro_hand_controller_configuration'),
             'config', 'joint_state_broadcaster.yaml'))

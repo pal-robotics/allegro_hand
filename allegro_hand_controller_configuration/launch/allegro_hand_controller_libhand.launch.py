@@ -21,6 +21,7 @@ from launch_pal.arg_utils import LaunchArgumentsBase, read_launch_argument
 from launch.actions import DeclareLaunchArgument, SetLaunchConfiguration, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch import LaunchDescription, LaunchContext
+from launch_ros.actions import Node
 from dataclasses import dataclass
 
 
@@ -36,13 +37,24 @@ class LaunchArguments(LaunchArgumentsBase):
 
 def declare_actions(launch_description: LaunchDescription, launch_args: LaunchArguments):
 
-    launch_description.add_action(OpaqueFunction(function=setup_controller_configuration))
+    launch_description.add_action(OpaqueFunction(
+        function=setup_controller_configuration))
 
     launch_controller = generate_load_controller_launch_description(
         controller_name=LaunchConfiguration("controller_name"),
         controller_params_file=LaunchConfiguration("controller_config"))
 
     launch_description.add_action(launch_controller)
+
+    cartesian_controller = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=[
+            LaunchConfiguration("controller_name_cartesian"),
+            "--param-file", LaunchConfiguration("controller_config_cartesian"), "--inactive"],
+    )
+
+    launch_description.add_action(cartesian_controller)
 
     return
 
@@ -61,10 +73,22 @@ def setup_controller_configuration(context: LaunchContext):
         get_package_share_directory('allegro_hand_controller_configuration'),
         'config', 'allegro_hand_controller_libhand.yaml')
 
-    parsed_yaml = parse_parametric_yaml(source_files=[param_file], param_rewrites=remappings)
+    parsed_yaml = parse_parametric_yaml(
+        source_files=[param_file], param_rewrites=remappings)
+
+    controller_name_cartesian = f"gripper_{which_hand}_controller_cartesian"
+    param_file_cartesian = os.path.join(
+        get_package_share_directory('allegro_hand_controller_configuration'),
+        'config', 'allegro_hand_controller_libhand_cartesian.yaml')
+
+    parsed_yaml_cartesian = parse_parametric_yaml(source_files=[param_file_cartesian],
+                                                  param_rewrites=remappings)
 
     return [SetLaunchConfiguration('controller_name', controller_name),
-            SetLaunchConfiguration('controller_config', parsed_yaml)]
+            SetLaunchConfiguration('controller_config', parsed_yaml),
+            SetLaunchConfiguration(
+                'controller_name_cartesian', controller_name_cartesian),
+            SetLaunchConfiguration('controller_config_cartesian', parsed_yaml_cartesian)]
 
 
 def generate_launch_description():

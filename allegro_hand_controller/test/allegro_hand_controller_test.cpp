@@ -17,6 +17,7 @@
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 #include "lifecycle_msgs/msg/state.hpp"
+#include "resource_retriever/retriever.hpp"
 #include "controller_interface/controller_interface.hpp"
 
 
@@ -43,14 +44,35 @@ public:
 
   void SetUpController()
   {
+    std::string urdf_;
+    ASSERT_TRUE(!filename_.empty() == readFile(filename_, urdf_));
+
     auto node_options = controller_->define_custom_node_options();
     std::vector<rclcpp::Parameter> parameter_overrides;
     parameter_overrides.push_back(rclcpp::Parameter("joints", joints));
     node_options.parameter_overrides(parameter_overrides);
     const auto result = controller_->init(
-      "allegro_hand_controller", "", 100.0, "", node_options);
+      "allegro_hand_controller", urdf_, 100.0, "", node_options);
     ASSERT_EQ(result, controller_interface::return_type::OK);
-    controller_->get_node()->set_parameter(rclcpp::Parameter("update_rate", 2000));
+    controller_->get_node()->set_parameter(rclcpp::Parameter("update_rate", 100));
+  }
+
+  bool readFile(const std::string & filename, std::string & contents)
+  {
+    resource_retriever::Retriever retriever;
+    resource_retriever::MemoryResource resource;
+
+    try {
+      resource = retriever.get("file://" + filename);
+    } catch (resource_retriever::Exception & e) {
+      RCLCPP_ERROR(
+        rclcpp::get_logger("allegro_hand_test"), "Failed to retrieve file: %s",
+        e.what());
+      return false;
+    }
+
+    contents.assign(resource.data.get(), resource.data.get() + resource.size);
+    return true;
   }
 
 protected:
@@ -59,6 +81,7 @@ protected:
   // dummy joint state values used for tests
   std::vector<std::string> joints;
   std::string controller_params_file;
+  std::string filename_;
 
   std::vector<double> joint_states_ =
   {1.1, 2.1, 3.1, 1.1, 2.1, 3.1, 1.1, 2.1, 3.1, 1.1, 2.1, 3.1, 1.1, 2.1, 3.1, 1.1, 2.1, 3.1, 1.1,
@@ -80,7 +103,9 @@ TEST_F(TestAllegroHandController, JointNameNotSet)
 
 TEST_F(TestAllegroHandController, JointErrorSize)
 {
-  this->joints = {"joint_1"};
+  this->joints = {"joint1"};
+  this->filename_ = std::string(TEST_FILES_DIRECTORY) + "/allegro_test_uncorrect.urdf";
+
 
   this->SetUpController();
 
@@ -93,12 +118,14 @@ TEST_F(TestAllegroHandController, JointErrorSize)
 TEST_F(TestAllegroHandController, JointSize)
 {
   this->joints.resize(16);
+  this->joints =
+  {"joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7", "joint8",
+    "joint9", "joint10", "joint11", "joint12", "joint13", "joint14", "joint15",
+    "joint16"};
+  this->filename_ = std::string(TEST_FILES_DIRECTORY) + "/allegro_test_correct.urdf";
 
   // Initialize joints vector
-  this->joints =
-  {"joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
-    "joint_9", "joint_10", "joint_11", "joint_12", "joint_13", "joint_14", "joint_15",
-    "joint_16"};
+
   this->SetUpController();
   ASSERT_EQ(
     this->controller_->on_configure(rclcpp_lifecycle::State()),
@@ -108,10 +135,13 @@ TEST_F(TestAllegroHandController, JointSize)
 
 TEST_F(TestAllegroHandController, ConfigureSuccess)
 {
+  this->joints.resize(16);
   this->joints = {
-    "joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
-    "joint_9", "joint_10", "joint_11", "joint_12", "joint_13", "joint_14", "joint_15",
-    "joint_16"};
+    "joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7", "joint8",
+    "joint9", "joint10", "joint11", "joint12", "joint13", "joint14", "joint15",
+    "joint16"};
+  this->filename_ = std::string(TEST_FILES_DIRECTORY) + "/allegro_test_correct.urdf";
+
 
   this->SetUpController();
   // configure successful
@@ -125,23 +155,25 @@ TEST_F(TestAllegroHandController, ConfigureSuccess)
   EXPECT_EQ(cmd_if_conf.type, controller_interface::interface_configuration_type::INDIVIDUAL);
   EXPECT_EQ(cmd_if_conf.names.size(), 16);
   std::string cmd_if_conf1 = cmd_if_conf.names[0];
-  EXPECT_EQ(cmd_if_conf1, "joint_1/effort");
+  EXPECT_EQ(cmd_if_conf1, "joint1/effort");
   auto state_if_conf = this->controller_->state_interface_configuration();
   std::string state_if_conf1 = state_if_conf.names[0];
-  EXPECT_EQ(state_if_conf1, "joint_1/position");
+  EXPECT_EQ(state_if_conf1, "joint1/position");
   std::string state_if_conf2 = state_if_conf.names[1];
-  EXPECT_EQ(state_if_conf2, "joint_1/velocity");
+  EXPECT_EQ(state_if_conf2, "joint1/velocity");
   std::string state_if_conf3 = state_if_conf.names[2];
-  EXPECT_EQ(state_if_conf3, "joint_1/effort");
+  EXPECT_EQ(state_if_conf3, "joint1/effort");
   EXPECT_EQ(state_if_conf.type, controller_interface::interface_configuration_type::INDIVIDUAL);
 }
 
 TEST_F(TestAllegroHandController, ActivateSuccess)
 {
   this->joints =
-  {"joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "joint_7", "joint_8",
-    "joint_9", "joint_10", "joint_11", "joint_12", "joint_13", "joint_14", "joint_15",
-    "joint_16"};
+  {"joint1", "joint2", "joint3", "joint4", "joint5", "joint6", "joint7", "joint8",
+    "joint9", "joint10", "joint11", "joint12", "joint13", "joint14", "joint15",
+    "joint16"};
+  this->filename_ = std::string(TEST_FILES_DIRECTORY) + "/allegro_test_correct.urdf";
+
 
   this->SetUpController();
 // Declaración de las interfaces de estado y comando para las 16 articulaciones

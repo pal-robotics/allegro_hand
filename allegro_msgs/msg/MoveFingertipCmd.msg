@@ -1,0 +1,6 @@
+# Admittance parameters
+std_msgs/Float64MultiArray gripper_thumb_finger_tip_link  
+std_msgs/Float64MultiArray gripper_finger_1_tip_link 
+std_msgs/Float64MultiArray gripper_finger_2_tip_link 
+std_msgs/Float64MultiArray gripper_finger_3_tip_link 
+
