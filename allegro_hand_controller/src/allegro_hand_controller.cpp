@@ -136,7 +136,6 @@ controller_interface::CallbackReturn AllegroHandController::on_configure(
     RCLCPP_ERROR(get_node()->get_logger(), "Failed to parse URDF");
     return controller_interface::CallbackReturn::ERROR;
   }
-
   // input_ref_.writeFromNonRT(msg);
 
   hard_limits.resize(params_.joints.size());
@@ -280,7 +279,6 @@ void AllegroHandController::setJointCallback(sensor_msgs::msg::JointState::Const
 
   t_start_ = get_node()->get_clock()->now().seconds();
   compute_trajectory_params();
-
 }
 
 void AllegroHandController::compute_trajectory_params()

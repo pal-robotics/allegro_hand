@@ -135,7 +135,6 @@ private:
   void compute_trajectory_params();
   void interpolate(double t_curr);
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_cmd_sub_;
-
 };
 
 }  // namespace allegro_hand_controller

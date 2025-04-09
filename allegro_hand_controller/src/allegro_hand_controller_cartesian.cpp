@@ -48,7 +48,7 @@ AllegroHandControllerCartesian::AllegroHandControllerCartesian()
 }
 
 controller_interface::CallbackReturn AllegroHandControllerCartesian::on_configure(
-  const rclcpp_lifecycle::State & prev_state)
+  const rclcpp_lifecycle::State &)
 {
   if (!param_listener_) {
     RCLCPP_ERROR(rclcpp::get_logger("node "), "Error encountered during init");
