@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
     <name>allegro_hand_simulation</name>
-    <version>1.4.4</version>
+    <version>1.5.0</version>
     <description>Allegro hand simulation</description>
     <maintainer email="aina.irisarri@pal-robotics.com">Aina Irisarri</maintainer>
     <license>Apache License 2.0</license>

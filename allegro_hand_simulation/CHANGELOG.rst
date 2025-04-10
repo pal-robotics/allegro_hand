@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_simulation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.5.0 (2025-04-10)
+------------------
 * Remove pm2 from launch file
 * Contributors: Aina
 

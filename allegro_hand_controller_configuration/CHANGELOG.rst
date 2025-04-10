@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.5.0 (2025-04-10)
+------------------
 * Formatting fixes launch files
 * Add cartesian simlation controller as default loaded controller
 * Adding launch and config for simulation

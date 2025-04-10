@@ -2,8 +2,8 @@
 Changelog for package allegro_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.5.0 (2025-04-10)
+------------------
 * Update version of package.xml for allegro_hand_msgs
 * Create msg folder
 * Add msgs

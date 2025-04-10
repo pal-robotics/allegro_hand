@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.5.0 (2025-04-10)
+------------------
 * Fixing pipelines
 * Fixing subscriber
 * Fixing test in order to use robot description
