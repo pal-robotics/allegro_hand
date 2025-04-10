@@ -2,6 +2,45 @@
 Changelog for package allegro_hand_controller
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fixing pipelines
+* Fixing subscriber
+* Fixing test in order to use robot description
+* rm unused files
+* Fixing pipeline for simulation
+* Fix pipeline
+* rm unused file
+* Fix clamping torque
+* Formatting fixes tests
+* Formatting fixes
+* Refactor allegro controller
+* Fix cartesian to take ee prefix name
+* Addinc compute parameters
+* Finish simulation controller
+* Adding cartesian control in simulation
+* Adding side to topic for subscription
+* Fixing order fingers
+* fix header parameters
+* Remove unused variables
+* Adding release of interfaces
+* Adding interpolation
+* Fixing trajectory
+* Adding trajectory for fingertip
+* Fixing trajectory
+* Fix config cartesian
+* Add specific name for controller
+* Adding grasping demo joint
+* Grasping demo
+* Tuning gain
+* Fix controller
+* Adding interactive marker + Cartesian controller
+* Add cartesian controller tmp
+* Fix update rate frquency
+* Adding temporary trajectory generation
+* Limiting joint position
+* Contributors: Aina, ileniaperrella, vivianamorlando
+
 1.4.4 (2025-04-03)
 ------------------
 

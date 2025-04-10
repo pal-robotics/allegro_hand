@@ -2,6 +2,13 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Adding cartesian launch
+* Temporary fix to fix the wobbling of the fingers
+* Fix inertia for the allegro hand
+* Contributors: thomas.peyrucain, vivianamorlando
+
 1.4.4 (2025-04-03)
 ------------------
 

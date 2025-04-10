@@ -2,6 +2,23 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Formatting fixes launch files
+* Add cartesian simlation controller as default loaded controller
+* Adding launch and config for simulation
+* Creating launch file for simulation cartesian
+* Fixing order fingers
+* Launch file for both cartesian and joint
+* Fix config cartesian
+* Add specific name for controller
+* Add side possibility in cartesian controller
+* Tuning gain
+* Adding cartesian launch
+* Adding interactive marker + Cartesian controller
+* Add cartesian controller tmp
+* Contributors: Aina, vivianamorlando
+
 1.4.4 (2025-04-03)
 ------------------
 * Add allegro hand controller dependency
