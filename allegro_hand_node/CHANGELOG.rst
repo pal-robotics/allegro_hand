@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.5.0 (2025-04-10)
 ------------------
 
