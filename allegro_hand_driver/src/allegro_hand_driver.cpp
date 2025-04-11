@@ -353,7 +353,7 @@ bool AllegroHandDriver::process_information(const can_frame & frame)
     }
 
     if (status & kJointsTemperatureThrottle) {
-      RCLCPP_ERROR(*logger_, "Joints temperature throttle detected.");
+      RCLCPP_ERROR_THROTTLE(*logger_, *clock_, 10000, "Joints temperature throttle detected.");
     }
 
     if (status & kJointsCommunicationTimeout) {
