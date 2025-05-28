@@ -43,6 +43,11 @@ class LaunchArguments(LaunchArgumentsBase):
         default_value='False',
         choices=['True', 'False'],
         description='Active xela sensors')
+    side: DeclareLaunchArgument = DeclareLaunchArgument(
+        name='side',
+        default_value='right',
+        choices=['right', 'left'],
+        description=' side')
 
 
 def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
@@ -53,7 +58,8 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
         launch_arguments={
             "use_sim_time": launch_args.use_sim_time,
             "pid_controllers": launch_args.pid_controllers,
-            "use_xela_sensor": launch_args.use_xela_sensor
+            "use_xela_sensor": launch_args.use_xela_sensor,
+            "side": launch_args.side
         })
 
     joint_state_broadcaster_launch = include_launch_py_description(
@@ -62,7 +68,8 @@ def declare_actions(ld: LaunchDescription, launch_args: LaunchArguments):
 
     allegro_hand_controllers = include_scoped_launch_py_description(
         pkg_name='allegro_hand_controller_configuration',
-        paths=['launch', 'allegro_hand_chain_controllers.launch.py']
+        paths=['launch', 'allegro_hand_controller_libhand.launch.py'],
+        launch_arguments={"side": launch_args.side},
     )
 
     controller_manager_config = PathJoinSubstitution(
