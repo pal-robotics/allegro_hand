@@ -40,7 +40,7 @@ class LaunchArguments(LaunchArgumentsBase):
 
     use_xela_sensor: DeclareLaunchArgument = DeclareLaunchArgument(
         name='use_xela_sensor',
-        default_value='True',
+        default_value='False',
         choices=['True', 'False'],
         description='Active xela sensors')
     side: DeclareLaunchArgument = DeclareLaunchArgument(
