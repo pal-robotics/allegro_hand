@@ -2,6 +2,12 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Change default value for use_xela parameter to False
+* add side parameter
+* Contributors: Aina, Aina Irisarri
+
 1.5.1 (2025-04-11)
 ------------------
 

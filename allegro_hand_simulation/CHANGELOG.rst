@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_simulation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.5.1 (2025-04-11)
 ------------------
 

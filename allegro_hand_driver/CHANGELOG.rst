@@ -2,6 +2,9 @@
 Changelog for package allegro_hand_driver
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.5.1 (2025-04-11)
 ------------------
 * Add 10s throttle for logging joint temperature issues
