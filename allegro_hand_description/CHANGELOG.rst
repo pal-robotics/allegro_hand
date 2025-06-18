@@ -2,6 +2,11 @@
 Changelog for package allegro_hand_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Adapt to changes in play_motion2
+* Contributors: davidfernandez
+
 1.6.0 (2025-05-28)
 ------------------
 * Change default value for use_xela parameter to False
