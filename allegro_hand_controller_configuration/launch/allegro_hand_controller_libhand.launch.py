@@ -56,6 +56,19 @@ def declare_actions(launch_description: LaunchDescription, launch_args: LaunchAr
 
     launch_description.add_action(cartesian_controller)
 
+    allegro_hand_analyzer = Node(
+        package='diagnostic_aggregator',
+        executable='add_analyzer',
+        namespace='allegro_hand',
+        output='screen',
+        emulate_tty=True,
+        parameters=[
+            os.path.join(
+                get_package_share_directory('allegro_hand_controller_configuration'),
+                'config', 'allegro_hand_analyzers.yaml')],
+    )
+    launch_description.add_action(allegro_hand_analyzer)
+
     return
 
 

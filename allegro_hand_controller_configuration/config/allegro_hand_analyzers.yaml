@@ -1,0 +1,11 @@
+/allegro_hand/add_analyzer_node:
+  ros__parameters:
+    path: Diagnostics
+    hardware:
+      type: 'diagnostic_aggregator/AnalyzerGroup'
+      path: Hardware
+      analyzers:
+        allegro_hand:
+          type: diagnostic_aggregator/GenericAnalyzer
+          path: "Allegro Hand"
+          regex: ['^allegro_hand(?:_(right|left|head))?_system: Hand status$']
