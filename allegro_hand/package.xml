@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
     <name>allegro_hand</name>
-    <version>1.7.0</version>
+    <version>1.8.0</version>
     <description>The allegro_hand package</description>
     
     <maintainer email="seanyi@wonikrobotics.com">Sean Yi</maintainer>
