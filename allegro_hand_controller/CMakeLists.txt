@@ -60,4 +60,4 @@ install(TARGETS
 )
 pluginlib_export_plugin_description_file(controller_interface allegro_hand_controller.xml)
 
-ament_auto_package(INSTALL_TO_SHARE test test/urdf config)
+ament_auto_package(USE_SCOPED_HEADER_INSTALL_DIR INSTALL_TO_SHARE test test/urdf config)
