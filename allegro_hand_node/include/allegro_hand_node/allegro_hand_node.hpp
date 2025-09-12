@@ -21,6 +21,8 @@
 
 #include "allegro_hand_diagnostics/allegro_hand_diagnostics.hpp"
 
+#include "allegro_hand_driver/allegro_hand_driver.hpp"
+
 #include "rclcpp/node_options.hpp"
 
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
@@ -71,6 +73,7 @@ protected:
   std::thread runner_thread_;
   std::atomic_bool do_run_;
 
+  StatesMsg msg_;
   std::shared_ptr<allegro_hand_diagnostics::AllegroHandDiagnosticsInterface> diagnostics_;
   allegro_hand_diagnostics::Diagnostics diagnostics_data_;
 };
