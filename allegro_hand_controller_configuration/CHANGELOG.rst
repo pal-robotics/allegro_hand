@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_controller_configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.9.0 (2025-09-15)
+------------------
 * Fix ament_auto warning about headers install destination
 * Contributors: Noel Jimenez
 

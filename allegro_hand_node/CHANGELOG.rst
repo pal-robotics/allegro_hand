@@ -2,8 +2,8 @@
 Changelog for package allegro_hand_node
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.9.0 (2025-09-15)
+------------------
 * Fix deprecated realtime publisher function
 * Fix ament_auto warning about headers install destination
 * Contributors: Isaac Acevedo, Noel Jimenez

@@ -1,6 +1,6 @@
 <package format="3">
   <name>allegro_hand_system</name>
-  <version>1.8.0</version>
+  <version>1.9.0</version>
   <description>ROS2 control system for the Allegro hand</description>
 
   <author email="jordan.palacios@pal-robotics.com">Jordan Palacios</author>

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
     <name>allegro_hand_description</name>
-    <version>1.8.0</version>
+    <version>1.9.0</version>
     <description>Allegro hand models.</description>
     <maintainer email="felix.duvallet@epfl.ch">Felix Duvallet</maintainer>
     <maintainer email="aina.irisarri@pal-robotics.com">Aina Irisarri</maintainer>
