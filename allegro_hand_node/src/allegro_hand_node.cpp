@@ -120,6 +120,9 @@ CallbackReturn AllegroHandNode::on_configure(const rclcpp_lifecycle::State & /*p
   const auto hand_id = get_parameter(kSideName).as_string() + " hand";
   diagnostics_->set_hardware_id(hand_id);
 
+  msg_.position.resize(allegro_hand_driver::kTotalDegreesOfFreedom);
+  msg_.name.resize(allegro_hand_driver::kTotalDegreesOfFreedom);
+
   return CallbackReturn::SUCCESS;
 }
 
@@ -217,8 +220,8 @@ void AllegroHandNode::update_commands() noexcept
 
 void AllegroHandNode::update_states() noexcept
 {
-  if (states_publisher_ && states_publisher_->trylock()) {
-    states_publisher_->msg_.header.stamp = get_clock()->now();
+  if (states_publisher_ && driver_) {
+    msg_.header.stamp = get_clock()->now();
 
     // update the joint states message with the position of the fingers
     auto k = 0u;
@@ -226,12 +229,12 @@ void AllegroHandNode::update_states() noexcept
     for (auto i = 0u; i < hand_position_states.size(); ++i) {
       const auto & finger_data = hand_position_states[i];
       for (auto j = 0u; j < finger_data.size(); ++j) {
-        states_publisher_->msg_.position[k] = finger_data[j];
+        msg_.position[k] = finger_data[j];
         ++k;
       }
     }
 
-    states_publisher_->unlockAndPublish();
+    states_publisher_->try_publish(msg_);
   }
 }
 
